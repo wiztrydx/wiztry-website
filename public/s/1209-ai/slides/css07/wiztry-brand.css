@@ -1,0 +1,43 @@
+/* wiztry-brand.css — WizTry株式会社ブランド層（deck07.css の後に読み込む）
+   正本: ~/wiztry-website/src/styles/global.css の :root（公式サイトと同じ値を使う）
+   deck07.css / deck07-ext.css は改変せず、ここに「足す」だけにする。 */
+
+:root {
+  /* 公式サイトのブランドパレット */
+  --wz-navy-950: #050d1e;
+  --wz-navy-900: #0a1630;
+  --wz-navy-800: #0f2245;
+  --wz-navy-700: #163464;
+  --wz-navy-600: #1e4585;
+  --wz-blue: #2f6bff;      /* サイト --blue-500 */
+  --wz-blue-400: #4d84ff;
+  --wz-cyan: #37c8f0;      /* サイト --cyan-400 ＝ 07デッキのアクセント1色 */
+  --wz-ink: #0e1a30;
+  --wz-muted: #64748b;
+  --wz-line: #dfe6f0;
+  --wz-accent-grad: linear-gradient(90deg, #2f6bff, #37c8f0);
+}
+
+/* ブランドバー（章扉・表紙の下線・見出しの装飾に1本だけ） */
+.wz-rule { display: block; width: 220px; height: 10px; background: var(--wz-accent-grad); }
+.wz-rule-thin { display: block; width: 90px; height: 4px; background: var(--wz-accent-grad); }
+
+/* グラデ文字（表紙の英字ロゴタイプなど、1スライド1か所まで） */
+.wz-grad-text {
+  background: var(--wz-accent-grad);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* ネイビー面（サイトの --bg-navy-grad と同じ）。tone-dark の黒と使い分ける */
+.wz-navy { background: linear-gradient(160deg, #0a1630 0%, #0f2245 55%, #163464 100%); color: #fff; }
+
+/* 会社名・URLの小さな刻印（表紙・最終CTAのみ） */
+.wz-stamp {
+  font-size: 20px; font-weight: 900; letter-spacing: .12em; color: var(--wz-cyan);
+}
+
+/* 使い方
+   1. <link rel="stylesheet" href="css07/deck07.css"> の直後にこのファイルを読み込む
+   2. アクセントは既に deck07.css 側が #37c8f0（WizTryシアン）。ここは「青→シアンのグラデを
+      使いたい1〜2か所」だけのための追加層。多用するとモノクロ＋1色の設計が壊れる
+   3. ロゴは img/logos/wiztry.png（600×164 透過PNG） */
