@@ -65,6 +65,30 @@ footer{max-width:780px;margin:30px auto 0;font-size:13px;color:var(--sub);text-a
 .sub3 h3{font-size:19px}
 html{scroll-behavior:smooth}
 section[id],div[id]{scroll-margin-top:12px}
+.tt{width:100%;border-collapse:collapse;font-size:15px}
+.tt th{width:4.2em;text-align:left;vertical-align:top;padding:9px 0;color:var(--blue);font-weight:900;border-top:1px dashed var(--line)}
+.tt td{padding:9px 0;border-top:1px dashed var(--line)}
+.tt tr:first-child th,.tt tr:first-child td{border-top:0}
+.tt td b{font-weight:800}
+.tt td span{display:block;font-size:13.5px;color:var(--sub)}
+.tt tr.on td b{background:linear-gradient(transparent 62%,#cfe0ff 62%)}
+.tag{display:inline-block;font-size:12.5px;font-weight:900;letter-spacing:.04em;color:var(--dark);background:#ffd84d;padding:3px 9px;margin-bottom:8px}
+.tag.dark{background:var(--dark);color:#fff}
+.sub3.plus{background:#fffbea;border:2px solid #f0c93a;padding:16px 14px 14px;margin-top:22px}
+.sub3.demo{background:#f4f7fb;border:2px solid var(--dark);padding:16px 14px 14px;margin-top:18px}
+.cases{margin:0 0 12px;padding:0;list-style:none;counter-reset:c}
+.cases li{counter-increment:c;position:relative;padding:9px 0 9px 42px;border-top:1px dashed var(--line)}
+.cases li:first-child{border-top:0}
+.cases li::before{content:counter(c);position:absolute;left:0;top:11px;width:28px;height:28px;border-radius:50%;background:var(--dark);color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center}
+.cases b{display:block;font-size:16.5px}
+.cases span{font-size:14.5px;color:var(--sub)}
+details{border:2px solid var(--line);background:#fff;margin:10px 0;padding:0 14px}
+details[open]{padding-bottom:12px}
+summary{cursor:pointer;font-weight:800;font-size:15.5px;padding:12px 0;color:var(--navy)}
+details ul{margin:0;padding-left:1.3em;font-size:15.5px}
+details li{margin:4px 0}
+.top{position:fixed;right:14px;bottom:14px;z-index:5;background:var(--dark);color:#fff;text-decoration:none;font-weight:900;font-size:14px;padding:10px 13px;box-shadow:3px 3px 0 var(--blue)}
+@media print{.top,.copy{display:none}}
 </style>
 </head>
 <body>
@@ -78,15 +102,24 @@ section[id],div[id]{scroll-margin-top:12px}
     <a href="#slides">スライド・配布資料</a>
     <a href="#ch3"><b>14:02〜</b>AIアシスタントで実践</a>
     <a href="#ch5"><b>14:35〜</b>AIエージェント体験</a>
+    <a href="#answers">検品の答え</a>
+    <a href="#take">持ち帰り</a>
     <a href="#help">うまくいかないとき</a>
   </nav>
 </header>
 
 <section class="p" id="slides">
   <h2>今日のスライド（配布資料）</h2>
-  <p>講師が画面に映しているスライドの全75ページです。手元で見たいとき、あとで見返すときに使ってください。</p>
-  <a class="btn" href="slides/" target="_blank" rel="noopener">スライドを開く<small>新しいタブで開きます・← → キーか、画面の左右をクリックで送れます（全75ページ）</small></a>
-  <a class="dl" href="files/slides.pdf" download="生成AIハンズオンセミナー_スライド（12月9日）.pdf"><span class="ext">PDF</span><span class="nm">PDFで保存する（配布資料・印刷用）</span><span class="sz">4.4MB</span></a>
+  <p>講師が画面に映しているスライドの全79ページです。手元で見たいとき、あとで見返すときに使ってください。</p>
+  <a class="btn" href="slides/" target="_blank" rel="noopener">スライドを開く<small>新しいタブで開きます・← → キーか、画面の左右をクリックで送れます（全79ページ）</small></a>
+  <a class="dl" href="files/slides.pdf" download="生成AIハンズオンセミナー_スライド（12月9日）.pdf"><span class="ext">PDF</span><span class="nm">PDFで保存する（配布資料・印刷用）</span><span class="sz">4.6MB</span></a>
+</section>
+
+<section class="p" id="time">
+  <h2>今日の流れ</h2>
+  <table class="tt">
+  <tr class=""><th>13:30</th><td><b>はじめに</b></td></tr><tr class=""><th>13:38</th><td><b>いまのAIと、AIエージェント</b></td></tr><tr class=""><th>13:50</th><td><b>伝わる頼み方</b></td></tr><tr class="on"><th>14:02</th><td><b>AIアシスタントで実践</b><span>ワーク1〜4（早く終わった方はワーク5）</span></td></tr><tr class=""><th>14:27</th><td><b>安全に使う</b></td></tr><tr class="on"><th>14:35</th><td><b>AIエージェント体験</b><span>デモンストレーション → 体験A・B（早く終わった方は体験C）</span></td></tr><tr class=""><th>15:22</th><td><b>まとめ・ご質問</b></td></tr>
+  </table>
 </section>
 
 <section class="p how">
@@ -101,7 +134,7 @@ section[id],div[id]{scroll-margin-top:12px}
 <section class="p" id="ch3">
   <div class="chap">第3章　14:02〜14:27</div>
   <h2><span class="n">3</span>AIアシスタントで実践</h2>
-  <p class="foot">頼まれた仕事を見分けて、進め方を自分で選ぶAIです。4つのワークは、同じアプリで行います。<b>ワークごとに、画面左上の「新しいチャット」から始めてください。</b></p>
+  <p class="foot">頼まれた仕事を見分けて、進め方を自分で選ぶAIです。ワークは、すべて同じアプリで行います。<b>ワークごとに、画面左上の「新しいチャット」から始めてください。</b></p>
   <a class="btn app-btn" href="https://udify.app/chat/bmTHWSS1TvqB70Lz" target="_blank" rel="noopener">AIアシスタントを開く<small>新しいタブで開きます・ログイン不要</small></a>
 
   <div class="sub3"><h3>ワーク1　お礼メールを作る</h3>
@@ -122,12 +155,44 @@ section[id],div[id]{scroll-margin-top:12px}
   <div class="sub3"><h3>ワーク4　Webで調べて、出典つきでまとめる</h3>
   <pre id="t4">2027年1月以降に中小企業が使える、国や熊本県のデジタル化・省力化の補助金を調べて、出典のURLと確認した日付つきで3つにまとめてください。</pre><button class="copy" data-target="t4">この指示をコピー</button></div>
   <p class="check">確かめどころ：数字は元のデータで／調べものは出典のページを開いて／画像の文字は1文字ずつ</p>
+
+  <div class="sub3 plus"><span class="tag">早く終わった方へ</span><h3>ワーク5　社内の決まりを、新入社員向けに要約する</h3>
+  <p class="foot">長い文書を、読む人に合わせて短くしてもらいます。材料のPDFを添付してから送ります（15秒ほど）。</p>
+  <div class="lbl">材料</div>
+  <a class="dl" href="files/expense_rules.pdf" download="経費の決まり_わたぐも商会.pdf"><span class="ext">PDF</span><span class="nm">経費の決まり_わたぐも商会.pdf</span><span class="sz">4KB</span></a>
+  <div class="lbl">指示文</div>
+  <pre id="t5">添付は、会社の『経費の決まり』です。今月入社した新入社員に説明したいので、大事な点を5つの箇条書きにまとめて、新入社員がよく聞きそうな質問と答えを3つ付けてください。決まりに書いていないことは、想像で足さず「書いていない」と答えてください。</pre><button class="copy" data-target="t5">この指示をコピー</button>
+  <div class="lbl">できたら、もう1つ頼む（例）</div>
+  <pre id="t6" class="sub">これを、朝礼で読み上げる1分の原稿にしてください。</pre><button class="copy sec" data-target="t6">この例をコピー</button>
+  <p class="check">確かめどころ：金額や期限を、元のPDFと1つ見比べる／「書いていない」と正直に答えているか</p></div>
 </section>
 
 <section class="p" id="ch5">
   <div class="chap">第5章　14:35〜15:22</div>
   <h2><span class="n">5</span>AIエージェント体験</h2>
-  <p class="foot">材料を渡すと、<b>読み取る → 整理する → ファイルを作る</b>まで、AIが自分で進めます。分からないことは質問してきます。AとBのどちらからでも構いません。</p>
+  <p class="foot">材料を渡すと、<b>読み取る → 整理する → ファイルを作る</b>まで、AIが自分で進めます。分からないことは質問してきます。AとBのどちらからでも構いません。2本とも終わった方は、体験Cへ。</p>
+
+  <div class="sub3 demo" id="demo"><span class="tag dark">講師の画面で見る</span><h3>最新AIエージェントのデモンストレーション</h3>
+  <p class="foot">体験の前に、講師の画面でいくつか事例をお見せします。ここは見るだけで大丈夫です。使うのは Claude Code（パソコンの中のファイルを読み書きするAIエージェント）です。</p>
+  <ol class="cases">
+    <li><b>月次の売上報告を、ファイルごと作ってもらう</b><span>売上明細のExcelと先月の報告書を渡すと、同じ形のWordの報告書が返ってきます。</span></li>
+    <li><b>公開ページを調べて、比較表にしてもらう</b><span>AIがページを開いて読み、出典のリンクと日付つきの表にします。</span></li>
+    <li><b>そのほか、実際の仕事での使い方</b><span>資料づくり・集計・アプリづくりなど。時間の許すかぎりお見せします。</span></li>
+  </ol>
+  <details><summary>講師が入れた指示文を見る（あとで自分の仕事に使えます）</summary>
+  <div class="lbl">売上報告を作ってもらう指示文</div>
+  <pre id="t7" class="sub">ゴール：11月分の月次売上報告を、先月の報告書と同じ形のWordで作りたい。
+材料：このフォルダの売上明細（Excel）／先月の報告書（雛形として使う）。数字は売上明細に必ず一致させる。
+先に質問して：作る前に、分からないことがあれば私に聞いてください。答えていないことは「要確認」と書いてください。
+やらないこと：材料に無い数字を作らない／雛形の見出しを変えない。</pre><button class="copy sec" data-target="t7">この指示をコピー</button>
+  <div class="lbl">調べて比較表にしてもらう指示文</div>
+  <pre id="t8" class="sub">ゴール：会議の議事録づくりに使えるAIツールを3つ、比較表にしたい。
+調べる先：各社の公式ページ。料金・日本語の会議への対応・入れた内容の扱いを比べ、出典のURLと確認した日付を付ける。
+先に質問して：比べ方で迷うことがあれば、調べる前に私に聞いてください。
+やらないこと：推測で書かない（見つからなければ「見つからない」）／どれが良いかの結論は出さない。</pre><button class="copy sec" data-target="t8">この指示をコピー</button>
+  </details>
+  <p class="check">見どころ：できあがりがファイルで返ってくる／AIが途中で質問してくる／数字を1つ、人が材料と見比べる</p>
+  </div>
 
   <div class="sub3" id="a"><h3>体験A　議事録エージェント</h3>
   <p class="foot">会議メモ（Word）か録音（mp3）を添付します。どちらか1つでも、両方でも構いません。Wordの議事録・Excelのやること一覧・共有用のスライドが返ってきます（1分半ほど）。</p>
@@ -136,9 +201,9 @@ section[id],div[id]{scroll-margin-top:12px}
   <a class="dl" href="files/meeting_memo.docx" download="会議メモ_営業定例.docx"><span class="ext">DOCX</span><span class="nm">会議メモ_営業定例.docx（会議中の走り書き）</span><span class="sz">37KB</span></a>
   <a class="dl" href="files/meeting_audio.mp3" download="会議の録音_営業定例.mp3"><span class="ext">MP3</span><span class="nm">会議の録音_営業定例.mp3（1分46秒）</span><span class="sz">1.2MB</span></a>
   <div class="lbl">指示文（1通目）</div>
-  <pre id="t5">添付は、営業定例の会議の記録です。議事録を作ってください。決まったこと・やること（担当と期限）を整理して、Wordの議事録、Excelのやること一覧、共有用のスライドまで作ってください。分からないことは想像で埋めず、私に質問してください。</pre><button class="copy" data-target="t5">この指示をコピー</button>
+  <pre id="t9">添付は、営業定例の会議の記録です。議事録を作ってください。決まったこと・やること（担当と期限）を整理して、Wordの議事録、Excelのやること一覧、共有用のスライドまで作ってください。分からないことは想像で埋めず、私に質問してください。</pre><button class="copy" data-target="t9">この指示をコピー</button>
   <div class="lbl">AIの質問に答えるとき（2通目の例）</div>
-  <pre id="t6" class="sub">質問への答え：1) 〜です。 2) 〜です。 3) 〜です。これで仕上げてください。</pre><button class="copy sec" data-target="t6">2通目の例をコピー</button>
+  <pre id="t10" class="sub">質問への答え：1) 〜です。 2) 〜です。 3) 〜です。これで仕上げてください。</pre><button class="copy sec" data-target="t10">2通目の例をコピー</button>
   <p class="check">確かめどころ：年内の最終営業日は途中で変わった／今日お休みの人に仕事が割り振られている／担当の決まっていない仕事がある</p>
   </div>
 
@@ -152,16 +217,72 @@ section[id],div[id]{scroll-margin-top:12px}
   </div>
   <a class="dl" href="files/expense_rules.pdf" download="経費の決まり_わたぐも商会.pdf"><span class="ext">PDF</span><span class="nm">経費の決まり_わたぐも商会.pdf</span><span class="sz">4KB</span></a>
   <div class="lbl">指示文（1通目）</div>
-  <pre id="t7">井上 翔さん（営業部）の11月分の経費精算をお願いします。添付の領収書を読み取り、経費の決まりと1枚ずつ突き合わせて、精算表をExcelで作ってください。決まりに合わないもの・写真から分からないことは、想像で埋めずに私に質問してください。</pre><button class="copy" data-target="t7">この指示をコピー</button>
+  <pre id="t11">井上 翔さん（営業部）の11月分の経費精算をお願いします。添付の領収書を読み取り、経費の決まりと1枚ずつ突き合わせて、精算表をExcelで作ってください。決まりに合わないもの・写真から分からないことは、想像で埋めずに私に質問してください。</pre><button class="copy" data-target="t11">この指示をコピー</button>
   <div class="lbl">AIの質問に答えるとき（2通目の例）</div>
-  <pre id="t8" class="sub">くもすけ亭は取引先を入れて4人での打ち合わせです。タクシーは見本の荷物が多かったためです。これで仕上げてください。</pre><button class="copy sec" data-target="t8">2通目の例をコピー</button>
+  <pre id="t12" class="sub">くもすけ亭は取引先を入れて4人での打ち合わせです。タクシーは見本の荷物が多かったためです。これで仕上げてください。</pre><button class="copy sec" data-target="t12">2通目の例をコピー</button>
   <p class="check">確かめどころ：宛名が「上様」の領収書／同じ買い物が2枚ある／合計の金額</p>
+  </div>
+
+  <div class="sub3 plus" id="c"><span class="tag">早く終わった方へ</span><h3>体験C　指示文を自分で書いて、任せてみる</h3>
+  <p class="foot">今度は、指示文を自分で書きます。材料は、体験Aとは別の会議（展示会の準備の打ち合わせ）のメモです。<b>議事録エージェントを「新しいチャット」で開いて</b>、メモを添付してください。</p>
+  <a class="btn app-btn" href="https://udify.app/chat/ibMKojCZxDdJ26Nc" target="_blank" rel="noopener">議事録エージェントを開く<small>新しいタブで開きます・ログイン不要</small></a>
+  <div class="lbl">材料</div>
+  <a class="dl" href="files/meeting_memo_expo.docx" download="会議メモ_展示会の準備.docx"><span class="ext">DOCX</span><span class="nm">会議メモ_展示会の準備.docx（打ち合わせ中の走り書き）</span><span class="sz">37KB</span></a>
+  <div class="lbl">指示文のひな形（かっこの中を、自分の言葉で書きかえる）</div>
+  <pre id="t13">ゴール：（何を作りたいか）
+材料：（何を渡すか）
+先に質問して：分からないことは想像で埋めず、私に質問してください。
+できあがり：（どんな形で返してほしいか）</pre><button class="copy" data-target="t13">ひな形をコピー</button>
+  <details><summary>書き方に迷ったら（指示文の例と、2通目の例）</summary>
+  <div class="lbl">指示文の例</div>
+  <pre id="t14" class="sub">ゴール：展示会の準備の打ち合わせの議事録を作りたい。
+材料：添付の打ち合わせメモ（Word）。
+先に質問して：分からないことは想像で埋めず、私に質問してください。
+できあがり：Wordの議事録と、Excelのやること一覧。</pre><button class="copy sec" data-target="t14">この例をコピー</button>
+  <div class="lbl">AIの質問に答えるとき（2通目の例）</div>
+  <pre id="t15" class="sub">質問への答え：チラシの発注は、営業の川口さんです。かざり付けの案の期限は、1月15日（金）です。試供品は1月20日までにお願いします。これで仕上げてください。</pre><button class="copy sec" data-target="t15">2通目の例をコピー</button>
+  </details>
+  <p class="check">確かめどころ：ブースの広さは途中で変わった／「川口さん」はだれのこと？／日付と曜日は合っている？</p>
   </div>
 </section>
 
 <section class="p all">
   <h2>材料をまとめて保存する</h2>
   <a class="dl" href="files/materials_all.zip" download="材料一式.zip"><span class="ext">ZIP</span><span class="nm">材料一式.zip（今日の材料の全部）</span><span class="sz">3.7MB</span></a>
+</section>
+
+<section class="p" id="answers">
+  <h2>検品の答え</h2>
+  <p class="foot">自分で確かめてから開いてください。AIの答えは毎回少しずつちがいます。</p>
+  <details><summary>ワーク3　売上データ</summary><ul>
+    <li>ギフトが11月に急に増えている（123万円 → 440万円）。</li>
+    <li>大口の取引先「ひのくに物流」が、10月から0円（2枚目のシート）。</li>
+    <li>名入れが下がった理由は、データに無い。AIが書いた理由は「仮説」。</li></ul></details>
+  <details><summary>体験A　議事録（営業定例）</summary><ul>
+    <li>年内の最終営業日は、途中で 12/26 → 12/25 に変わった。</li>
+    <li>申込書の担当「山下さん」は、今日お休みの人（要確認）。</li>
+    <li>ホームページの営業日カレンダー直しは、担当が決まっていない。</li></ul></details>
+  <details><summary>体験B　経費精算</summary><ul>
+    <li>合計は 24,120円。</li>
+    <li>文具のつばめ堂のレシートと手書きの領収書は、同じ買い物（3,960円）。片方を外す。</li>
+    <li>くもすけ亭 16,500円は、4人で1人 4,125円。1万円以上なのに宛名が「上様」なので要確認。</li></ul></details>
+  <details><summary>体験C　議事録（展示会の準備）</summary><ul>
+    <li>ブースは、途中で 2小間 → 1小間（22万円）に変わった。</li>
+    <li>「川口さん」は出席者に2人いる。チラシの発注がどちらかは、メモから分からない（要確認）。</li>
+    <li>「1/15（木）」は曜日ちがい。2027年1月15日は金曜。</li>
+    <li>試供品の手配は、期限が決まっていない。当日の説明係も未定。</li></ul></details>
+</section>
+
+<section class="p" id="take">
+  <h2>持ち帰り：明日から使える頼み方</h2>
+  <p class="foot">ふだんお使いのAI（ChatGPT・Copilot・Gemini・Claude など）に、そのまま貼って使えます。会社の決まりで使ってよいAIか、入れてよい情報かは、先に確かめてください。</p>
+  <div class="lbl">仕事を任せるときの、4つの部分</div>
+  <pre id="t16" class="sub">ゴール：（何を作りたいか）
+材料：（何を渡すか）
+先に質問して：分からないことは想像で埋めず、私に質問してください。
+できあがり：（どんな形で返してほしいか）</pre><button class="copy sec" data-target="t16">ひな形をコピー</button>
+  <div class="lbl">要約</div><pre id="t17" class="sub">以下の文章を、3つの箇条書きで要約してください。分からないことは、先に聞いてください。</pre><button class="copy sec" data-target="t17">コピー</button><div class="lbl">議事録</div><pre id="t18" class="sub">以下の会議メモを、決まったこと・やること（担当と期限）に分けて整理してください。分からないことは、先に聞いてください。</pre><button class="copy sec" data-target="t18">コピー</button><div class="lbl">言いかえ</div><pre id="t19" class="sub">「インボイス制度」を、中学生にも分かるように例え話で説明してください。</pre><button class="copy sec" data-target="t19">コピー</button><div class="lbl">比較</div><pre id="t20" class="sub">オンライン会議と対面会議の、良い点・気をつける点を表で比べてください。</pre><button class="copy sec" data-target="t20">コピー</button><div class="lbl">Excel</div><pre id="t21" class="sub">A列に日付、B列に金額があります。月ごとの合計を出す関数を教えてください。分からないことは、先に聞いてください。</pre><button class="copy sec" data-target="t21">コピー</button><div class="lbl">英語</div><pre id="t22" class="sub">以下のメールを、丁寧なビジネス英語にしてください。</pre><button class="copy sec" data-target="t22">コピー</button>
+  <p class="check">どれも最後に「分からないことは、先に聞いてください」を足すと、さらに良くなります</p>
 </section>
 
 <section class="p note" id="help">
@@ -181,6 +302,7 @@ section[id],div[id]{scroll-margin-top:12px}
 </section>
 
 </div>
+<a class="top" href="#">↑ 上へ</a>
 <footer>WizTry株式会社 ／ 本資料の無断転載・第三者共有はご遠慮ください</footer>
 <script>
 // コピー（手本の prompts.html と同じ作り）
