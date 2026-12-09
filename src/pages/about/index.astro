@@ -45,9 +45,27 @@ const personLd = {
   <PageHero
     en="ABOUT"
     jp="会社案内"
-    desc="WizTryは、AIの時代に挑戦する企業と人を後押しする、熊本発のAIパートナー企業です。"
+    desc="WizTryは、熊本市に本社を置くAI会社です。生成AI研修とAI導入支援で、AIの時代に挑戦する企業と人を後押しします。"
     bg="/gen/ph-about.webp"
   />
+
+  <!-- 4-1b ひと目で分かる会社の説明（「熊本のAI会社」を探して来た方に、最初に事実だけを見せる） -->
+  <section class="section section--tight about-brief-section" aria-labelledby="about-brief-title">
+    <div class="container">
+      <div class="about-brief reveal">
+        <h2 id="about-brief-title">熊本のAI会社、WizTryについて</h2>
+        <p>
+          WizTry株式会社は、熊本市西区に本社を置くAI会社です。{SITE.founded}の設立以来、<a href="/kumamoto-ai-training/">熊本の企業向け生成AI研修</a>と、<a href="/kumamoto-ai-agent/">熊本のAI導入支援・業務自動化</a>（AIエージェントの構築）を事業の柱に、熊本を中心として累計100社超え（2026年11月時点）の企業を支援してきました。
+        </p>
+        <ul class="about-brief-facts">
+          <li><span>所在地</span>熊本市西区春日（熊本駅前・くまもと森都心プラザ2階）</li>
+          <li><span>事業</span>生成AI研修／AI導入支援（AIエージェント）／ホームページ制作／AI動画制作</li>
+          <li><span>対応地域</span>熊本県内全域へ訪問。県外はオンラインにも対応</li>
+          <li><span>自社での実践</span><div><a href="/projects/">くまもと被災者支援ナビ・くまもと応援ナビ</a>を、AIを使って自社で運営</div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
   <!-- 4-2 理念 -->
   <section class="section">
@@ -299,6 +317,26 @@ const personLd = {
 </Base>
 
 <style>
+  .about-brief-section { padding-bottom: 0; }
+  .about-brief {
+    max-width: 880px;
+    margin-inline: auto;
+    padding: 34px 38px;
+    border: 1px solid var(--line, rgba(10, 22, 48, 0.1));
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 14px 40px -28px rgba(10, 22, 48, 0.35);
+  }
+  .about-brief h2 { font-size: clamp(20px, 2.4vw, 26px); line-height: 1.5; margin: 0 0 14px; }
+  .about-brief p { line-height: 2; margin: 0; }
+  .about-brief a { font-weight: 700; color: var(--blue-500); }
+  .about-brief-facts { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; }
+  .about-brief-facts li { display: grid; grid-template-columns: 7.5em 1fr; gap: 14px; font-size: 15px; line-height: 1.8; padding-top: 10px; border-top: 1px solid var(--line, rgba(10, 22, 48, 0.1)); }
+  .about-brief-facts span { font-weight: 700; color: var(--ink-soft); font-size: 13px; padding-top: 2px; }
+  @media (max-width: 640px) {
+    .about-brief { padding: 24px 20px; }
+    .about-brief-facts li { grid-template-columns: 1fr; gap: 2px; }
+  }
   .about-split {
     align-items: center;
   }
