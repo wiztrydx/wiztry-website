@@ -1,6 +1,6 @@
 ---
 title: "Gemini Omni 1.2 Flashの使い方｜Google Flowで無料から試す手順と頼み方"
-description: "Googleの動画生成AI、Gemini Omni 1.2 Flashの使い方を解説します。Google Flowで0円から試す手順、無料の枠で作れる本数、仕事での頼み方、作例での徹底検証、12月5日に終了するモデルまでまとめました。"
+description: "Googleの動画生成AI、Gemini Omni 1.2 Flashの使い方を解説します。Google Flowで0円から試す手順、無料の枠で作れる本数、仕事での頼み方、作例での徹底検証、12月5日に提供が終わったモデルまでまとめました。"
 pubDate: 2026-11-26T13:00:00
 tag: "AI最新動向"
 thumb: "/thumbs/gemini-omni-1-2-flash-tsukaikata.webp"
@@ -10,7 +10,7 @@ thumb: "/thumbs/gemini-omni-1-2-flash-tsukaikata.webp"
 
 そこで試してほしいのが、Google の動画を作るAI「Gemini Omni 1.2 Flash」です。Google Flow というサイトを開いて、文章や画像を渡すと動画ができます。お金は0円から。毎日もらえる無料の枠で試せます。
 
-この記事は、日本時間の11月6日の発表を受けて11月8日に公開した YouTube 動画を、初めての人が試す順に書き直したものです。料金と機能は、11月22日に公式の情報で確かめ直しました。
+この記事は、日本時間の11月6日の発表を受けて11月8日に公開した YouTube 動画を、初めての人が試す順に書き直したものです。料金と機能は、12月12日に公式の情報で確かめ直しました。
 
 ## この記事の要点
 
@@ -185,21 +185,21 @@ thumb: "/thumbs/gemini-omni-1-2-flash-tsukaikata.webp"
 
 声の作り方は [Gemini 3.8 TTSの使い方](/blog/gemini-3-8-tts-tsukaikata/) に、短い物語の組み立て方は [AIで2分のドラマを作ったときのコツ](/blog/ai-short-drama-2fun/) に書いています。
 
-## お金と、12月5日に終わるモデル
+## お金と、12月5日に終わったモデル
 
 無料で足りなくなったら、Google AI Plus、Pro、Ultra の順に月のクレジットが増えます。有料プランなら、安い360pで何本か作り、うまくできた物だけをフルHDにアップスケールできます。こうすると費用を抑えられます。4Kへのアップスケールは Ultra だけです。
 
 料金と枠は変わりやすいので、この記事には表を載せません。[日本の料金のページ](https://gemini.google/jp/subscriptions/?hl=ja)と[Flowのクレジットのページ](https://support.google.com/flow/answer/16526234?hl=ja)で確かめてください。
 
-もう1つ、日付を覚えてください。12月5日に、Flow で次の3つの提供が終わります。
+もう1つ、知っておいてほしいことがあります。12月5日に、Flow で次の3つの提供が終わりました。
 
 - Omni 1.1 Flash
 - Veo 3.1 Fast
 - Veo 3.1 Quality
 
-![Google Flowのモデル選択画面。3つに12月5日に提供終了と表示され、Veo 3.1 Liteには表示がない](/blog/gemini-omni-1-2-flash-tsukaikata/diagram-10-models.webp)
+![終了前の11月のGoogle Flowのモデル選択画面。3つに12月5日に提供終了と表示され、Veo 3.1 Liteには表示がない](/blog/gemini-omni-1-2-flash-tsukaikata/diagram-10-models.webp)
 
-Veo 3.1 Lite は終了の対象に入っていません。とはいえ、これから覚えるなら Omni 1.2 Flash からでよいかなと思います。
+いま動画で選べるのは Omni 1.2 Flash と Veo 3.1 Lite です。これから覚えるなら Omni 1.2 Flash からでよいかなと思います。
 
 ## 会社で使う前に、4つ確認する
 
@@ -216,7 +216,7 @@ Veo 3.1 Lite は終了の対象に入っていません。とはいえ、これ�
 
 - 「安く作れる」は API の話です。Flow では、前の版の Omni 1.1 Flash と比べて、設定によって増減します。720p・10秒を1本作る分は15から30クレジットに増え、360p・5秒を言葉で直す分は40から5に減りました
 - 「最大3ターン」は、Flow が前のやり取りを覚えている範囲です
-- 12月5日に終わる Veo 3.1 は Fast と Quality です。Lite は含まれません
+- 12月5日に終わった Veo 3.1 は Fast と Quality です。Lite は今も使えます
 
 ## よくある質問
 
@@ -261,7 +261,7 @@ Claude Code や Codex という、作業をしてくれるAIを使う方法も�
 - [データの扱いと改善への協力](https://support.google.com/labs/answer/17025472?hl=ja)
 - [API の料金](https://aistudio.google.com/docs/pricing)
 
-内容は2026年11月22日時点のものです。料金と提供範囲は変わるので、使う前に公式のページを確かめてください。
+内容は2026年11月22日時点のものです（12月5日のモデルの提供終了と料金は、12月12日に公式のページで確かめて書き直しました）。料金と提供範囲は変わるので、使う前に公式のページを確かめてください。
 
 ## AIのご相談
 
