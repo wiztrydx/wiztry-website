@@ -1,0 +1,36 @@
+---
+import SectionHead from './SectionHead.astro';
+---
+<section class="section funding" id="subsidy" aria-label="研修の補助金・助成金">
+  <div class="container">
+    <SectionHead en="Training support" title="研修の補助金・助成金について" />
+    <p>研修は、公的な制度の対象となる場合があります。WizTryは制度の概要と、当社が実施する研修の内容・日程をご案内します。対象になるかどうかは各制度の要件と審査によります。申請手続きは受講企業、または制度に応じた資格を持つ専門家が行います。</p>
+    <div class="sources">
+      <article>
+        <h3>熊本県リスキリング応援補助金</h3>
+        <p>令和8年度の集合・対面形式は、実訓練時間が10時間未満であることが要件の一つです。当サイトの全6回・計12時間の研修例は、この時間要件を満たしません。</p>
+        <a href="https://www.pref.kumamoto.jp/soshiki/62/267041.html">熊本県の要件・受付状況を確認する <span aria-hidden="true">↗</span></a>
+      </article>
+      <article>
+        <h3>人材開発支援助成金</h3>
+        <p>従業員の職務に関わる知識や技能の習得を支援する国の制度です。コースごとに要件や手続きが異なります。事前の計画届など、必要な手続きを受講前にご確認ください。</p>
+        <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/kyufukin/d01-1.html">厚生労働省のコース別案内を見る <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+    <p class="more">要件や受付期間は年度ごとに変わります。<a href="/blog/kumamoto-reskilling-hojokin/">県の制度を検討する際の注意点を読む <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+<style>
+  .funding { background: #f3f7fc; }
+  .funding :global(.sec-head) { margin-bottom: 22px; }
+  .funding p { color: var(--ink-soft); line-height: 1.95; margin: 0; }
+  .sources { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-block: 26px 22px; }
+  article { background: white; border-top: 3px solid #3969c1; padding: clamp(21px,3vw,34px); display: flex; flex-direction: column; }
+  h3 { font-size: clamp(18px,1.8vw,22px); margin-bottom: 12px; }
+  article p { font-size: 15px; margin-bottom: 18px !important; }
+  a { color: #174bb9; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #9cb6e7; font-size: 14px; }
+  a:hover { text-decoration-color: currentColor; }
+  article a { margin-top: auto; }
+  .more { font-size: 14px; }
+  @media (max-width: 760px) { .sources { grid-template-columns: auto; gap: 16px; } .more a { display: block; margin-top: 6px; } }
+</style>

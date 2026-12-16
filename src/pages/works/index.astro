@@ -24,14 +24,14 @@ const caseStudies = [
   },
   {
     title: '電気設備工事（12名受講）/ 集中育成',
-    body: 'Gemini for Google Workspaceのマスターハンズオン講座を全6回・12時間で実施。助成金を活用しながら、現場部門の中核メンバーを集中的に育成。研修後には継続のご依頼もいただいた。',
-    tags: ['生成AI研修', '助成金活用'],
+    body: 'Gemini for Google Workspaceのマスターハンズオン講座を全6回・12時間で実施。現場部門の中核メンバーを集中的に育成。研修後には継続のご依頼もいただいた。',
+    tags: ['生成AI研修', '全6回・12時間'],
     img: '/gen/case-electric.webp',
     imgAlt: '電気設備工事会社の現場メンバー向け生成AIハンズオン研修のイメージ',
   },
   {
     title: '運輸・物流 / AIエージェント導入',
-    body: '倉庫業務のDX基盤構築をAIエージェント技術で支援。補助金を活用した導入計画から構築・運用まで一貫サポート。',
+    body: '倉庫業務のDX基盤構築をAIエージェント技術で支援。倉庫業務の手順を整理し、システムの構築から運用までを支援。',
     tags: ['AIエージェント', 'DX基盤'],
     img: '/gen/case-logistics.webp',
     imgAlt: '運輸・物流企業の倉庫DX基盤構築を支援するAIエージェント導入のイメージ',
@@ -47,14 +47,14 @@ const caseStudies = [
 ---
 
 <Base
-  title="導入実績"
-  description="熊本を中心に累計100社超え。不動産・建設・製造・物流・メディア・医療など幅広い業種の生成AI研修・AIエージェント導入実績をご紹介します。"
+  fullTitle="熊本のAI研修・業務自動化の導入事例｜WizTry株式会社"
+  description="熊本を中心に累計100社超え（2026年11月時点）。不動産・建設・製造・物流・メディア・医療など幅広い業種の生成AI研修・AIエージェント導入実績をご紹介します。"
   onDark={true}
 >
   <PageHero
     en="WORKS"
     jp="導入実績"
-    desc="業種・業界を問わず、熊本を中心に累計100社超えの企業様のAI活用を支援してきました。"
+    desc="業種・業界を問わず、熊本を中心に2026年11月までに累計100社を超える企業のAI活用を支援してきました。"
     bg="/gen/ph-works.webp"
   />
 
@@ -62,6 +62,35 @@ const caseStudies = [
   <section class="section section--tight">
     <div class="container">
       <Stats />
+    </div>
+  </section>
+
+  <!-- 3-5 事例 -->
+  <section class="section section--alt" id="cases">
+    <div class="container">
+      <SectionHead en="CASE STUDY" title="支援事例" />
+      <div class="grid grid--2">
+        {
+          caseStudies.map((c, i) => (
+            <div class:list={['card', 'tilt', 'case-card', 'reveal', `reveal-d${(i % 4) + 1}`]}>
+              <div class="zoom-media">
+                <img src={c.img} alt={c.imgAlt} loading="lazy" decoding="async" />
+              </div>
+              <div class="case-card-body">
+                <h3>{c.title}</h3>
+                <p>{c.body}</p>
+                <div class="case-card__tags">
+                  {c.tags.map((tag) => <span class="case-tag">{tag}</span>)}
+                </div>
+                {c.tags.includes('AIエージェント')
+                  ? <a class="case-link" href="/kumamoto-ai-agent/#flow">AI導入支援の進め方を見る →</a>
+                  : <a class="case-link" href="/kumamoto-ai-training/#courses">研修コースを見る →</a>}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <p class="note text-center mt-40">※画像はイメージです。掲載した成果は個別の事例で、効果は業務内容や利用状況によって変わります。</p>
     </div>
   </section>
 
@@ -81,32 +110,6 @@ const caseStudies = [
       <ul class="industry-cloud reveal">
         {INDUSTRIES.map((industry) => <li class="industry-pill">{industry}</li>)}
       </ul>
-    </div>
-  </section>
-
-  <!-- 3-5 事例 -->
-  <section class="section section--alt">
-    <div class="container">
-      <SectionHead en="CASE STUDY" title="支援事例" />
-      <div class="grid grid--2">
-        {
-          caseStudies.map((c, i) => (
-            <div class:list={['card', 'tilt', 'case-card', 'reveal', `reveal-d${(i % 4) + 1}`]}>
-              <div class="zoom-media">
-                <img src={c.img} alt={c.imgAlt} loading="lazy" decoding="async" />
-              </div>
-              <div class="case-card-body">
-                <h3>{c.title}</h3>
-                <p>{c.body}</p>
-                <div class="case-card__tags">
-                  {c.tags.map((tag) => <span class="case-tag">{tag}</span>)}
-                </div>
-              </div>
-            </div>
-          ))
-        }
-      </div>
-      <p class="note text-center mt-40">※事例の詳細は、お問い合わせいただいた際に業種の近い事例をご紹介できます。</p>
     </div>
   </section>
 
@@ -146,7 +149,7 @@ const caseStudies = [
       <div class="grid grid--2">
         <a href="/projects/kumamoto-shien-navi/" class="card card--pad tilt reveal">
           <h3>くまもと被災者支援ナビ</h3>
-          <p>発災翌日に公開。県・21市町村・国の公式発表だけを地図と手順に。累計ページ表示22万回超、AIが毎日原則10回程度更新し、公開から1日も欠かしていません。八代市・熊本県・防災科研の公式ページからリンク、テレビ2局・ラジオ・時事通信・生活情報メディアで紹介。</p>
+          <p>発災翌日に公開。県・21市町村・国の公式発表だけを地図と手順に。公開後51日間で累計22万回以上のページ表示（2026年9月17日時点）。八代市・熊本県・防災科研の公式ページからリンク、テレビ2局・ラジオ・時事通信・生活情報メディアで紹介。</p>
         </a>
         <a href="/projects/kumamoto-ouen-navi/" class="card card--pad tilt reveal reveal-d1">
           <h3>くまもと応援ナビ</h3>
@@ -161,6 +164,8 @@ const caseStudies = [
 </Base>
 
 <style>
+  .case-link { display:inline-block; font-weight:700; margin-top:18px; color:#174bb9; font-size:14px; }
+  .case-link:hover { text-decoration:underline; }
   .industry-cloud {
     display: flex;
     flex-wrap: wrap;

@@ -2,1599 +2,343 @@
 import Base from '../layouts/Base.astro';
 import SectionHead from '../components/SectionHead.astro';
 import CtaBand from '../components/CtaBand.astro';
-import LogoWall from '../components/LogoWall.astro';
-import Stats from '../components/Stats.astro';
-import ParticleField from '../components/ParticleField.astro';
-import Ticks from '../components/Ticks.astro';
-import { NEWS, YOUTUBE_CHANNELS, SITE } from '../data/site';
+import ActionIcon from '../components/ActionIcon.astro';
+import GuideLink from '../components/GuideLink.astro';
+import { CLIENTS, NEWS, SITE, STATS, YOUTUBE_CHANNELS } from '../data/site';
 import { getCollection } from 'astro:content';
 
 const posts = (await getCollection('blog'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3);
+const news = [...NEWS].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+const clients = CLIENTS.filter(c => ['shirasagi-denki', 'kumanichi-kokokusha', 'libwork', 'kosugi-fudosan', 'meiwa-fudosan', 'iwata'].includes(c.slug));
 
-// お知らせ・メディア掲載: 新しい順に直近だけ載せ、全量は会社案内ページへ
-const news = [...NEWS].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
-const fmtNewsDate = (d: string) => d.replaceAll('-', '.');
-
-// 紹介いただいた媒体・公的機関。お知らせの台帳（site.ts の NEWS）から重複を除いて拾うので、足すときは台帳に書く
-const outlets = [
-  ...new Set(
-    NEWS.filter((n) => n.outlet && (n.category === 'メディア掲載' || n.category === '公的機関・自治体')).map((n) => n.outlet),
-  ),
+// 事例は /works/ と共通。個別の成果と掲載許可済みロゴを対応付けない。
+const examples = [
+  { area: '不動産', type: 'AI研修', title: '約40名で受講し、翌年も継続',
+    text: '全社員でGeminiの使い方を学び、文書の作成や情報共有にかかる時間を短縮しました。', image: 'realestate' },
+  { area: 'ハウスメーカー', type: 'AI導入支援', title: '一人あたり月20時間以上を削減',
+    text: '繰り返しの作業をAIエージェントに任せ、空いた時間をお客様への対応や提案に充てています。', image: 'housemaker' },
+  { area: '電気設備工事', type: 'AI研修', title: '現場を支える12名を集中育成',
+    text: '全6回・計12時間の実習で、現場部門の中核メンバーがGeminiを使った仕事の進め方を学びました。', image: 'electric' },
 ];
-
-// 書き方の決まり（このページ全体）:
-// - 研修を「貴社に合わせて作る」「実際の書類を教材にする」と読める言い方をしない（業種別の事例を体系化した教材・職種や役割別のコース、と書く）
-// - 補助金・助成金は「対象となる場合がある」「制度のご案内」まで。申請の代行・書類づくりを請け負うと読める言い方、補助率の数字、無料・実質負担の話は書かない
-// - 金額・最上級の表現（No.1 など）は書かない。数字には時点か出どころを添える
-
-const WORRIES = [
-  {
-    icon: 'icon-worry-team',
-    title: '使っているのは、一部の社員だけ',
-    body: 'ChatGPTやGeminiを入れたものの、全社には広がらない。',
-    answer: '対面のハンズオン研修で、全員が自分のパソコンで手を動かします',
-    href: '/service/#training',
-  },
-  {
-    icon: 'icon-worry-start',
-    title: '何から始めればいいか分からない',
-    body: 'ツールが多くて選べない。社内に詳しい人もいない。',
-    answer: '今の状況を伺い、最初の一歩を一緒に決めます（ご相談は無料）',
-    href: '/contact/',
-  },
-  {
-    icon: 'icon-worry-time',
-    title: '人手が足りず、定型業務に追われている',
-    body: '集計・転記・資料づくりに、毎日時間を取られる。',
-    answer: '繰り返しの業務を、AIエージェントで自動化します',
-    href: '/service/#agent',
-  },
-  {
-    icon: 'icon-worry-rule',
-    title: '情報漏えいが心配で、踏み出せない',
-    body: '何を入力してよいのか、社内の線引きがあいまい。',
-    answer: 'AIの答えの確かめ方から、管理者向けの設定まで研修で扱います',
-    href: '/kumamoto-ai-training/',
-  },
+const questions = [
+  { q: '熊本市以外の事業所にも来てもらえますか？', a: 'はい。熊本市を拠点に、熊本県内全域へ伺います。県外での開催や、オンラインでの打ち合わせもご相談いただけます。' },
+  { q: '研修と導入支援、どちらを選ぶか決まっていません。', a: '同じ議事録の作成でも、担当者がAIに指示を出して要点をまとめる方法を学ぶなら研修、会議後に自動で下書きを用意して確認者に回す仕組みを作るなら導入支援です。今のお困りごとから一緒に整理します。' },
+  { q: '社員の多くがAIを初めて使います。研修で何を学べますか？', a: '基本操作から始め、サンプル教材でメールの下書きや資料の要約を練習します。入力してよい情報の判断、回答の確かめ方も扱います。講師が会場で操作をお手伝いします。' },
+  { q: '相談から見積もりまではどう進みますか？', a: 'お問い合わせから2営業日以内にご返信します。面談でご希望を伺い、研修はコース・人数・回数、導入支援は対象の業務や連携するシステム、運用範囲をもとにお見積もりします。' },
+  { q: '研修に補助金や助成金を利用できますか？', a: '研修が対象となる場合があります。制度ごとに要件と審査があり、受講前に手続きが必要な場合もあります。当社は制度の概要と研修内容・日程をご案内します。申請は受講企業または制度に応じた資格を持つ専門家が行います。', link: '/service/#subsidy' },
 ];
-
-const REASONS = [
-  {
-    title: '講師が隣で教える、対面ハンズオン',
-    body: '動画を見るだけの研修は、手が止まったところで終わってしまいます。WizTryの研修は、講師が会場へ伺い、受講者が自分のパソコンで操作しながら進める形式です。つまずいたその場で解決するので、パソコンに慣れていない方も置いていきません。',
-    chips: ['熊本県内全域へ訪問', '1回2時間・全4〜10回', 'オンライン併用も可'],
-    img: '/photos/training-handson.webp',
-    sm: '/photos/training-handson-sm.webp',
-    w: 1800,
-    h: 1350,
-    alt: '少人数で机を囲み、受講者がそれぞれのノートパソコンで生成AIを操作している研修の様子（受講者のお顔は加工しています）',
-  },
-  {
-    title: '100社超えの現場で磨いた教材',
-    body: '不動産・建設・製造・医療・小売など、12を超える業種の企業を支援する中で集まった活用事例と知見を、教材として体系化しています。職種や役割に応じたコースをご用意し、ChatGPT・Gemini・Claudeのいずれにも対応します。',
-    chips: ['累計100社超えを支援', '12業種以上', 'ChatGPT・Gemini・Claude'],
-    img: '/photos/seminar-podium.webp',
-    w: 1800,
-    h: 1350,
-    alt: '代表の末松が、多くの参加者を前に生成AIのセミナーで登壇している様子',
-  },
-  {
-    title: '自社でも、毎日AIを動かしている',
-    body: 'WizTryは、営業資料や研修資料の作成、メール返信の下書き、請求書の作成、問い合わせの一次対応まで、自社の実務をAIエージェントに任せています。だから研修では実際に使っている方法をお伝えでき、導入支援では止まりやすい所まで先回りできます。',
-    chips: ['Claude Code・Codex', 'Dify・GAS', '研修から導入・運用まで'],
-    img: '/gen/agent-night-office.webp',
-    w: 1024,
-    h: 1024,
-    alt: '人のいない夜のオフィスで、複数のAIエージェントが業務を進めているイメージ',
-  },
-];
-
-// 成果の例。出どころは /works/ の事例（企業名は出さない）。数字を変えるときは /works/ と一緒に直す
-const CASES = [
-  {
-    tag: 'ハウスメーカー ／ AIエージェント導入',
-    figure: '月20時間以上',
-    figureLabel: '一人あたりの業務時間を削減',
-    body: '業務エージェントを導入し、空いた時間をお客様対応と提案に。社内のAI活用が一気に進みました。',
-    img: '/gen/case-housemaker.webp',
-    alt: 'ハウスメーカーのAIエージェント導入による業務削減のイメージ',
-  },
-  {
-    tag: '不動産 ／ 全社員研修',
-    figure: '約40名',
-    figureLabel: '全社で受講し、2期目も継続',
-    body: 'Gemini for Google Workspaceの研修を全社で実施。文書作成と情報共有が速くなり、翌年も継続のご依頼をいただきました。',
-    img: '/gen/case-realestate.webp',
-    alt: '不動産会社の全社員向け生成AI研修のイメージ',
-  },
-  {
-    tag: '電気設備工事 ／ 集中育成',
-    figure: '全6回・12時間',
-    figureLabel: '現場の中核メンバー12名が受講',
-    body: 'Gemini for Google Workspaceのハンズオン講座で、現場部門の中核メンバーを育成。研修後に継続のご依頼もいただきました。',
-    img: '/gen/case-electric.webp',
-    alt: '電気設備工事会社の現場メンバー向け生成AIハンズオン研修のイメージ',
-  },
-];
-
-// 自社での実践。数字と注記は /kumamoto-ai-agent/ ・ /kumamoto-ai-training/ と同じもの。片方だけ変えない
-const PRACTICE = [
-  { value: 8, unit: '割以上', label: '実務のうち、AIエージェントが担う割合', note: '※2026年7月時点の社内集計' },
-  { value: 18, unit: '本', label: '時間になると自動で動く定時業務', note: '' },
-  { value: 10, unit: '名分', label: '担当を分けて動かしている「AI社員」', note: '' },
-];
-
-const FLOW = [
-  { title: '無料相談', body: 'フォームからご連絡ください。2営業日以内にご返信します。「何から始めるか決まっていない」段階でも大丈夫です。' },
-  { title: 'お打ち合わせ', body: 'オンラインまたは対面で、今の状況と目的を伺います。熊本県内は訪問も可能です。' },
-  { title: 'ご提案・お見積り', body: '研修はコースと回数・日程を、導入支援は対象の業務と進め方をご提案します。お見積りまで無料です。' },
-  { title: '開始', body: '研修は対面ハンズオンで実施。導入支援は、まず1つの業務で試作し、効果を確かめてから広げます。' },
-];
-
-const FAQS = [
-  {
-    q: 'WizTryはどんな会社ですか？',
-    a: '熊本市に本社を置くAI会社です（2023年7月設立）。生成AI研修とAI導入支援（AIエージェントの構築）を事業の柱にしています。講師が会場へ伺う対面ハンズオン研修と、Claude Code・Codexなどで業務を自動化するAIエージェントの構築を行っています。累計の支援企業数は100社超え（2026年11月時点）です。',
-  },
-  {
-    q: '熊本市以外や、県外でも依頼できますか？',
-    a: '可能です。熊本市を拠点に、熊本県内全域へお伺いしています。近県での開催や、オンラインでの実施もご相談ください。',
-  },
-  {
-    q: '研修は何名から、何回から実施できますか？',
-    a: '少人数の集中育成から、約40名規模の全社研修まで対応しています。全4〜10回・1回2時間程度の構成が中心です。',
-  },
-  {
-    q: 'どのAIツールに対応していますか？',
-    a: 'ChatGPT・Google Gemini・Claudeに対応しています。Google Workspaceを導入済みの企業向けには、Gemini for Google Workspaceの研修もご用意しています。',
-  },
-  {
-    q: 'パソコンが苦手な社員が多くても大丈夫ですか？',
-    a: '大丈夫です。講師がすぐ隣でサポートする対面ハンズオン形式なので、ITに不慣れな方も置いていかれません。幅広い年代・職種の方に受講いただいています。',
-  },
-  {
-    q: '費用はどのくらいですか？',
-    a: '人数・回数・実施の形式によってお見積りします。ご相談とお見積りは無料で、お問い合わせから2営業日以内にご返信します。',
-  },
-  {
-    q: '補助金・助成金は使えますか？',
-    a: '研修は、公的な補助金・助成金の対象となる場合があります。対象になるかどうかは、各制度の要件と審査によります。WizTryからは、制度の概要と、研修の内容・日程など研修側でご用意する資料をご案内します。申請の手続きは、受講される企業様、または社会保険労務士などの専門家が行います。',
-  },
-  {
-    q: '熊本でAIの導入を相談できる会社を探しています。何から相談できますか？',
-    a: '「何から始めればいいか分からない」という段階からご相談いただけます。今の業務とお困りごとを伺い、研修から始めるか、1つの業務の自動化から始めるかを一緒に決めます。熊本県内は訪問、県外はオンラインで対応しています。ご相談は無料です。',
-  },
-  {
-    q: '研修ではなく、業務の自動化だけを相談できますか？',
-    a: 'できます。問い合わせの一次対応、資料作成、データ集計など、繰り返し発生する業務が対象です。まず1つの業務で試作し、効果を確かめてから広げる進め方をおすすめしています。',
-  },
-];
-
-// よくある質問の構造化データ（本文と同じ文面をそのまま入れる）
 const faqLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQS.map((f) => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+const siteLd = {
+  '@context': 'https://schema.org', '@type': 'WebSite', url: SITE.domain + '/', name: SITE.name,
+  alternateName: 'WizTry', inLanguage: 'ja', publisher: { '@id': SITE.domain + '/#organization' },
 };
 ---
-
-<Base onDark={true}>
-  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqLd)} />
-  <!-- LCP改善: CSS背景のヒーロー画像はブラウザの発見が遅いため先読みする -->
-  <link slot="head" rel="preload" as="image" href="/gen/hero-ai-wave.webp" fetchpriority="high" />
-  <!-- 1-1 Hero -->
+<Base ogImage="/gen/og-home.jpg" onDark={false} fullTitle="熊本のAI研修・AI導入支援｜WizTry株式会社">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify([siteLd, faqLd])} />
   <section class="hero">
-    <div class="hero-video-slot" aria-hidden="true"></div>
-    <div class="hero-beams" aria-hidden="true" data-plx="7"><i></i><i></i></div>
-    <div class="hero-lights" aria-hidden="true" data-plx="15"><i></i><i></i><i></i><i></i></div>
-    <div class="hero-streaks" aria-hidden="true" data-plx="10"><i></i><i></i><i></i></div>
-    <ParticleField density={13} opacity={0.6} />
     <div class="container hero-inner">
-      <div class="hero-copy reveal">
-        <span class="hero-label">KUMAMOTO × GENERATIVE AI</span>
-        {/* キネティックタイトル: 1文字ずつマスクから立ち上がる。分割はビルド時に行いCLSゼロ */}
-        <h1 class="hero-title">
-          {['生成AIを、', '事業の力に。'].map((line, li) => (
-            <span class="line" style={`--l:${li}`}>
-              {[...line].map((ch, ci) => (
-                <span class="ch" style={`--i:${ci}`}>{ch}</span>
-              ))}
-            </span>
-          ))}
-        </h1>
-        <p class="hero-sub">
-          熊本市のAI会社、WizTryです。生成AI研修とAI導入支援を行っています。講師が隣で教える対面ハンズオン研修と、Claude
-          Code・Codexで日々の業務を自動化するAIエージェントの構築。熊本を中心に、累計100社超えの企業を支援しています。
-        </p>
-        <div class="hero-actions">
-          <a href="/contact/" class="btn btn--primary btn--lg">無料で相談する <span class="arrow">→</span></a>
-          <a href="/service/" class="btn btn--ghost-white">サービスを見る</a>
-          <ul class="hero-assure">
-            <li>ご相談・お見積りは無料</li>
-            <li>2営業日以内にご返信</li>
-            <li>熊本県内全域へ訪問・オンラインも可</li>
-          </ul>
+      <h1>
+        <span class="kicker">中小企業向け AI研修・AI導入支援 </span>
+        熊本の企業に、<br /><em>仕事で使えるAI</em>を。
+      </h1>
+      <p>社員が自分の手で学ぶ、対面の生成AI研修。<br />毎日の集計や転記を自動化する、AI導入支援。<br />熊本市のWizTryが、県内全域へ伺います。</p>
+      <div class="hero-actions">
+        <div>
+          <a href="/contact/?from=home" class="btn btn--primary" data-cta="home-hero"><ActionIcon name="mail" />お問い合わせはこちら</a>
+          <small>2営業日以内に返信</small>
+        </div>
+        <div>
+          <GuideLink class="btn btn--outline" position="home-hero" />
+          <small>登録不要・PDF 2ページ</small>
         </div>
       </div>
-      <div class="scroll-indicator" aria-hidden="true">
-        <span class="si-text">SCROLL</span>
-        <span class="si-track"><i class="si-comet"></i></span>
-        <span class="si-ring"></span>
-      </div>
     </div>
-    <div class="hero-stats reveal reveal-d2">
-      <div class="container">
-        <Stats />
-      </div>
-    </div>
+    <img class="town" src="/gen/kumamoto-work.webp"
+      srcset="/gen/kumamoto-work-sm.webp 800w, /gen/kumamoto-work.webp 1536w"
+      sizes="(max-width: 760px) 100vw, 62vw" width="1536" height="1024" fetchpriority="high"
+      alt="熊本城と市電のある街並みから、AIを活用するオフィスへ続く青い光のイメージ" />
   </section>
 
-  <!-- 1-1b メディア掲載・公的機関でのご紹介（文字だけ。媒体のロゴは使わない） -->
-  <section class="hm-press" aria-label="メディア掲載・公的機関でのご紹介">
+  <section class="results" aria-label="数字で見るWizTry">
     <div class="container">
-      <div class="hm-press-inner reveal">
-        <p class="hm-press-label">メディア掲載・公的機関でのご紹介</p>
-        <ul class="hm-press-list">
-          {outlets.map((o) => (
-            <li>{o}</li>
-          ))}
-        </ul>
-        <a href="/media/" class="hm-press-more">一覧を見る <span class="arrow">→</span></a>
-      </div>
-      <p class="hm-press-note">※自社で運営する「くまもと被災者支援ナビ」「くまもと応援ナビ」のご紹介を含みます</p>
+      {STATS.slice(0, 3).map((s, i) => (
+        <div class="metric">
+          <span>{i === 1 ? '研修満足度' : i === 2 ? '研修・セミナー登壇' : s.label}</span>
+          <strong>{s.value}<span>{s.unit || ' / 5'}</span></strong>
+          <small>{i === 2 ? '2025年度・代表 末松' : s.note.replace('※', '')}</small>
+        </div>
+      ))}
     </div>
   </section>
+  <div class="clients container">
+    <a href="/works/" class="more">導入企業の一部<ActionIcon name="arrow" /></a>
+    <ul>{clients.map(c => <li><img src={'/clients/' + c.slug + '.webp'} alt={c.name} loading="lazy" decoding="async" /></li>)}</ul>
+  </div>
 
-  <!-- 1-2 よくあるお悩み -->
-  <section class="section section--alt hm-worry">
+  <section class="section services" id="services">
     <div class="container">
-      <SectionHead
-        en="ISSUES"
-        title="こんなお悩みは、ありませんか"
-        lead="生成AIのご相談でよく伺うのは、次の4つです。どれも、進め方が決まれば動き出せます。"
-        center
-      />
-      <div class="hm-worry-grid">
-        {
-          WORRIES.map((w, i) => (
-            <a href={w.href} class:list={['card', 'hm-worry-card', 'reveal', `reveal-d${i + 1}`]}>
-              <img src={`/gen/${w.icon}.webp`} alt="" width="360" height="360" decoding="async" />
-              <h3>{w.title}</h3>
-              <p class="hm-worry-q">{w.body}</p>
-              <p class="hm-worry-a">
-                <span>WizTryでは</span>
-                {w.answer}
-              </p>
-            </a>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- 1-3 選ばれる理由 -->
-  <section class="section hm-why">
-    <div class="container">
-      <SectionHead en="WHY WIZTRY" title="WizTryが選ばれる、3つの理由" />
-      <div class="hm-why-rows">
-        {
-          REASONS.map((r, i) => (
-            <article class:list={['hm-why-row', 'reveal', { 'hm-why-row--rev': i % 2 === 1 }]}>
-              <div class="hm-why-media zoom-media">
-                <img
-                  src={r.img}
-                  srcset={'sm' in r ? `${r.sm} 900w, ${r.img} ${r.w}w` : undefined}
-                  sizes={'sm' in r ? '(max-width: 900px) 92vw, 560px' : undefined}
-                  alt={r.alt}
-                  width={r.w}
-                  height={r.h}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="hm-why-body">
-                <span class="hm-why-num">{`0${i + 1}`}</span>
-                <h3>{r.title}</h3>
-                <p>{r.body}</p>
-                <ul class="hm-chips">
-                  {r.chips.map((c) => (
-                    <li>{c}</li>
-                  ))}
-                </ul>
-              </div>
-            </article>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- 1-4 サービス4本柱（研修・導入支援・ホームページ制作・AI動画制作） -->
-  <section class="section section--deco" style="padding-top: clamp(40px, 5vw, 64px);">
-    <div class="ticker" aria-hidden="true" style="margin-bottom: clamp(40px, 6vw, 72px);">
-      <span>AI TRAINING&nbsp;/&nbsp;AI AGENT&nbsp;/&nbsp;WEB&nbsp;/&nbsp;AI VIDEO&nbsp;/&nbsp;KUMAMOTO&nbsp;/&nbsp;AI TRAINING&nbsp;/&nbsp;AI AGENT&nbsp;/&nbsp;WEB&nbsp;/&nbsp;AI VIDEO&nbsp;/&nbsp;KUMAMOTO&nbsp;/&nbsp;</span>
-    </div>
-    <div class="container">
-      <SectionHead en="SERVICE" title="事業内容" />
-      <div class="grid grid--2">
-        <a href="/service/#training" class="card service-card tilt reveal reveal-d1">
-          <div class="zoom-media"><img src="/gen/scene-training.webp" alt="講師が隣で伴走する対面ハンズオン形式の生成AI研修" loading="lazy" decoding="async" /></div>
-          <div class="service-card-body">
-            <h3>生成AI導入研修</h3>
-            <p>
-              ChatGPT・Gemini・Claude・Codexなどの生成AIを、業種別の活用事例を体系化したカリキュラムで。基礎の使い方から、GAS・Difyを使った業務自動化まで、対面ハンズオンで確実に定着させます。
-            </p>
-            <span class="link-arrow">詳しく見る <span class="arrow">→</span></span>
+      <SectionHead en="Services" title="研修と導入支援、どちらが合う？" />
+      <div class="paths">
+        <a href="/kumamoto-ai-training/" data-cta="home-services" data-cta-kind="training">
+          <div class="zoom-media"><img src="/photos/training-handson-sm.webp" alt="講師と受講者がパソコンを操作する対面研修の様子（お顔は加工済み）" loading="lazy" /></div>
+          <div class="path-copy">
+            <span>社員が自分でAIを使えるようにしたい</span>
+            <h3>生成AI研修</h3>
+            <p>ChatGPT・Gemini・Claudeの使い方を、講師と一緒にパソコンで実習。サンプル教材で議事録の要約や提案書の作成を学びます。</p>
+            <span class="more">研修コース・日程の目安を見る<ActionIcon name="arrow" /></span>
           </div>
         </a>
-        <a href="/service/#agent" class="card service-card tilt reveal reveal-d2">
-          <div class="zoom-media"><img src="/gen/scene-agent-dev.webp" alt="実務を自動化するAIエージェントの開発イメージ" loading="lazy" decoding="async" /></div>
-          <div class="service-card-body">
-            <h3>AI導入支援（AIエージェント）</h3>
-            <p>
-              Claude Code・Codexを核に、貴社の実務を自動化する高度なAIエージェントを構築。要件整理からPoC、本番運用、運用後の伴走まで一貫して支援します。
-            </p>
-            <span class="link-arrow">詳しく見る <span class="arrow">→</span></span>
-          </div>
-        </a>
-        <a href="/service/#web" class="card service-card tilt reveal reveal-d1">
-          <div class="zoom-media"><img src="/gen/scene-web-dev.webp" alt="パソコンとスマートフォンで、制作中のホームページの表示を確かめている様子" loading="lazy" decoding="async" /></div>
-          <div class="service-card-body">
-            <h3>ホームページ制作</h3>
-            <p>
-              会社の顔となるホームページを、AIを使って原稿づくりから更新まで速く。スマホ対応と検索エンジン向けの基本設計を標準で備えます。
-            </p>
-            <span class="link-arrow">詳しく見る <span class="arrow">→</span></span>
-          </div>
-        </a>
-        <a href="/ai-video/" class="card service-card tilt reveal reveal-d2">
-          <div class="zoom-media service-card-media--new">
-            <img src="/gen/scene-ai-video.webp" alt="撮影機材を使わず、パソコンの編集画面で動画を仕上げている様子" loading="lazy" decoding="async" />
-            <span class="service-new">NEW</span>
-          </div>
-          <div class="service-card-body">
-            <h3>AI動画制作</h3>
-            <p>
-              映像生成AIと音声AIでつくった素材を人の手で仕上げる、撮影なしの動画制作。会社紹介や商品PR、SNS向けの短い動画を、最短1週間（尺や内容による）からお届けします。
-            </p>
-            <span class="link-arrow">詳しく見る <span class="arrow">→</span></span>
+        <a href="/kumamoto-ai-agent/" data-cta="home-services" data-cta-kind="agent">
+          <div class="zoom-media"><img src="/gen/scene-agent-dev.webp" alt="業務システムとAIをつなぐ開発作業のイメージ" loading="lazy" /></div>
+          <div class="path-copy">
+            <span>繰り返しの作業にかかる時間を減らしたい</span>
+            <h3>AI導入支援・業務自動化</h3>
+            <p>問い合わせの返信案や月次レポートを作るAIエージェントを構築。まず一つの業務で試し、人が確認する手順まで決めます。</p>
+            <span class="more">導入事例・進め方を見る<ActionIcon name="arrow" /></span>
           </div>
         </a>
       </div>
-      <p class="service-subsidy-note reveal reveal-d3">
-        熊本県内の企業様向けには、<a href="/kumamoto-ai-training/">熊本の生成AI研修</a>と<a href="/kumamoto-ai-agent/">熊本のAI導入支援・業務自動化</a>の専用ページもご用意しています。会社の概要は<a href="/about/">熊本のAI会社 WizTryの会社案内</a>へ
-      </p>
-      <p class="service-subsidy-note reveal reveal-d3">
-        研修は、公的な補助金・助成金の対象となる場合があります（可否は各制度の要件・審査によります）
-        <a href="/service/#subsidy">制度のご案内 <span class="arrow">→</span></a>
-      </p>
-    </div>
-  </section>
-
-  <!-- 1-4b 実績ロゴ -->
-  <section class="section section--alt">
-    <div class="container">
-      <SectionHead
-        en="CLIENTS"
-        title="導入企業様（一部）"
-        lead="業種・業界を問わず、熊本を中心に多くの企業様にご利用いただいています。"
-      />
-      <LogoWall mode="marquee" />
-      <div class="text-center mt-64">
-        <a href="/works/" class="btn btn--ghost">導入実績を見る <span class="arrow">→</span></a>
+      <div class="other">
+        <a href="/service/#web">ホームページ制作<ActionIcon name="arrow" /></a>
+        <a href="/ai-video/">AI動画制作<ActionIcon name="arrow" /></a>
+        <a href="/service/">サービス一覧<ActionIcon name="arrow" /></a>
       </div>
     </div>
   </section>
 
-  <!-- 1-5 成果の例（出どころは /works/） -->
-  <section class="section hm-cases">
+  <section class="section cases" id="cases">
     <div class="container">
-      <SectionHead
-        en="RESULTS"
-        title="導入後に起きた変化"
-        lead="企業名は伏せて、実際の支援内容と結果をご紹介します。"
-      />
+      <div class="heading-row">
+        <SectionHead en="Case studies" title="現場での活用事例" />
+        <a class="more" href="/works/#cases">導入実績をもっと見る<ActionIcon name="arrow" /></a>
+      </div>
       <div class="grid grid--3">
-        {
-          CASES.map((c, i) => (
-            <a href="/works/" class:list={['card', 'hm-case', 'tilt', 'reveal', `reveal-d${i + 1}`]}>
-              <div class="zoom-media">
-                <img src={c.img} alt={c.alt} loading="lazy" decoding="async" />
-              </div>
-              <div class="hm-case-body">
-                <span class="hm-case-tag">{c.tag}</span>
-                <p class="hm-case-figure">
-                  <strong>{c.figure}</strong>
-                  <span>{c.figureLabel}</span>
-                </p>
-                <p class="hm-case-text">{c.body}</p>
-              </div>
-            </a>
-          ))
-        }
+        {examples.map(c => (
+          <article>
+            <img src={'/gen/case-' + c.image + '.webp'} alt="" loading="lazy" />
+            <span>{c.area}　/　{c.type}</span>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+          </article>
+        ))}
       </div>
-      <p class="hm-note">※数値は各社での実績です。同じ成果をお約束するものではありません。</p>
-      <div class="text-center mt-40">
-        <a href="/works/" class="btn btn--ghost">導入実績をもっと見る <span class="arrow">→</span></a>
+      <p class="note">※掲載した成果は個別の事例です。画像はイメージです。</p>
+    </div>
+  </section>
+
+  <section class="section local">
+    <div class="container">
+      <div class="photo"><img src="/photos/seminar-podium-sm.webp" alt="セミナーで生成AIの活用法を解説するWizTry代表の末松" loading="lazy" /></div>
+      <div>
+        <SectionHead en="About WizTry" title="熊本で、顔の見えるAI支援を。" />
+        <p>WizTryは熊本駅前に拠点を置く会社です。代表の末松が講師として、県内各地の企業や団体で生成AIの使い方を伝えています。</p>
+        <p>私たちも毎日、メールの下書きや請求書の作成にAIを使っています。どこまでAIに任せるか、どの段階で人が確かめるか。自社で試した手順を、研修や導入支援でお伝えします。</p>
+        <div class="founder">
+          <img src="/photos/ceo-sm.webp" loading="lazy" alt="" width="60" height="60" />
+          <span>WizTry株式会社　代表取締役<strong>{SITE.ceo}</strong></span>
+          <a class="more" href="/about/#ceo">会社案内<ActionIcon name="arrow" /></a>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 1-6 自社での実践（数字と注記は /kumamoto-ai-agent/ と同じ） -->
-  <section class="section section--navy sec-ghost numbers-sec" data-ghost="PRACTICE">
-    <ParticleField density={6} opacity={0.35} />
-    <Ticks />
+  <section class="section questions" id="faq">
     <div class="container">
-      <SectionHead
-        en="OUR PRACTICE"
-        title="まず自社で使い、うまくいった方法をお伝えする"
-        lead="WizTry自身が、AIエージェントと一緒に働いている会社です。研修も導入支援も、自社で毎日動かしている仕組みが土台になっています。"
-        center
-      />
-      <div class="grid grid--3 hm-practice">
-        {
-          PRACTICE.map((n, i) => (
-            <div class:list={['stat', 'reveal', `reveal-d${i + 1}`]}>
-              <div class="value">
-                {/* 初期HTMLに実数値を入れる（JSは表示時の演出だけ） */}
-                <span class="count" data-to={n.value} data-decimals="0">
-                  {n.value}
-                </span>
-                <span class="unit">{n.unit}</span>
-              </div>
-              <div class="label">{n.label}</div>
-              {n.note && <span class="note">{n.note}</span>}
+      <div>
+        <SectionHead en="FAQ" title="よくあるご質問" />
+        <a class="more" data-cta="home-faq" href="/contact/?from=home">質問を送る<ActionIcon name="arrow" /></a>
+      </div>
+      <div class="faq">
+        {questions.map(({q,a,link}) => (
+          <details><summary>{q}</summary><p>{a}{link && <a class="more" href={link}>制度の要件と注意点を見る<ActionIcon name="arrow" /></a>}</p></details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section insights">
+    <div class="container">
+      <div class="heading-row">
+        <SectionHead en="Blog" title="AI活用ブログ" />
+        <a class="more" href="/blog/">記事一覧へ<ActionIcon name="arrow" /></a>
+      </div>
+      <div class="grid grid--3">
+        {posts.map(post => (
+          <a href={'/blog/' + post.id + '/'} class="post-card card">
+            <div class="zoom-media"><img class="thumb" src={post.data.thumb} alt="" loading="lazy" decoding="async" /></div>
+            <div class="body">
+              <span class="tag">{post.data.tag}</span>
+              <h3>{post.data.title}</h3>
+              <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toISOString().slice(0, 10).replaceAll('-', '.')}</time>
             </div>
-          ))
-        }
+          </a>
+        ))}
       </div>
-      <p class="hm-practice-note">
-        ※「8割以上」は、当社が定義する定型業務・資料作成・情報整理等の作業時間に占める割合です。最終確認・経営判断・送信・契約や金額の確定など、対外的な意思決定は人が行っています。
-      </p>
-      <div class="text-center mt-40">
-        <a href="/kumamoto-ai-agent/" class="btn btn--ghost-white">自社での使い方を見る <span class="arrow">→</span></a>
+      <div class="channels">
+        <strong>YouTubeで学ぶ</strong>
+        {YOUTUBE_CHANNELS.map(c => <a href={c.url} target="_blank" rel="noopener" class="more">{c.name}<ActionIcon name="external" /></a>)}
       </div>
     </div>
   </section>
-
-  <!-- 1-7 代表 -->
-  <section class="section hm-ceo">
+  <section class="section news">
     <div class="container">
-      <div class="hm-ceo-inner">
-        <div class="hm-ceo-photo reveal">
-          <img src="/photos/ceo.webp" alt="WizTry株式会社 代表取締役 末松光太郎" width="1080" height="1080" loading="lazy" decoding="async" />
-        </div>
-        <div class="hm-ceo-body reveal reveal-d1">
-          <span class="hm-en">REPRESENTATIVE</span>
-          <h2>毎日AIを使う実務者が、<br />現場に立っています</h2>
-          <p class="hm-ceo-name">
-            <span>代表取締役</span>
-            <strong>末松 光太郎</strong>
-          </p>
-          <p class="hm-ceo-text">
-            九州大学大学院を修了後、KMバイオロジクスでワクチン製造の技術職として約6年間勤務。30歳で独立し、2023年にWizTryを設立しました。金融機関・商工団体・経済団体が主催するセミナーにも、講師として招かれています。
-          </p>
-          <ul class="hm-ceo-facts">
-            <li><strong>100社超え</strong><span>累計の支援企業数</span></li>
-            <li><strong>年300回以上</strong><span>研修・セミナーの登壇（2025年度）</span></li>
-            <li><strong>4.8 / 5</strong><span>研修満足度（受講後アンケート平均）</span></li>
-          </ul>
-          <a href="/about/" class="btn btn--ghost">代表メッセージ・会社案内 <span class="arrow">→</span></a>
-        </div>
+      <div>
+        <SectionHead en="News" title="お知らせ" />
+        <a class="more" href="/media/">掲載・登壇実績を見る<ActionIcon name="arrow" /></a>
       </div>
-    </div>
-  </section>
-
-  <!-- 1-8 ご相談から開始まで -->
-  <section class="section section--alt hm-flow">
-    <div class="container">
-      <SectionHead
-        en="FLOW"
-        title="ご相談から開始まで"
-        lead="ご相談とお見積りは無料です。内容が固まっていなくても、お話を伺うところから始められます。"
-      />
-      <ol class="hm-flow-list">
-        {
-          FLOW.map((f, i) => (
-            <li class:list={['card', 'reveal', `reveal-d${i + 1}`]}>
-              <span class="hm-flow-num">{`STEP ${i + 1}`}</span>
-              <h3>{f.title}</h3>
-              <p>{f.body}</p>
-            </li>
-          ))
-        }
-      </ol>
-      <div class="text-center mt-40">
-        <a href="/contact/" class="btn btn--primary btn--lg">無料で相談する <span class="arrow">→</span></a>
-        <p class="hm-flow-tel">お電話でも承ります <a href={`tel:${SITE.tel.replaceAll('-', '')}`}>{SITE.tel}</a></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 1-9 YouTube（2チャンネル） -->
-  <section class="section hm-yt">
-    <div class="container">
-      <SectionHead
-        en="YOUTUBE"
-        title="代表・末松が、YouTubeで発信しています"
-        lead="新しいAIの使いどころは、動画でもご覧いただけます。"
-      />
-      <div class="grid grid--2">
-        {
-          YOUTUBE_CHANNELS.map((c, i) => (
-            <a href={c.url} target="_blank" rel="noopener" class:list={['card', 'hm-yt-card', 'tilt', 'reveal', `reveal-d${i + 1}`]}>
-              <div class="zoom-media">
-                <img
-                  src={c.key === 'keiei' ? '/photos/yt-ai-keiei-navi.webp' : '/gen/ph-ai-video.webp'}
-                  alt={c.key === 'keiei' ? 'YouTubeチャンネル「AI経営ナビ」のバナー' : '光でできたフィルムが流れる、AI動画づくりのイメージ'}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="hm-yt-body">
-                <span class="hm-yt-aud">{c.audience}</span>
-                <h3>{c.name}</h3>
-                <p>{c.description}</p>
-                <span class="link-arrow">チャンネルを見る <span class="arrow">→</span></span>
-              </div>
-            </a>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- 1-10 お知らせ・メディア掲載 -->
-  <section class="section section--deco">
-    <div class="container">
-      <SectionHead en="NEWS" title="お知らせ・メディア掲載" center />
-      <ul class="media-list">
-        {
-          news.map((m, i) => (
-            <li class:list={['reveal', `reveal-d${(i % 4) + 1}`]}>
-              {m.url ? (
-                <a href={m.url} target="_blank" rel="noopener" class="media-link">
-                  <time class="media-date" datetime={m.date}>{fmtNewsDate(m.date)}</time>
-                  <span class="media-tag">{m.outlet ?? m.category}</span>
-                  <span class="media-title">{m.title}</span>
-                  <span class="media-go" aria-hidden="true">↗</span>
-                </a>
-              ) : m.href ? (
-                <a href={m.href} class="media-link">
-                  <time class="media-date" datetime={m.date}>{fmtNewsDate(m.date)}</time>
-                  <span class="media-tag">{m.outlet ?? m.category}</span>
-                  <span class="media-title">{m.title}</span>
-                  <span class="media-go" aria-hidden="true">→</span>
-                </a>
-              ) : (
-                <div class="media-link media-link--plain">
-                  <time class="media-date" datetime={m.date}>{fmtNewsDate(m.date)}</time>
-                  <span class="media-tag">{m.outlet ?? m.category}</span>
-                  <span class="media-title">{m.title}</span>
-                </div>
-              )}
-            </li>
-          ))
-        }
+      <ul>
+        {news.map(n => (
+          <li>
+            <div><time datetime={n.date}>{n.date.replaceAll('-', '.')}</time><span>{n.outlet || n.category}</span></div>
+            {n.url || n.href ? <a href={n.url || n.href} target={n.url ? '_blank' : undefined} rel={n.url ? 'noopener' : undefined}>{n.title}<ActionIcon name={n.url ? 'external' : 'arrow'} /></a> : n.title}
+          </li>
+        ))}
       </ul>
-      <div class="text-center mt-40">
-        <a href="/media/" class="btn btn--ghost">メディア掲載・登壇実績をすべて見る <span class="arrow">→</span></a>
-      </div>
     </div>
   </section>
 
-  <!-- 1-10b 自社プロジェクト（熊本地震の情報支援） -->
-  <section class="section section--navy home-projects">
-    <div class="container">
-      <SectionHead en="PROJECTS" title="熊本地震の翌日から、AIで運営するふたつのナビ" lead="研修とAI導入支援で培った技術を、被災地の情報支援に。テレビ・ラジオ・公的機関にご紹介いただきました。" center />
-      <div class="grid grid--2 hp-cards">
-        <a href="/projects/kumamoto-shien-navi/" class="card glass tilt reveal">
-          <span class="hp-tag">第1章 ／ 被災された方へ</span>
-          <h3>くまもと被災者支援ナビ</h3>
-          <p>発災翌日に公開。累計ページ表示22万回超、更新は1日も欠かさず。八代市・熊本県・防災科研の公式ページからリンク。</p>
-          <span class="hp-more">実績を見る →</span>
-        </a>
-        <a href="/projects/kumamoto-ouen-navi/" class="card glass tilt reveal reveal-d1">
-          <span class="hp-tag">第2章 ／ 応援したい方へ</span>
-          <h3>くまもと応援ナビ</h3>
-          <p>熊本ふっこう応援割の販売開始日に1日6万回。公開26日で累計24万回。リビング熊本が連携メディアに。</p>
-          <span class="hp-more">実績を見る →</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 1-11 ブログ最新3件 -->
-  <section class="section section--alt">
-    <div class="container">
-      <SectionHead en="BLOG" title="AI活用ブログ" />
-      {
-        posts.length > 0 ? (
-          <div class="grid grid--3">
-            {posts.map((post, i) => (
-              <a href={`/blog/${post.id}/`} class:list={['card', 'post-card', 'tilt', 'reveal', `reveal-d${i + 1}`]}>
-                <div class="zoom-media"><img class="thumb" src={post.data.thumb} alt={post.data.title} loading="lazy" decoding="async" /></div>
-                <div class="body">
-                  <span class="tag">{post.data.tag}</span>
-                  <h3>{post.data.title}</h3>
-                  <time datetime={post.data.pubDate.toISOString()}>
-                    {post.data.pubDate.toLocaleDateString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit' })}
-                  </time>
-                </div>
-              </a>
-            ))}
-          </div>
-        ) : (
-          <p class="text-center" style="color:var(--muted)">
-            ただいま準備中です。近日公開いたします。
-          </p>
-        )
-      }
-      <div class="text-center mt-64">
-        <a href="/blog/" class="btn btn--ghost">もっと見る <span class="arrow">→</span></a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 1-12 よくある質問（同じ文面を FAQPage の構造化データにも入れている） -->
-  <section class="section hm-faq">
-    <div class="container">
-      <SectionHead en="FAQ" title="よくあるご質問" center />
-      <div class="faq hm-faq-list">
-        {
-          FAQS.map((f) => (
-            <details class="reveal">
-              <summary>{f.q}</summary>
-              <p>{f.a}</p>
-            </details>
-          ))
-        }
-      </div>
-      <p class="hm-faq-more">
-        研修について詳しくは<a href="/kumamoto-ai-training/">熊本の生成AI研修</a>、業務の自動化については<a href="/kumamoto-ai-agent/">熊本のAIエージェント導入支援</a>をご覧ください。
-      </p>
-    </div>
-  </section>
-
-  <!-- 1-13 CTA -->
   <CtaBand />
 </Base>
 
-<script>
-  // ヒーロー動画: 回線が十分で、省データ/省モーションでない場合だけ読み込む。
-  // ※事前のHEAD存在チェックは廃止 — GitHub PagesがHEADに時々503を返し、
-  //   その瞬間に来た訪問者は動画ヒーローが永久に出なくなっていた。
-  //   ファイルはサイトと一緒にデプロイされるので存在確認は不要。失敗時はerrorイベントで静かに撤去する。
-  function initHeroVideo() {
-    const slot = document.querySelector('.hero-video-slot');
-    if (!slot || slot.querySelector('video')) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const conn = (navigator as any).connection;
-    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
-    const sp = window.matchMedia('(max-width: 768px)').matches;
-    const src = sp ? '/videos/hero-sp.mp4' : '/videos/hero-pc.mp4';
-    const v = document.createElement('video');
-    // 自動再生の条件はプロパティではなく「属性」で判定するブラウザがあるため両方設定
-    v.setAttribute('muted', '');
-    v.setAttribute('autoplay', '');
-    v.setAttribute('playsinline', '');
-    v.setAttribute('loop', '');
-    v.muted = true;
-    v.loop = true;
-    v.preload = 'auto';
-    v.src = src;
-    // 表示の点火は「再生開始」だけでなく「最初のフレーム取得」でも行う。
-    // iOS低電力モード等で自動再生がブロックされても、静止した1フレーム目が
-    // ヒーロー画像として見える（＝動画が丸ごと消えたように見えない）
-    v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
-    v.addEventListener('loadeddata', () => v.classList.add('is-playing'), { once: true });
-    // 読み込み失敗（配信側の一時的な503など）は1回だけリトライしてから諦める
-    let retried = false;
-    v.addEventListener('error', () => {
-      if (retried) { v.remove(); return; }
-      retried = true;
-      setTimeout(() => { v.src = `${src}?r=1`; v.load(); tryPlay(); }, 1500);
-    });
-    slot.appendChild(v);
-    const tryPlay = () => v.play().catch(() => {});
-    tryPlay();
-    v.addEventListener('canplaythrough', tryPlay, { once: true });
-    setTimeout(() => { if (v.paused) tryPlay(); }, 1200);
-    // 自動再生ブロック環境では、最初のタップで再生を試みる（1回だけ・静かに）
-    window.addEventListener('touchend', tryPlay, { once: true, passive: true });
-  }
-  initHeroVideo();
-  document.addEventListener('astro:page-load', initHeroVideo);
-
-  // ヒーロー文字アニメの点火: ローダー表示中はその退場を待ってから開始
-  function armHeroIntro() {
-    const hero = document.querySelector('.hero');
-    if (!hero || hero.classList.contains('hero-in')) return;
-    const fire = () =>
-      setTimeout(() => {
-        hero.classList.add('hero-in');
-        // 保険: 何らかの理由でCSSアニメが走らない環境でも文字を必ず表示する
-        // （タイトルは文字分割になったため、旧来のopacity機構が残るサブ文で判定する）
-        setTimeout(() => {
-          const sub = hero.querySelector('.hero-sub');
-          if (sub && getComputedStyle(sub).opacity === '0') hero.classList.add('hero-static');
-        }, 2600);
-      }, 80);
-    const loader = document.getElementById('siteLoader');
-    if (!loader) {
-      fire();
-      return;
-    }
-    const mo = new MutationObserver(() => {
-      if (!document.getElementById('siteLoader')) {
-        mo.disconnect();
-        fire();
-      }
-    });
-    mo.observe(document.body, { childList: true });
-    setTimeout(() => { mo.disconnect(); fire(); }, 3500); // 保険
-  }
-  armHeroIntro();
-  document.addEventListener('astro:page-load', armHeroIntro);
-
-  // ヒーローのマウス追従パララックス（精密ポインタのみ・軽量lerp）
-  function initHeroParallax() {
-    if (!window.matchMedia('(pointer: fine)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const hero = document.querySelector<HTMLElement>('.hero');
-    if (!hero || hero.dataset.plxReady) return;
-    hero.dataset.plxReady = '1';
-    const els = hero.querySelectorAll<HTMLElement>('[data-plx]');
-    if (!els.length) return;
-    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-    const loop = () => {
-      cx += (tx - cx) * 0.06;
-      cy += (ty - cy) * 0.06;
-      els.forEach((el) => {
-        const f = parseFloat(el.dataset.plx || '10');
-        el.style.transform = `translate3d(${(cx * f).toFixed(2)}px, ${(cy * f).toFixed(2)}px, 0)`;
-      });
-      if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(loop);
-      else raf = 0;
-    };
-    hero.addEventListener('pointermove', (e) => {
-      const r = hero.getBoundingClientRect();
-      tx = e.clientX / r.width - 0.5;
-      ty = (e.clientY - r.top) / r.height - 0.5;
-      if (!raf) raf = requestAnimationFrame(loop);
-    });
-  }
-  initHeroParallax();
-  document.addEventListener('astro:page-load', initHeroParallax);
-</script>
-
 <style>
-  /* ---------- Hero ---------- */
-  .hero {
-    position: relative;
-    min-height: 92vh;
-    display: flex;
-    flex-direction: column;
-    color: #fff;
-    padding-top: var(--header-h);
-    background: var(--navy-950);
-    overflow: hidden;
+  .hero { position: relative; isolation: isolate; overflow: hidden; margin-top: 0; padding-top: var(--header-h); background: linear-gradient(116deg,#fff 24%,#f6faff 55%,#dce9fd); color: #0b244b; }
+  .hero-inner { max-width: 1430px; min-height: clamp(520px,41.5vw,668px); padding: clamp(48px,4.5vw,72px) clamp(32px,6.5vw,105px); display: flex; align-items: flex-start; justify-content: center; flex-direction: column; }
+  .town { position: absolute; top: var(--header-h); right: 0; height: calc(100% - var(--header-h)); width: 62%; z-index: -1; object-fit: cover; object-position: 49% 34%; mask-image: linear-gradient(90deg,transparent,black 26%); }
+  h1 { font: 800 clamp(42px,4.48vw,71px)/1.34 var(--font-jp); letter-spacing: -.028em; }
+  .kicker { letter-spacing: .05em; display: flex; align-items: center; gap: .75em; color: #154fc6; font-size: clamp(15px,1.3vw,19px); font-weight: 700; margin-bottom: 22px; }
+  .kicker::before { content: ""; width: 34px; height: 3px; background: var(--blue-500); border-radius: 2px; }
+  em { color: var(--blue-500); font-style: normal; }
+  .hero p { font-size: clamp(16px,1.34vw,19px); font-weight: 500; margin: 22px 0 31px; color: #243c5b; line-height: 1.95; }
+  .hero-actions { display: flex; align-items: flex-start; gap: 14px; }
+  .hero-actions :global(.btn) { font-size: clamp(14px,1.15vw,17px); padding-inline: clamp(15px,1.7vw,26px); letter-spacing: .015em; white-space: nowrap; }
+  .hero-actions small { display: block; text-align: center; margin-top: 9px; font-size: 12.5px; color: #4c617f; font-weight: 500; }
+  .results { position: relative; color: #fff; background: linear-gradient(109deg,#092145,#133d7a 57%,#0a2a5b); }
+  .results .container { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding-block: 32px; max-width: 1260px; }
+  .metric { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 3px 18px; line-height: 1.5; }
+  .metric + .metric { border-left: 1px solid #ffffff47; }
+  .metric > span { font-size: clamp(13px,1.15vw,17px); font-weight: 700; align-self: end; }
+  .metric small { color: #ceddf6; font-size: 12px; align-self: start; }
+  .metric strong { font: 700 clamp(38px,3.7vw,54px)/1.1 var(--font-en); grid-area: 1/1/3; }
+  .metric strong span { font: 700 .36em/1 var(--font-jp); margin-left: .21em; }
+  .clients { display: flex; align-items: center; gap: 38px; padding-block: 35px; }
+  .clients .more { flex: none; color: #243c5b; }
+  .clients ul { flex: 1; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 3.4%; }
+  .clients img { object-fit: contain; width: 100%; height: 42px; }
+  .more, .other a { display: inline-flex; align-items: center; gap: 10px; color: var(--blue-500); font-weight: 700; font-size: 15px; }
+  .more :global(svg), .other :global(svg) { transition: transform .2s; color: var(--blue-500); }
+  a.more:hover :global(svg), .paths a:hover .more :global(svg), .other a:hover :global(svg) { transform: translateX(4px); }
+  a.more:hover, .news li a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .heading-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
+  .heading-row :global(.sec-head) { margin: 0; }
+  .services, .questions, .news { background: #f3f7fd; }
+  .paths { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(20px,2.5vw,34px); }
+  .paths a { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius); background: #fff; box-shadow: 0 6px 28px #14346d0c; }
+  .paths a:hover { box-shadow: 0 7px 30px #14346d20; }
+  .paths img { width: 100%; aspect-ratio: 2.33; object-fit: cover; }
+  .paths a:first-child img { object-position: center 60%; }
+  .path-copy { display: flex; flex-direction: column; flex: 1; align-items: flex-start; padding: clamp(21px,2.6vw,36px); }
+  .path-copy > span:first-child, .cases article span { font-weight: 700; color: #1850b6; font-size: clamp(13px,1.15vw,16px); }
+  .path-copy h3 { margin: 9px 0 16px; font-size: clamp(21px,2.1vw,29px); }
+  .path-copy p { color: var(--ink-soft); margin-bottom: 22px; }
+  .path-copy .more { margin-top: auto; }
+  .other { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 30px; gap: 3vw; }
+  .other a { justify-content: space-between; padding: 12px 4px; color: #152744; border-bottom: 1px solid #bdcce0; }
+  .other a:hover { color: var(--blue-500); }
+  .cases article img { width: 100%; aspect-ratio: 1.78; object-fit: cover; border-radius: 12px; margin-bottom: 17px; }
+  .cases article span { font-size: 13px; }
+  .cases h3 { font-size: clamp(18px,1.45vw,21px); margin: 7px 0 12px; text-wrap: balance; }
+  .cases p:not(.note) { font-size: 15px; color: var(--ink-soft); margin-bottom: 0; }
+  .cases .note { margin: 24px 0 0; font-size: 13px; }
+  .local { color: white; background: #0c254a; }
+  .local .container { display: grid; grid-template-columns: .94fr 1fr; gap: clamp(30px,5vw,72px); align-items: center; }
+  .local :global(.sec-head) { margin-bottom: 23px; }
+  .local :global(.sec-head .en) { color: #9ae8ff; }
+  .local :global(h2) { font-size: clamp(24px,2.35vw,32px); }
+  .local p { color: #e7f0fc; }
+  .photo img { width: 100%; object-fit: cover; aspect-ratio: 1.24; border-radius: var(--radius); }
+  .founder { display: flex; align-items: center; margin-top: 26px; gap: 16px; }
+  .founder img { border-radius: 50%; }
+  .founder span { font-size: 12px; }
+  .founder strong { display: block; font-size: 19px; letter-spacing: .06em; }
+  .founder a { margin-left: auto; }
+  .founder a, .founder :global(svg) { color: #a4e6ff; }
+  .questions .container, .news .container { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; }
+  .faq .more { display: flex; width: fit-content; margin-top: 12px; }
+  .channels { margin-top: 32px; display: flex; gap: 10px 28px; align-items: center; flex-wrap: wrap; font-size: 15px; }
+  .news li { padding: 18px 0; font-size: 15px; border-top: 1px solid #cfdbeb; }
+  .news li:last-child { border-bottom: 1px solid #cfdbeb; }
+  .news li div { margin-bottom: 6px; color: #516782; font: 500 14px/1.6 var(--font-en); }
+  .news li span { margin-left: 18px; color: #164eae; font-size: 13px; font-weight: 700; }
+  .news li a { display: flex; align-items: center; gap: 30px; justify-content: space-between; }
+  .news :global(svg) { color: var(--blue-500); }
+  @media(min-width: 1600px) { .town { width: calc(50% + 190px); object-position: center 15%; } }
+  @media(max-width: 1100px) {
+    .hero-inner { padding-inline: 4.4vw; min-height: 480px; }
+    .hero-actions { gap: 10px; }
+    .town { width: 59%; mask-image: linear-gradient(90deg,transparent,black 25%); }
+    .metric { gap: 3px 12px; }
+    .metric small { font-size: 11px; }
+    .clients { gap: 28px; }
+  }
+  @media(max-width: 960px) {
+    .hero-inner { padding-inline: 3.6vw; }
+    .hero p { font-size: 15px; }
+    .hero-actions :global(.btn) { font-size: 13px; padding-inline: 12px; gap: 6px; }
+    .town { width: 55%; object-position: 48% center; }
+    .metric { display: flex; flex-direction: column; text-align: center; }
+    .metric > span, .metric small { align-self: center; }
+    .results .container { padding-block: 23px; }
+    .clients { flex-direction: column; gap: 12px; }
+    .clients ul { width: 100%; }
+    .local .container { grid-template-columns: .78fr 1fr; }
+    .photo img { aspect-ratio: .78; }
+    .questions .container, .news .container { grid-template-columns: auto; gap: 20px; }
+    .questions .container > div:first-child, .news .container > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .questions :global(.sec-head), .news :global(.sec-head) { margin: 0; }
+  }
+  @media(max-width: 760px) {
+    .hero { background: #fff; }
+    .hero-inner { min-height: auto; padding: 35px 6vw 0; }
+    h1 { font-size: min(9.75vw,54px); line-height: 1.32; }
+    .kicker { font-size: min(3.8vw,16px); letter-spacing: .025em; margin-bottom: 13px; }
+    .kicker::before { width: 24px; height: 2px; }
+    .hero p { font-size: min(3.85vw,17px); margin: 15px 0 21px; line-height: 1.82; letter-spacing: -.025em; }
+    .hero-actions { width: 100%; max-width: 460px; gap: 9px; display: grid; grid-template-columns: 1.1fr 1fr; }
+    .hero-actions :global(.btn) { width: 100%; padding: 0 5px; min-height: 49px; font-size: min(3.38vw,16px); border-radius: 9px; letter-spacing: 0; gap: .37em; }
+    .hero-actions small { font-size: min(2.86vw,12px); margin-top: 6px; }
+    .town { display: block; position: relative; width: 100%; height: auto; top: 0; margin-top: 11px; mask-image: linear-gradient(180deg,transparent,black 12%); }
+    .results .container { padding: 21px 6px; }
+    .metric { gap: 6px; }
+    .metric strong { font-size: min(8.15vw,36px); }
+    .metric > span { font-size: clamp(10px,2.98vw,14px); }
+    .metric small { font-size: clamp(9px,2.65vw,12px); letter-spacing: -.03em; }
+    .clients { padding: 25px 6vw; gap: 15px; }
+    .clients .more { font-size: 14px; }
+    .clients ul { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px 20px; }
+    .clients img { height: 35px; }
+    .paths, .local .container, .other { grid-template-columns: minmax(0,1fr); }
+    .other { gap: 5px; margin-top: 16px; }
+    .paths img { aspect-ratio: 2.04; }
+    .path-copy p, .local p { font-size: 15px; }
+    .photo img { aspect-ratio: 1.63; }
+    .founder { gap: 10px; flex-wrap: wrap; }
+    .founder img { width: 46px; height: 46px; }
+    .founder span { font-size: 11px; }
+    .founder strong { font-size: 17px; }
+    .founder a { font-size: 13px; gap: 4px; }
+    .heading-row { margin-bottom: 24px; }
+    .heading-row a, .news .more, .questions .more { font-size: 14px; }
+    .channels { gap: 12px 22px; }
+    .channels strong { width: 100%; }
+    .news li a { gap: 10px; }
+  }
+  @media(min-width: 530px) and (max-width: 760px) {
+    .hero-inner { align-items: center; }
+    .town { max-height: 340px; object-position: center 12%; }
   }
-  /* 背景画像: スロー・ケンバーンズズーム */
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: -4%;
-    background: url('/gen/hero-ai-wave.webp') center / cover no-repeat;
-    animation: heroZoom 22s ease-in-out infinite alternate;
-    will-change: transform;
-  }
-  .hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, rgba(5, 13, 30, 0.9) 0%, rgba(10, 22, 48, 0.55) 45%, rgba(10, 22, 48, 0.12) 100%);
-  }
-  @keyframes heroZoom {
-    from { transform: scale(1) translate(0, 0); }
-    to { transform: scale(1.14) translate(-1.2%, -2.2%); }
-  }
-  .hero :global(.particle-canvas) { z-index: 2; }
-
-  /* ヒーロー動画（/videos/hero-pc.mp4, hero-sp.mp4 を置くと自動で有効化） */
-  .hero-video-slot { position: absolute; inset: 0; overflow: hidden; }
-  .hero-video-slot :global(video) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    transition: opacity 1.2s ease;
-  }
-  .hero-video-slot :global(video.is-playing) { opacity: 1; }
-  /* スマホ: 縦長画面のcoverで左右が切れるため、動きのある右側の粒子が見えるよう右寄りを表示
-     （＝映像を左に寄せる）。さらに少し寄った画角から、同じ位置を基点にゆっくり呼吸ズーム */
-  @media (max-width: 768px) {
-    .hero-video-slot :global(video) {
-      object-position: 80% 90%;
-      transform-origin: 80% 90%;
-      animation: spVideoZoom 16s ease-in-out infinite alternate;
-      /* 白飛び抑えの減光（粒子が多い素材なので少し深めに落として文字を立てる） */
-      filter: brightness(0.88);
-    }
-  }
-  @keyframes spVideoZoom {
-    from { transform: scale(1.02); }
-    to { transform: scale(1.14); }
-  }
-  /* スマホ: 合成専用に生成した高級テクスチャ（夜景オフィス×ホログラフィックライン×金のボケ）を
-     スクリーン合成。明部だけが乗るので粒子の動きは殺さない。9:16設計なので継ぎ目なし */
-  @media (max-width: 768px) {
-    .hero-video-slot::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: url('/gen/hero-overlay-sp.webp') left top / cover no-repeat;
-      mix-blend-mode: screen;
-      opacity: 0.65;
-      pointer-events: none;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-video-slot :global(video) { animation: none; transform: none; }
-  }
-
-  /* 回転する光のビーム（コニックグラデーション2枚が逆回転） */
-  .hero-beams {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    mix-blend-mode: screen;
-    pointer-events: none;
-    overflow: hidden;
-  }
-  .hero-beams i {
-    position: absolute;
-    width: 160vmax;
-    height: 160vmax;
-    top: 50%;
-    left: 68%;
-    margin: -80vmax 0 0 -80vmax;
-    border-radius: 50%;
-    filter: blur(40px);
-    opacity: 0.5;
-  }
-  .hero-beams i:nth-child(1) {
-    background: conic-gradient(
-      transparent 0deg, transparent 40deg,
-      rgba(47, 107, 255, 0.28) 60deg, transparent 85deg,
-      transparent 180deg, rgba(55, 200, 240, 0.2) 205deg, transparent 230deg, transparent 360deg
-    );
-    animation: beamSpin 34s linear infinite;
-  }
-  .hero-beams i:nth-child(2) {
-    background: conic-gradient(
-      transparent 0deg, rgba(55, 200, 240, 0.16) 25deg, transparent 55deg,
-      transparent 200deg, rgba(90, 140, 255, 0.18) 230deg, transparent 260deg, transparent 360deg
-    );
-    animation: beamSpin 46s linear infinite reverse;
-  }
-  @keyframes beamSpin { to { transform: rotate(360deg); } }
-
-  /* 流れる光のストリーク（データ彗星） */
-  .hero-streaks {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    overflow: hidden;
-  }
-  .hero-streaks i {
-    position: absolute;
-    width: 220px;
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, transparent, rgba(150, 210, 255, 0.9), #fff);
-    filter: drop-shadow(0 0 6px rgba(55, 200, 240, 0.9));
-    transform: rotate(-24deg);
-    opacity: 0;
-    animation: streak 7s ease-in infinite;
-  }
-  .hero-streaks i:nth-child(1) { top: 18%; left: 58%; animation-delay: 1.2s; }
-  .hero-streaks i:nth-child(2) { top: 42%; left: 74%; animation-delay: 3.8s; animation-duration: 8.5s; width: 160px; }
-  .hero-streaks i:nth-child(3) { top: 8%; left: 80%; animation-delay: 6.2s; animation-duration: 9.5s; width: 130px; }
-  @keyframes streak {
-    0%, 88% { opacity: 0; transform: rotate(-24deg) translateX(0); }
-    90% { opacity: 1; }
-    100% { opacity: 0; transform: rotate(-24deg) translateX(-46vw); }
-  }
-
-  /* スクロールでヒーローの文字がゆっくり退場（対応ブラウザのみ） */
-  @supports (animation-timeline: view()) {
-    .hero-copy {
-      animation: heroExit linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 70%;
-    }
-  }
-  @keyframes heroExit {
-    to { opacity: 0; transform: translateY(-46px); }
-  }
-
-  /* 漂う光（screen合成でヒーローの光源が呼吸するように動く） */
-  .hero-lights {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    mix-blend-mode: screen;
-    pointer-events: none;
-  }
-  .hero-lights i {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(56px);
-  }
-  .hero-lights i:nth-child(1) {
-    width: 560px; height: 560px; top: 2%; right: 2%;
-    background: radial-gradient(circle, rgba(55, 200, 240, 0.5), transparent 66%);
-    animation: lightA 10s ease-in-out infinite alternate;
-  }
-  .hero-lights i:nth-child(2) {
-    width: 420px; height: 420px; bottom: 6%; right: 26%;
-    background: radial-gradient(circle, rgba(47, 107, 255, 0.55), transparent 66%);
-    animation: lightB 13s ease-in-out infinite alternate;
-  }
-  .hero-lights i:nth-child(3) {
-    width: 320px; height: 320px; top: 34%; left: 34%;
-    background: radial-gradient(circle, rgba(130, 170, 255, 0.4), transparent 66%);
-    animation: lightC 16s ease-in-out infinite alternate;
-  }
-  .hero-lights i:nth-child(4) {
-    width: 240px; height: 240px; top: 12%; left: 6%;
-    background: radial-gradient(circle, rgba(55, 200, 240, 0.3), transparent 66%);
-    animation: lightB 19s ease-in-out infinite alternate-reverse;
-  }
-  @keyframes lightA {
-    from { transform: translate(0, 0) scale(1); opacity: 0.55; }
-    50% { opacity: 0.95; }
-    to { transform: translate(-90px, 70px) scale(1.22); opacity: 0.65; }
-  }
-  @keyframes lightB {
-    from { transform: translate(0, 0) scale(1); opacity: 0.5; }
-    50% { opacity: 0.9; }
-    to { transform: translate(70px, -60px) scale(1.18); opacity: 0.6; }
-  }
-  @keyframes lightC {
-    from { transform: translate(0, 0) scale(0.9); opacity: 0.35; }
-    50% { opacity: 0.8; }
-    to { transform: translate(-60px, -50px) scale(1.25); opacity: 0.45; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero::before, .hero-lights i, .hero-beams i, .hero-streaks i, .hero-copy { animation: none; }
-  }
-  .hero-inner {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    position: relative;
-    z-index: 3;
-  }
-  .hero-copy {
-    max-width: 720px;
-    padding-block: clamp(44px, 8vw, 72px);
-  }
-  /* 段階フェードイン: ページが実際に見えてから（.hero-in付与後に）開始する。
-     読み込み中にアニメが終わってしまう問題への対策
-     ※タイトルは文字単位のマスク出現に変更したためこのグループから外している */
-  .hero-label, .hero-sub, .hero-actions {
-    opacity: 0;
-    transform: translateY(26px);
-  }
-  .hero.hero-in .hero-label,
-  .hero.hero-in .hero-sub,
-  .hero.hero-in .hero-actions {
-    animation: heroRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-  .hero.hero-in .hero-sub { animation-delay: 0.44s; }
-  .hero.hero-in .hero-actions { animation-delay: 0.62s; }
-  @keyframes heroRise {
-    to { opacity: 1; transform: none; }
-  }
-  /* キネティックタイトル: 行ごとのoverflowマスク内で文字が立ち上がる */
-  .hero-title .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
-  .hero-title .ch {
-    display: inline-block;
-    transform: translateY(115%) rotate(4deg);
-    will-change: transform;
-  }
-  .hero.hero-in .hero-title .ch {
-    animation: chRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    animation-delay: calc(0.08s + var(--l, 0) * 0.22s + var(--i, 0) * 0.045s);
-  }
-  @keyframes chRise {
-    to { transform: translateY(0) rotate(0deg); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-label, .hero-sub, .hero-actions { opacity: 1; transform: none; }
-    .hero-title .ch { transform: none; animation: none; }
-  }
-  /* アニメ非動作環境の保険 */
-  .hero.hero-static .hero-label,
-  .hero.hero-static .hero-sub,
-  .hero.hero-static .hero-actions {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-  .hero.hero-static .hero-title .ch {
-    animation: none;
-    transform: none;
-  }
-  .hero-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 14px;
-    font-family: var(--font-mono);
-    font-weight: 600;
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--cyan-400);
-    margin-bottom: 24px;
-  }
-  .hero-label::before {
-    content: '';
-    width: 34px;
-    height: 2px;
-    background: var(--accent-grad);
-    border-radius: 2px;
-  }
-  /* ターミナルの入力カーソル風の点滅ブロック */
-  .hero-label::after {
-    content: '';
-    width: 8px;
-    height: 14px;
-    background: var(--cyan-400);
-    animation: caretBlink 1.15s steps(1) infinite;
-  }
-  @keyframes caretBlink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-label::after { animation: none; }
-  }
-  .hero-title {
-    color: #fff;
-    font-size: clamp(40px, 6.2vw, 74px);
-    font-weight: 900;
-    letter-spacing: 0.01em;
-  }
-  .hero-sub {
-    margin-top: 28px;
-    max-width: 46em;
-    font-size: clamp(15px, 1.6vw, 17px);
-    line-height: 1.9;
-    color: rgba(255, 255, 255, 0.86);
-  }
-  .hero-actions {
-    display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
-    margin-top: 40px;
-  }
-  .hero-stats {
-    border-top: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(5, 13, 30, 0.32);
-    backdrop-filter: blur(6px);
-    padding-block: clamp(28px, 4vw, 40px);
-    position: relative;
-    z-index: 3;
-  }
-  .scroll-indicator {
-    position: absolute;
-    right: 0;
-    bottom: 4px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    color: rgba(255, 255, 255, 0.65);
-  }
-  .si-text {
-    writing-mode: vertical-rl;
-    font-family: var(--font-en);
-    font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.34em;
-    animation: siGlow 2.6s ease-in-out infinite;
-  }
-  /* 光の彗星が線路を流れ落ちる */
-  .si-track {
-    position: relative;
-    display: block;
-    width: 2px;
-    height: 64px;
-    border-radius: 2px;
-    background: rgba(255, 255, 255, 0.14);
-    overflow: hidden;
-  }
-  .si-comet {
-    position: absolute;
-    left: 0;
-    top: -40%;
-    width: 100%;
-    height: 40%;
-    border-radius: 2px;
-    background: linear-gradient(180deg, transparent, var(--cyan-400) 60%, #fff);
-    box-shadow: 0 0 10px rgba(55, 200, 240, 0.9);
-    animation: siComet 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-  /* 着地点で波紋が広がる */
-  .si-ring {
-    position: relative;
-    display: block;
-    width: 7px;
-    height: 7px;
-  }
-  .si-ring::before,
-  .si-ring::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-  }
-  .si-ring::before {
-    background: var(--cyan-400);
-    box-shadow: 0 0 8px rgba(55, 200, 240, 0.9);
-    animation: siGlow 2.6s ease-in-out infinite;
-  }
-  .si-ring::after {
-    border: 1.5px solid rgba(55, 200, 240, 0.8);
-    animation: siRipple 2.6s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
-  }
-  @keyframes siComet {
-    0% { top: -45%; opacity: 0; }
-    12% { opacity: 1; }
-    78% { top: 105%; opacity: 1; }
-    100% { top: 105%; opacity: 0; }
-  }
-  @keyframes siRipple {
-    0%, 55% { transform: scale(1); opacity: 0.9; }
-    100% { transform: scale(3.4); opacity: 0; }
-  }
-  @keyframes siGlow {
-    0%, 100% { opacity: 0.55; }
-    50% { opacity: 1; }
-  }
-  @media (max-width: 760px) {
-    .scroll-indicator {
-      display: none;
-    }
-  }
-  /* モバイル軽量モード: blurフィルタ（GPU高負荷）だけを外し、
-     radial-gradient自体の柔らかさで発光を表現。動き（transform/opacity）は全部残す */
-  @media (max-width: 768px) {
-    .hero-lights i {
-      filter: none;
-      width: 300px;
-      height: 300px;
-    }
-    .hero-lights i:nth-child(3),
-    .hero-lights i:nth-child(4) {
-      display: none;
-    }
-    .hero-beams i {
-      filter: none;
-      opacity: 0.3;
-    }
-    .hero-beams i:nth-child(2) {
-      display: none;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .si-comet, .si-ring::after, .si-ring::before, .si-text { animation: none; }
-  }
-
-  /* ---------- Service pillar cards ---------- */
-  .service-card {
-    display: block;
-    overflow: hidden;
-  }
-  .service-card img {
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    width: 100%;
-  }
-  .service-card-body {
-    padding: clamp(24px, 3vw, 36px);
-  }
-  .service-card-media--new {
-    position: relative;
-  }
-  .service-new {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    font-family: var(--font-en);
-    font-weight: 800;
-    font-size: 12px;
-    letter-spacing: 0.16em;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: var(--accent-grad);
-    color: #fff;
-    box-shadow: 0 6px 18px rgba(47, 107, 255, 0.4);
-  }
-  .service-card-body h3 {
-    font-size: 21px;
-    margin-bottom: 14px;
-  }
-  .service-card-body p {
-    color: var(--ink-soft);
-    font-size: 15px;
-    margin-bottom: 20px;
-  }
-  .link-arrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 14.5px;
-    color: var(--blue-500);
-  }
-  .service-subsidy-note {
-    margin-top: clamp(28px, 4vw, 44px);
-    text-align: center;
-    font-size: 14.5px;
-    color: var(--ink-soft);
-  }
-  .service-subsidy-note a {
-    margin-left: 6px;
-    font-weight: 700;
-    color: var(--blue-500);
-  }
-
-  /* ---------- Numbers ---------- */
-  .numbers-sec {
-    position: relative;
-    background:
-      linear-gradient(rgba(10, 22, 48, 0.82), rgba(10, 22, 48, 0.88)),
-      url('/gen/neural-grid.webp') center / cover no-repeat, var(--bg-navy-grad);
-    overflow: hidden;
-  }
-  /* モバイル: 画面に入ると数字カードが順にカスケード点灯。
-     独自JSではなく全ページ実績のあるリビール機構(.is-in)に遅延を足すだけの方式 */
-  @media (max-width: 768px) {
-    .numbers-sec .stat.reveal {
-      opacity: 0.12;
-      transform: translateY(18px) scale(0.97);
-      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .numbers-sec .stat.reveal.is-in {
-      opacity: 1;
-      transform: none;
-      transition-delay: 0s;
-    }
-    .numbers-sec .stat.reveal.is-in:nth-child(2) { transition-delay: 0.22s; }
-    .numbers-sec .stat.reveal.is-in:nth-child(3) { transition-delay: 0.44s; }
-    .numbers-sec .stat.reveal.is-in:nth-child(4) { transition-delay: 0.66s; }
-  }
-  .numbers-sec .stat {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: var(--radius);
-    padding: 26px 14px;
-    backdrop-filter: blur(6px);
-  }
-
-  /* ---------- Media list ---------- */
-  .media-list {
-    display: grid;
-    gap: 14px;
-    max-width: 860px;
-    margin-inline: auto;
-  }
-  .media-link {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 18px 24px;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-  }
-  .media-link:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-sm);
-  }
-  .media-link--plain:hover {
-    transform: none;
-    box-shadow: none;
-  }
-  .media-date {
-    flex: none;
-    min-width: 88px;
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-  }
-  .media-tag {
-    flex: none;
-    font-family: var(--font-en);
-    font-weight: 700;
-    font-size: 11.5px;
-    letter-spacing: 0.06em;
-    color: var(--blue-500);
-    background: rgba(47, 107, 255, 0.09);
-    border-radius: 6px;
-    padding: 5px 12px;
-  }
-  .media-title {
-    flex: 1;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .media-go {
-    flex: none;
-    color: var(--muted);
-    font-size: 15px;
-  }
-  @media (max-width: 640px) {
-    .media-link {
-      flex-wrap: wrap;
-      gap: 10px 14px;
-      padding: 16px 18px;
-    }
-    .media-date {
-      min-width: 0;
-    }
-    .media-go {
-      margin-left: auto;
-    }
-    .media-title {
-      flex: 1 1 100%;
-      order: 4;
-      font-size: 14.5px;
-    }
-  }
-  /* 自社プロジェクトの帯 */
-  .home-projects .hp-cards .card { color: #fff; padding: 28px 28px 30px; display: grid; gap: 10px; }
-  .home-projects .hp-tag { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; color: var(--cyan-400); font-weight: 700; }
-  .home-projects h3 { color: #fff; font-size: 22px; }
-  .home-projects p { color: rgba(255,255,255,0.78); font-size: 14.5px; line-height: 1.9; }
-  .home-projects .hp-more { font-weight: 700; color: #fff; font-size: 14px; margin-top: 4px; }
-
-  /* ============================================================
-     2026-11-28 トップページ改善で足した節（hm- = home）
-     ============================================================ */
-  /* ヒーローのボタン下: 相談のハードルを下げる3点 */
-  .hero-actions { flex-wrap: wrap; }
-  .hero-assure {
-    flex: 0 0 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 22px;
-    margin: 4px 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: 13.5px;
-    color: rgba(255, 255, 255, 0.88);
-  }
-  .hero-assure li { display: inline-flex; align-items: center; gap: 9px; }
-  .hero-assure li::before {
-    content: '';
-    width: 5px;
-    height: 10px;
-    border: solid var(--cyan-400);
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg) translateY(-2px);
-    flex: none;
-  }
-
-  /* スマホではお知らせを4件までに（全件は「すべて見る」から） */
-  @media (max-width: 560px) {
-    .media-list li:nth-child(n + 5) { display: none; }
-  }
-
-  /* メディア掲載・公的機関の帯 */
-  .hm-press { background: #fff; border-bottom: 1px solid var(--line); padding: 22px 0 16px; }
-  .hm-press-inner { display: flex; align-items: center; gap: 12px 26px; flex-wrap: wrap; }
-  .hm-press-label { margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); flex: none; }
-  .hm-press-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; flex: 1 1 420px; }
-  .hm-press-list li {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--navy-900);
-    padding: 5px 13px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--bg-alt);
-    white-space: nowrap;
-  }
-  .hm-press-more { font-size: 13.5px; font-weight: 700; color: var(--blue-500); flex: none; }
-  .hm-press-note { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); }
-
-  /* よくあるお悩み */
-  .hm-worry-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); }
-  .hm-worry-card { display: flex; flex-direction: column; padding: 26px 22px 24px; color: inherit; text-decoration: none; }
-  .hm-worry-card img { width: 96px; height: 96px; object-fit: contain; margin: 0 auto 14px; }
-  .hm-worry-card h3 { font-size: 17px; line-height: 1.55; margin-bottom: 8px; text-wrap: balance; word-break: auto-phrase; }
-  .hm-worry-q { color: var(--ink-soft); font-size: 14px; line-height: 1.8; margin: 0 0 16px; }
-  .hm-worry-a {
-    margin: auto 0 0;
-    padding-top: 14px;
-    border-top: 1px dashed var(--line);
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--navy-900);
-    line-height: 1.7;
-  }
-  .hm-worry-a span { display: block; font-size: 11.5px; letter-spacing: 0.08em; color: var(--blue-500); margin-bottom: 4px; }
-  @media (max-width: 1000px) {
-    .hm-worry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 560px) {
-    .hm-worry-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .hm-worry-card { display: grid; grid-template-columns: 60px minmax(0, 1fr); column-gap: 14px; padding: 18px; align-items: start; }
-    .hm-worry-card img { width: 60px; height: 60px; margin: 0; grid-row: 1 / span 3; }
-    .hm-worry-card h3 { font-size: 16px; margin-bottom: 4px; }
-    .hm-worry-q { margin-bottom: 10px; }
-    .hm-worry-a { padding-top: 10px; }
-  }
-
-  /* 選ばれる理由（写真つきの交互の段） */
-  .hm-why-rows { display: grid; gap: clamp(36px, 5vw, 72px); }
-  .hm-why-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    gap: clamp(24px, 4vw, 64px);
-    align-items: center;
-  }
-  .hm-why-row--rev .hm-why-media { order: 2; }
-  .hm-why-media { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-md); aspect-ratio: 4 / 3; }
-  .hm-why-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .hm-why-num {
-    font-family: var(--font-en);
-    font-weight: 800;
-    font-size: 54px;
-    line-height: 1;
-    background: var(--accent-grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    display: block;
-    margin-bottom: 14px;
-  }
-  .hm-why-body h3 { font-size: clamp(21px, 2.3vw, 27px); line-height: 1.5; margin-bottom: 14px; text-wrap: balance; word-break: auto-phrase; }
-  .hm-why-body p { color: var(--ink-soft); font-size: 15.5px; line-height: 2; margin: 0 0 18px; }
-  .hm-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .hm-chips li {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--navy-900);
-    background: rgba(47, 107, 255, 0.08);
-    border-radius: 999px;
-    padding: 6px 14px;
-  }
-  @media (max-width: 820px) {
-    .hm-why-row { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-    .hm-why-row--rev .hm-why-media { order: 0; }
-    .hm-why-media { aspect-ratio: 16 / 10; }
-    .hm-why-num { font-size: 40px; margin-bottom: 8px; }
-    .hm-why-body p { font-size: 15px; line-height: 1.9; }
-  }
-
-  /* 成果の例 */
-  .hm-case { display: flex; flex-direction: column; overflow: hidden; color: inherit; text-decoration: none; }
-  .hm-case .zoom-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
-  .hm-case-body { padding: 22px 24px 26px; display: grid; gap: 10px; }
-  .hm-case-tag { font-size: 12.5px; font-weight: 700; color: var(--blue-500); letter-spacing: 0.04em; }
-  .hm-case-figure { margin: 0; display: grid; gap: 2px; }
-  .hm-case-figure strong { font-size: clamp(24px, 2.6vw, 30px); line-height: 1.3; color: var(--navy-900); font-weight: 800; }
-  .hm-case-figure span { font-size: 13.5px; font-weight: 700; color: var(--ink); }
-  .hm-case-text { margin: 0; font-size: 14.5px; color: var(--ink-soft); line-height: 1.85; }
-  .hm-note { margin: 18px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
-  @media (max-width: 560px) {
-    /* スマホはページの長さも使い勝手のうち。写真は省いて数字を主役にする */
-    .hm-case .zoom-media { display: none; }
-    .hm-case-body { padding: 18px 20px 20px; gap: 6px; }
-    .hm-cases .grid { gap: 12px; }
-  }
-
-  /* 自社での実践（数字） */
-  .hm-practice { max-width: 980px; margin-inline: auto; }
-  @media (max-width: 560px) {
-    .hm-practice { gap: 10px; }
-    .hm-practice .stat {
-      display: grid;
-      grid-template-columns: 6.4em minmax(0, 1fr);
-      align-items: center;
-      column-gap: 12px;
-      padding: 14px 16px;
-      text-align: left;
-    }
-    .hm-practice .stat .value { grid-row: 1 / span 2; font-size: 32px; white-space: nowrap; }
-    .hm-practice .stat .label { margin: 0; }
-    .hm-practice .stat .note { grid-column: 2; }
-  }
-  .hm-practice-note {
-    max-width: 860px;
-    margin: clamp(22px, 3vw, 34px) auto 0;
-    font-size: 12px;
-    line-height: 1.8;
-    color: rgba(255, 255, 255, 0.62);
-    text-align: center;
-  }
-
-  /* 代表 */
-  .hm-ceo-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: clamp(28px, 5vw, 72px);
-    align-items: center;
-  }
-  .hm-ceo-photo { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-md); aspect-ratio: 1 / 1; max-width: 440px; }
-  .hm-ceo-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .hm-en { font-family: var(--font-en); font-weight: 700; font-size: 12px; letter-spacing: 0.3em; color: var(--blue-500); }
-  .hm-ceo-body h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.5; margin: 12px 0 16px; }
-  .hm-ceo-name { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; }
-  .hm-ceo-name span { font-size: 13px; color: var(--muted); font-weight: 700; }
-  .hm-ceo-name strong { font-size: 20px; letter-spacing: 0.08em; }
-  .hm-ceo-text { color: var(--ink-soft); font-size: 15.5px; line-height: 2; margin: 0 0 20px; }
-  .hm-ceo-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 26px; padding: 0; list-style: none; }
-  .hm-ceo-facts li { border: 1px solid var(--line); border-radius: 14px; padding: 14px 14px 12px; background: var(--bg-alt); display: grid; gap: 4px; align-content: start; }
-  .hm-ceo-facts strong { font-size: clamp(18px, 2vw, 23px); color: var(--navy-900); font-weight: 800; line-height: 1.3; }
-  .hm-ceo-facts span { font-size: 12px; color: var(--ink-soft); line-height: 1.6; }
-  @media (max-width: 820px) {
-    .hm-ceo-inner { grid-template-columns: minmax(0, 1fr); }
-    .hm-ceo-photo { max-width: 240px; margin-inline: auto; }
-    .hm-ceo-facts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    .hm-ceo-facts li { grid-template-columns: 7.2em minmax(0, 1fr); align-items: baseline; column-gap: 12px; padding: 12px 14px; }
-    .hm-ceo-facts strong { font-size: 18px; }
-  }
-
-  /* ご相談から開始まで */
-  .hm-flow-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 22px); margin: 0; padding: 0; list-style: none; }
-  .hm-flow-list li { padding: 26px 22px; }
-  .hm-flow-num { font-family: var(--font-en); font-weight: 800; font-size: 13px; letter-spacing: 0.18em; color: var(--blue-500); }
-  .hm-flow-list h3 { font-size: 18px; margin: 8px 0 10px; }
-  .hm-flow-list p { margin: 0; font-size: 14px; color: var(--ink-soft); line-height: 1.85; }
-  .hm-flow-tel { margin: 16px 0 0; font-size: 13.5px; color: var(--ink-soft); }
-  .hm-flow-tel a { font-family: var(--font-en); font-weight: 700; font-size: 17px; color: var(--navy-900); margin-left: 8px; white-space: nowrap; }
-  @media (max-width: 1000px) {
-    .hm-flow-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 560px) {
-    .hm-flow-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    .hm-flow-list li { padding: 18px 20px; }
-  }
-
-  /* YouTube（2チャンネル） */
-  .hm-yt-card { display: flex; flex-direction: column; overflow: hidden; color: inherit; text-decoration: none; }
-  .hm-yt-card .zoom-media img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
-  .hm-yt-body { padding: 22px 26px 26px; display: grid; gap: 10px; justify-items: start; }
-  .hm-yt-aud { font-size: 12px; font-weight: 700; color: #e53935; letter-spacing: 0.06em; display: inline-flex; align-items: center; gap: 8px; }
-  .hm-yt-aud::before { content: "▶"; font-size: 12px; }
-  .hm-yt-body h3 { font-size: 21px; }
-  @media (max-width: 560px) {
-    .hm-yt-card .zoom-media img { aspect-ratio: 16 / 7; }
-    .hm-yt-body { padding: 16px 20px 20px; gap: 6px; }
-  }
-  .hm-yt-body p { margin: 0; font-size: 14.5px; color: var(--ink-soft); line-height: 1.85; }
-
-  /* よくある質問 */
-  .hm-faq-list { max-width: 860px; margin-inline: auto; }
-  .hm-faq-more { max-width: 860px; margin: 22px auto 0; font-size: 14px; color: var(--ink-soft); text-align: center; line-height: 1.9; }
-  .hm-faq-more a { font-weight: 700; color: var(--blue-500); margin: 0 2px; }
 </style>

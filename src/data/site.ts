@@ -10,7 +10,7 @@ export const SITE = {
   founded: '2023年7月',
   ceo: '末松 光太郎',
   description:
-    '熊本市のAI会社、WizTry株式会社。生成AI研修とAI導入支援（AIエージェントの構築）で、熊本を中心に累計100社超えの企業を支援しています。講師が伴走するハンズオン研修、Claude Code・Codex等による業務自動化、AIを使ったホームページ制作と撮影なしのAI動画制作まで。',
+    '熊本市のWizTry株式会社は、中小企業向けの生成AI研修とAI導入支援を提供しています。ChatGPT・Gemini・Claudeを使う対面研修から、集計・転記の自動化まで。県内全域へ訪問し、オンラインでもご相談を承ります。',
 };
 
 export const STATS = [
@@ -18,13 +18,13 @@ export const STATS = [
   // 満足度は受講後アンケートの平均。/dx/ の成果指標（2026年4〜10月の419件の集計で4.6）とは別の数字。
   { value: 4.8, unit: '', label: '研修満足度（5点満点）', note: '※受講後アンケート平均', decimals: 1 },
   { value: 300, unit: '回以上', label: '年間の研修・セミナー登壇', note: '※2025年度・代表 末松の登壇回数' },
-  { value: 100, unit: '%対面', label: 'ハンズオン形式の研修', note: '※オンライン併用も可能' },
+  { value: 12, unit: '業種', label: '支援実績のある分野', note: '※導入実績ページの分類' },
 ];
 
 // 掲載許可取得済みのクライアントロゴ（ロゴ一覧シート由来）
 // shape: ロゴの縦横比クラス（wide=横長ワードマーク / square=正方形 / mid=中間）表示サイズの最適化に使う
 export const CLIENTS = [
-  { slug: 'kumamoto-toyota', name: '熊本トヨタ自動車株式会社', shape: 'wide' },
+  { slug: 'kumamoto-toyota', name: '熊本トヨタ自動車株式会社', logoText: '熊本トヨタホールディングス', shape: 'wide' },
   { slug: 'shirasagi-denki', name: '白鷺電気工業株式会社', shape: 'wide' },
   { slug: 'kumanichi-kokokusha', name: '株式会社熊日広告社', shape: 'wide' },
   { slug: 'libwork', name: '株式会社Lib Work', shape: 'wide' },
@@ -67,7 +67,7 @@ export const INDUSTRIES = [
 // url=外部リンク（別タブ）／href=サイト内リンク。どちらも無い項目はリンクなしの行になる。
 // outlet があればチップに媒体名、なければ category が出る。表示側で日付の新しい順にソートされる。
 // category「公的機関・自治体」は自治体・省庁・公的研究機関の公式サイト・公式SNSでの紹介やリンク採用（報道とは分けて数える）。
-// 全量は /media/ に掲載。トップは直近6件、会社案内は直近10件を出す。
+// 全量は /media/ に掲載。トップは直近4件、会社案内は直近10件を出す。
 export type NewsItem = {
   date: string;
   category: 'メディア掲載' | '公的機関・自治体' | '登壇・セミナー' | 'お知らせ';
@@ -353,9 +353,10 @@ export const YOUTUBE = {
 };
 
 export const NAV = [
-  { href: '/service/', label: 'サービス' },
+  { href: '/kumamoto-ai-training/', label: 'AI研修' },
+  { href: '/kumamoto-ai-agent/', label: 'AI導入支援' },
+  { href: '/service/', label: 'サービス一覧' },
   { href: '/works/', label: '導入実績' },
-  { href: '/media/', label: 'メディア掲載' },
   { href: '/about/', label: '会社案内' },
   { href: '/blog/', label: 'ブログ' },
 ];

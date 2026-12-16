@@ -15,7 +15,7 @@ const fmt = (d: Date) =>
 ---
 
 <Base
-  title="ブログ"
+  title="AI活用ブログ｜生成AI研修・業務自動化の実例"
   description="生成AIの実務活用、補助金・助成金、AIエージェント開発の現場から、役立つ情報をお届けするWizTryのブログです。"
   onDark={true}
 >
@@ -26,13 +26,21 @@ const fmt = (d: Date) =>
     bg="/gen/ph-blog.webp"
   />
 
-  <section class="section">
+  <section class="section section--tight">
     <div class="container">
+      <nav class="recommended" aria-label="熊本の企業向け記事">
+        <strong>熊本で研修・導入を検討中の方へ</strong>
+        <a href="/blog/ai-training-erabikata/">研修の選び方 <span>→</span></a>
+        <a href="/blog/ai-agent-jitsumu/">自動化できる業務 <span>→</span></a>
+        <a href="/blog/kumamoto-reskilling-hojokin/">県の補助金の注意点 <span>→</span></a>
+      </nav>
+      <div class="list-head"><h2>記事一覧</h2><span aria-live="polite" id="resultCount">{posts.length}件</span></div>
+      <noscript><style>.blog-filter{display:none!important}</style></noscript>
       <!-- カテゴリ絞り込み -->
-      <div class="blog-filter reveal" role="tablist" aria-label="カテゴリで絞り込み">
+      <div class="blog-filter reveal" role="group" aria-label="カテゴリで絞り込み">
         {
           tags.map((t, i) => (
-            <button class:list={['filter-chip', { active: i === 0 }]} data-tag={t} type="button">
+            <button class:list={['filter-chip', { active: i === 0 }]} data-tag={t} aria-pressed={i === 0 ? "true" : "false"} aria-controls="postGrid" type="button">
               {t}
             </button>
           ))
@@ -51,7 +59,7 @@ const fmt = (d: Date) =>
                 <img
                   class="thumb"
                   src={post.data.thumb}
-                  alt={post.data.title}
+                  alt=""
                   loading="lazy"
                   decoding="async"
                 />
@@ -72,6 +80,17 @@ const fmt = (d: Date) =>
 </Base>
 
 <style>
+  .recommended { display: flex; align-items: center; gap: 12px 29px; flex-wrap: wrap; background: #f0f6ff; border-radius: 12px; margin-bottom: 38px; padding: 21px 24px; font-size: 15px; }
+  .recommended a { font-size: 14px; font-weight: 700; color: #134db5; }
+  .recommended a:hover { text-decoration: underline; }
+  .list-head { display: flex; align-items: baseline; gap: 15px; margin-bottom: 19px; }
+  .list-head span { color: var(--muted); font-size: 14px; }
+  @media(max-width: 680px) {
+    .recommended { flex-direction: column; align-items: stretch; gap: 0; padding: 15px 19px; margin-bottom: 26px; }
+    .recommended a { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #d4e2f8; }
+    .recommended a:last-child { border-bottom: 0; padding-bottom: 1px; }
+    .blog-filter .filter-chip { padding: 8px 13px; font-size: 13px; }
+  }
   .blog-filter {
     display: flex;
     flex-wrap: wrap;
@@ -112,13 +131,17 @@ const fmt = (d: Date) =>
     const cards = [...document.querySelectorAll<HTMLElement>('#postGrid .post-card')];
     chips.forEach((chip) =>
       chip.addEventListener('click', () => {
-        chips.forEach((c) => c.classList.toggle('active', c === chip));
+        chips.forEach(c => {
+          c.classList.toggle('active', c === chip);
+          c.setAttribute('aria-pressed', String(c === chip));
+        });
         const tag = chip.dataset.tag;
         cards.forEach((card) => {
           const show = tag === 'すべて' || card.dataset.tag === tag;
           card.classList.toggle('is-hidden', !show);
-          if (show) card.classList.add('is-in'); // 再表示時にreveal待ちで消えないように
         });
+        const count = document.getElementById('resultCount');
+        if (count) count.textContent = cards.filter(c => !c.classList.contains('is-hidden')).length + '件';
       })
     );
   }

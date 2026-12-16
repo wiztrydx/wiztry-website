@@ -1,0 +1,89 @@
+---
+import ActionIcon from './ActionIcon.astro';
+const fields = [
+  { name: '1回の作業時間', unit: '分', value: 15, max: 1440 },
+  { name: '1人あたり月の回数', unit: '回', value: 20, max: 100000 },
+  { name: '作業する人数', unit: '人', value: 3, max: 100000 },
+];
+---
+<div class="workload" id="workload">
+  <h3>この作業に、月何時間かかっていますか？</h3>
+  <p>例えば、1回15分の転記を3人が月に20回ずつ行うと、月15時間です。自動化を検討する業務の優先順位を決める目安にできます。</p>
+  <noscript><style>.workload [data-calculator] {display:none}</style></noscript>
+  <div data-calculator>
+    <div class="inputs">
+      {fields.map(f => (
+        <label>{f.name}
+          <span><input type="number" min="1" max={f.max} step="1" value={f.value} required inputmode="numeric" autocorrect="off" autocomplete="off" />{f.unit}</span>
+        </label>
+      ))}
+    </div>
+    <div class="totals">
+      <span>現在の合計作業時間</span>
+      <output aria-live="polite" aria-atomic="true">月15時間　年180時間</output>
+    </div>
+    <div class="tools">
+      <span>入力した数値は外部に送信しません。</span>
+      <button type="button">例の数値に戻す</button>
+    </div>
+  </div>
+  <p class="disclaimer">年間は同じ作業を12か月続けた場合の試算です。削減できる時間は、確認や手直しの手間も含めて試作時に測ります。</p>
+  <a class="btn btn--primary" href="/contact/?type=agent&from=kumamoto-ai-agent" data-cta="workload" data-cta-kind="agent">
+    <ActionIcon name="mail" />この業務の自動化を相談する
+  </a>
+</div>
+<script>
+  function initWorkload() {
+    const calculator = document.querySelector<HTMLElement>('[data-calculator]');
+    if (!calculator || calculator.dataset.ready) return;
+    calculator.dataset.ready = '1';
+    const inputs = Array.from(calculator.querySelectorAll('input'));
+    const result = calculator.querySelector('output')!;
+    const duration = (minutes: number) => {
+      const hours = Math.floor(minutes / 60);
+      return (hours ? hours.toLocaleString('ja-JP') + '時間' : '') + (minutes % 60 ? (minutes % 60) + '分' : '');
+    };
+    function update() {
+      let total = 1;
+      let error = '';
+      inputs.forEach((input, i) => {
+        const valid = input.validity.valid && Number.isSafeInteger(input.valueAsNumber);
+        input.setAttribute('aria-invalid', String(!valid));
+        if (!valid && !error) error = ['作業時間', '回数', '人数'][i] + 'は1〜' + input.max + 'の整数で入力してください。';
+        total *= input.valueAsNumber;
+      });
+      result.classList.toggle('invalid', Boolean(error));
+      result.textContent = error || '月' + duration(total) + '　年' + duration(total * 12);
+    }
+    calculator.addEventListener('input', update);
+    calculator.querySelector('button')!.addEventListener('click', () => {
+      inputs.forEach(i => { i.value = i.defaultValue; });
+      update();
+    });
+    update();
+  }
+  document.addEventListener('astro:page-load', initWorkload);
+</script>
+<style>
+  .workload { padding: clamp(20px,3vw,36px); background: white; border: 1px solid #d7e3f2; border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+  h3 { margin-bottom: 11px; text-wrap: balance; }
+  p { font-size: 15px; }
+  .inputs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-block: 23px; }
+  label { font-size: 13px; color: #253d5c; font-weight: 700; line-height: 1.5; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  label span { display: flex; align-items: center; gap: 7px; }
+  input { width: 100%; min-width: 0; padding: 9px 7px; font: 600 18px/1.5 var(--font-en); background: #f9fbff; border-radius: 6px; border: 1px solid #849ab7; text-align: center; color: var(--ink); }
+  input[aria-invalid="true"] { border-color: #b82430; }
+  .totals { background: #ebf4ff; border-radius: 9px; padding: 17px 19px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; color: #113877; font-weight: bold; }
+  .totals span { font-size: 13px; }
+  output { color: #1349b8; font-size: clamp(18px,1.65vw,22px); line-height: 1.58; }
+  output.invalid { font-size: 14px; color: #9e2630; }
+  .tools { margin-top: 7px; display: flex; align-items: center; justify-content: space-between; gap: 0 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .tools button { color: #124fba; background: none; border: none; text-decoration: underline; text-underline-offset: 4px; padding: 7px 0; font-size: 13px; }
+  .disclaimer { font-size: 13px; margin: 16px 0; }
+  .workload .btn { width: 100%; margin-top: 0; }
+  @media(max-width: 540px) {
+    .inputs { grid-template-columns: 1fr; margin-block: 16px; gap: 10px; }
+    label { display: grid; align-items: center; grid-template-columns: 1fr minmax(92px,41%); }
+    .workload .btn { font-size: min(3.6vw,15px); padding: 12px 5px; letter-spacing: 0; }
+  }
+</style>

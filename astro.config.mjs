@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import publicImages from './tools/public-images.mjs';
 import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import { execFileSync } from 'node:child_process';
@@ -9,6 +10,7 @@ const LEGACY_REDIRECTS = {
   '/service/business-development': '/service/',
   '/service/digital-markting': '/service/',
   '/service/consulting': '/service/',
+  '/service/digital-markting-1': '/service/',
   '/case': '/works/',
   '/privacy-policy': '/privacy/',
 };
@@ -18,7 +20,7 @@ const LEGACY_REDIRECTS = {
 function getSitemapSourcePaths(pageUrl) {
   const pathname = new URL(pageUrl).pathname;
 
-  if (pathname === '/') return ['src/pages/index.astro'];
+  if (pathname === '/') return ['src/pages/index.astro', 'src/data/site.ts', 'src/content/blog'];
 
   if (pathname === '/blog/') {
     // 記事の追加・更新で一覧ページも変わる。
@@ -31,7 +33,12 @@ function getSitemapSourcePaths(pageUrl) {
     return [`src/content/blog/${blogMatch[1]}.md`, 'src/pages/blog/[...slug].astro'];
   }
 
-  return [`src/pages${pathname}index.astro`];
+  const paths = [`src/pages${pathname}index.astro`];
+  if (['/about/', '/media/', '/works/'].includes(pathname)) paths.push('src/data/site.ts');
+  if (['/service/', '/kumamoto-ai-training/'].includes(pathname)) paths.push('src/components/TrainingFunding.astro');
+  if (['/kumamoto-ai-training/', '/kumamoto-ai-agent/'].includes(pathname)) paths.push('src/components/ServiceHero.astro');
+  if (pathname === '/kumamoto-ai-agent/') paths.push('src/components/Workload.astro');
+  return paths;
 }
 
 function getGitLastModified(pageUrl) {
@@ -51,9 +58,10 @@ export default defineConfig({
   // 記事の記号・見出しを保つため、従来のMarkdown処理系を継続する。
   markdown: { processor: unified() },
   redirects: LEGACY_REDIRECTS,
-  // リンクを画面に入った時点で先読み → ページ遷移が体感ゼロ秒になる
-  prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
+  // 閲覧前のページやPDFがメイン画像と帯域を奪い合うのを防ぐ。
+  prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   integrations: [
+    publicImages(),
     sitemap({
       // noindexページ・リダイレクト用スタブはサイトマップから除外する
       filter: (page) =>

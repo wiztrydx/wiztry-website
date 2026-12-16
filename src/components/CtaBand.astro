@@ -1,28 +1,78 @@
 ---
-import Ticks from './Ticks.astro';
+import ActionIcon from './ActionIcon.astro';
+import GuideLink from './GuideLink.astro';
+import { SITE } from '../data/site';
 
 interface Props {
   title?: string;
   text?: string;
+  type?: 'training' | 'agent' | 'video';
 }
-const {
-  title = 'まずは、貴社の課題をお聞かせください。',
-  text = '「何から始めればいいか分からない」という段階のご相談も歓迎です。ご相談とお見積りは無料。2営業日以内にご返信し、オンラインまたは対面でお話を伺います。',
-} = Astro.props;
+const { type, title = type === 'training' ? '研修の人数や日程をご相談ください'
+  : type === 'agent' ? '時間のかかる業務を一つ、教えてください' : 'どの仕事にAIを使えそうですか？',
+  text = type === 'training' ? '「営業担当の10名で、議事録の作り方を学びたい」など、ご希望を一言お送りください。'
+  : type === 'agent' ? '「毎週、複数のExcelを一つにまとめている」など、今の作業を簡単にお知らせください。'
+  : '「日報の集計に時間がかかる」「社員にAIの使い方を教えたい」など、今のお悩みからご相談いただけます。' } = Astro.props;
+const from = Astro.url.pathname.split('/').filter(Boolean)[0] || 'home';
+const url = '/contact/?' + new URLSearchParams({ ...(type && { type }), from });
 ---
-
-<section class="section section--tight">
-  <div class="container">
-    <div class="cta-band reveal">
-      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-      <Ticks />
-      <span class="en-label">CONTACT</span>
-      <h2 class="mt-16">{title}</h2>
-      <p>{text}</p>
-      <div class="actions">
-        <a href="/contact/" class="btn btn--primary btn--lg">無料で相談する <span class="arrow">→</span></a>
-        <a href="/service/" class="btn btn--ghost-white">サービスを見る</a>
+<section class="next-step" aria-label="ご相談と資料">
+  <div class:list={['container', { single: type === 'video' }]}>
+    <div class="talk">
+      <span class="en-label">Contact</span>
+      <h2>{title}</h2>
+      <p>{text}<br />2営業日以内に返信します。</p>
+      <div class="choices">
+        <a href={url} class="btn btn--primary" data-cta="end" data-cta-kind={type || 'general'}><ActionIcon name="mail" />お問い合わせはこちら</a>
+        <a href={'tel:' + SITE.tel.replaceAll('-', '')} data-cta="end" class="tel"><ActionIcon name="phone" />{SITE.tel}</a>
       </div>
     </div>
+    {type !== 'video' && (
+      <div class="guide">
+        <div class="sample" aria-hidden="true">
+          <img src="/downloads/guide-sheet.webp" width="600" height="849" alt="" loading="lazy" />
+          <img src="/downloads/guide-cover.webp" width="600" height="849" alt="" loading="lazy" />
+        </div>
+        <div>
+          <span>登録不要　PDF・全2ページ</span>
+          <h3>AI研修とAI導入支援の<br />選び方・検討シート</h3>
+          <GuideLink class="btn btn--outline" position="end" />
+        </div>
+      </div>
+    )}
   </div>
 </section>
+<style>
+  .next-step { background: radial-gradient(ellipse at top right, #1c488e, transparent 65%), #0b234a; color: #fff; }
+  .container { padding-block: clamp(48px, 6vw, 82px); display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: clamp(28px,5vw,64px); }
+  .container.single { display: block; text-align: center; }
+  .single .choices { justify-content: center; }
+  .en-label { color: #99e3ff; font-family: var(--font-en); }
+  h2 { font-size: clamp(24px,2.28vw,32px); margin: 13px 0 17px; text-wrap: balance; word-break: auto-phrase; }
+  p { font-size: 15px; color: #dfebff; }
+  .choices { display: flex; align-items: center; flex-wrap: wrap; gap: 18px 26px; margin-top: 26px; }
+  .choices .btn { background: #fff; color: #123f9c; }
+  .choices .btn:hover { background: #e6f6ff; }
+  .tel { display: inline-flex; align-items: center; gap: 9px; font: 700 20px/1.5 var(--font-en); }
+  .tel:hover { text-decoration: underline; }
+  .tel :global(svg) { width: 19px; }
+  .guide { color: var(--ink); background: #eff6ff; border-radius: 15px; display: grid; align-items: center; grid-template-columns: minmax(75px,1fr) auto; gap: clamp(18px,2vw,32px); padding: clamp(20px,2.5vw,36px); }
+  .guide span { font-size: 12px; font-weight: 700; color: #354d71; }
+  h3 { font-size: clamp(17px,1.5vw,21px); line-height: 1.5; margin: 5px 0 17px; }
+  .guide :global(.btn) { font-size: 14px; padding: 10px 16px; white-space: nowrap; }
+  .sample { position: relative; margin-inline: auto; width: 92%; max-width: 142px; }
+  .sample img { width: 100%; box-shadow: 1px 5px 16px #0a204a2e; transform: rotate(-8deg) translate(-3%, 3%); }
+  .sample img:first-child { position: absolute; transform: rotate(6deg) translate(6%, -1%); }
+  @media (max-width: 860px) {
+    .container:not(.single) { grid-template-columns: auto; max-width: 660px; }
+    .guide { grid-template-columns: minmax(70px,.73fr) 1fr; gap: 26px; }
+    .sample { max-width: 102px; }
+  }
+  @media (max-width: 520px) {
+    .choices { justify-content: center; }
+    .choices .btn { width: 100%; }
+    .guide { grid-template-columns: minmax(51px,1fr) auto; gap: 21px; padding: 18px 14px; }
+    .guide :global(.btn) { padding: 9px 13px; font-size: 13px; }
+    .guide h3 { font-size: 16px; }
+  }
+</style>

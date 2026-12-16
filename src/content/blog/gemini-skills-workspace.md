@@ -163,7 +163,7 @@ Google は、オンにしたスキルは、関係があると判断したとき�
 
 ![スキルが使える所とまだの所。呼べるのはGmail・ドキュメント・スライド・ドライブ・Chat・Studio。スプレッドシートとMeetはまだ。スマホで呼べるのはChatのアプリだけ](/blog/gemini-skills-workspace/diagram-2-where.webp)
 
-| | できること |
+| 操作 | 対応環境 |
 |---|---|
 | 作る・直す・試す・共有する | パソコンのウェブ（Workspace Studio など）だけ |
 | 呼び出す（ウェブ） | Workspace Studio、Gmail、Google ドキュメント、Google スライド、Google ドライブ、Google Chat |

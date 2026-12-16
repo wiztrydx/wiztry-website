@@ -164,7 +164,7 @@ const videoLd = VIDEO_WORKS.map((w) => ({
         ))}
       </ul>
       <div class="vh-actions reveal is-in">
-        <a href="/contact/" class="btn btn--primary btn--lg">動画制作を相談する <span class="arrow">→</span></a>
+        <a href="/contact/?type=video&from=ai-video" class="btn btn--primary btn--lg">動画制作を相談する <span class="arrow">→</span></a>
         <a href="#works" class="btn btn--ghost-white">制作した動画を見る</a>
       </div>
     </div>
@@ -188,6 +188,7 @@ const videoLd = VIDEO_WORKS.map((w) => ({
   </section>
 
   <!-- 制作実績 -->
+  <noscript><style>.vw-filter { display: none !important; }</style></noscript>
   <section class="section section--navy vw-sec" id="works">
     <div class="container">
       <SectionHead en="WORKS" title="制作した動画" lead="WizTryのメンバーがAIで制作した動画です。どれも撮影をせずに、写真や資料、AIで生成した素材から組み立てています。" />
@@ -374,13 +375,14 @@ const videoLd = VIDEO_WORKS.map((w) => ({
   </section>
 
   <CtaBand
+    type="video"
     title="まずは、つくりたい動画をお聞かせください"
-    text="目的と使う場所、ご予算の目安がわかれば、構成の方向性と納期の目安をご提案します。相談は無料です。"
+    text="目的と使う場所、ご予算の目安がわかれば、構成の方向性と納期の目安をご提案します。"
   />
 </Base>
 
 <script>
-  // ヒーロー背景の作品ダイジェスト: 回線が十分で、省データ・省モーションでない場合だけ読み込む（トップのヒーローと同じ方針）
+  // ヒーロー背景の作品ダイジェスト: 回線が十分で、省データ・省モーションでない場合だけ読み込む
   function initShowreel() {
     const slot = document.querySelector('.vh-video-slot');
     if (!slot || slot.querySelector('video')) return;
@@ -752,9 +754,8 @@ const videoLd = VIDEO_WORKS.map((w) => ({
   }
   @media (max-width: 600px) {
     .vw-grid { grid-template-columns: minmax(0, 1fr); }
-    .vw-filter { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 0 16px 4px; scrollbar-width: none; }
-    .vw-filter::-webkit-scrollbar { display: none; }
-    .vw-chip { flex: 0 0 auto; }
+    .vw-filter { gap: 9px; }
+    .vw-chip { padding: 12px 14px; font-size: 13px; }
   }
 
   /* 再生ダイアログ */
@@ -952,7 +953,7 @@ const videoLd = VIDEO_WORKS.map((w) => ({
     letter-spacing: 0.18em;
     padding: 8px 14px;
     border-radius: 10px;
-    background: #ff0033;
+    background: #d90027;
   }
   .yt-text { display: grid; gap: 4px; }
   .yt-text strong { font-size: clamp(16px, 1.7vw, 18.5px); line-height: 1.5; }

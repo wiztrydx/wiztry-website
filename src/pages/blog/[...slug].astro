@@ -2,8 +2,9 @@
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import CtaBand from '../../components/CtaBand.astro';
-import ParticleField from '../../components/ParticleField.astro';
+import ActionIcon from '../../components/ActionIcon.astro';
+import GuideLink from '../../components/GuideLink.astro';
+import { SITE } from '../../data/site';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -18,6 +19,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
+const [heading, ...subHeading] = post.data.title.split('｜');
 const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth === 2);
 
@@ -30,76 +32,42 @@ const related = [
   ...allPosts.filter((p) => p.data.tag !== post.data.tag),
 ].slice(0, 3);
 
-// 相談導線: 記事の内容に合わせて、最後と途中に出す案内を切り替える。
-// 検索から来る読者の多くは熊本の外から「やり方」を探しに来ているので、
-// 記事の続きとして頼めること（制作・研修・導入）を具体的に示す。
-type CtaKind = 'video' | 'agent' | 'training' | 'subsidy' | 'general';
-const ctaKind: CtaKind = /(video|roomtour|-cm$|-mv$)/.test(post.id)
-  ? 'video'
-  : post.data.tag === 'AIエージェント'
-    ? 'agent'
-    : post.data.tag === '補助金・助成金'
-      ? 'subsidy'
-      : post.data.tag === 'お知らせ'
-        ? 'general'
-        : 'training';
-
-interface CtaCopy {
-  title: string;
-  text: string;
-  primary: string;
-  type: string;
-  secondary: { label: string; href: string };
-  mid?: { lead: string; link: string };
-}
-const CTA: Record<CtaKind, CtaCopy> = {
+// 読者の関心に近い事例・相談窓口を表示。フォームに渡すのは既定の区分と記事IDのみ。
+const ctaKind = /(video|roomtour|-cm$|-mv$)/.test(post.id) ? 'video'
+  : post.data.tag === '補助金・助成金' ? 'subsidy'
+  : post.data.tag === 'お知らせ' ? 'general'
+  : post.data.tag === 'AIエージェント' ? 'agent' : 'training';
+const cta = {
   video: {
-    title: 'AI動画、つくるのも任せるのもご相談ください',
-    text: 'WizTryは撮影なしのAI動画制作を承っています。お手持ちの写真や資料からつくれて、最短1週間から納品できます。社内でつくれるようになりたい方には、Claude CodeなどのAIエージェントの研修も行っています。',
-    primary: '動画制作を相談する',
-    type: 'video',
-    secondary: { label: '制作した動画を見る', href: '/ai-video/' },
-    mid: { lead: 'この記事のような動画を、制作ごとお任せいただくこともできます。', link: 'AI動画制作の相談はこちら' },
+    title: '会社や商品の動画を作りたい方へ',
+    text: 'お手持ちの写真や資料から、会社紹介や商品紹介の動画を制作します。用途や、見てほしい相手をお聞かせください。',
+    primary: '動画制作を相談する', detail: 'AI動画の制作事例と流れ', url: '/ai-video/',
   },
   agent: {
-    title: 'この記事のやり方を、自社の仕事でも動かしませんか',
-    text: 'WizTryは自社の業務でもClaude CodeなどのAIエージェントを毎日動かしています。社員が使えるようになる研修と、決まった手順の仕事をAIに任せる導入支援の両方に対応しています。',
-    primary: '導入・研修を相談する',
-    type: 'agent',
-    secondary: { label: '導入支援の内容を見る', href: '/kumamoto-ai-agent/' },
-    mid: { lead: '自社の仕事でAIエージェントを動かしたい方へ。', link: '研修・導入の相談はこちら' },
+    title: '毎日の手作業を一つ、自動化してみませんか？',
+    text: '集計や転記などの手順を整理し、AIに任せる範囲と人の確認が必要なところを一緒に決めます。熊本県内では訪問での打ち合わせも可能です。',
+    primary: 'AI導入を相談する', detail: '熊本のAI導入支援と費用', url: '/kumamoto-ai-agent/',
   },
   training: {
-    title: '新しいAIを、社員が仕事で使えるように',
-    text: 'WizTryは累計100社超えの企業で生成AI研修を行ってきました。ChatGPT・Gemini・Claudeの最新動向を踏まえ、明日から使える事例で学べます。熊本では講師が隣につく対面研修を基本に、遠方の方とはオンラインでもお話を伺います。',
-    primary: '研修について相談する',
-    type: 'training',
-    secondary: { label: '研修の内容を見る', href: '/kumamoto-ai-training/' },
-    mid: { lead: '社員みんながAIを使えるようにしたい方へ。', link: '生成AI研修の相談はこちら' },
+    title: '社員の皆さんで、AIの使い方を学びたい方へ',
+    text: '熊本県内の企業へ講師が伺います。サンプル教材を使って、文書作成や集計、AIの回答を確認する方法をパソコンで練習します。',
+    primary: 'AI研修を相談する', detail: '熊本のAI研修とコース例', url: '/kumamoto-ai-training/',
   },
   subsidy: {
-    title: '補助金・助成金を使ったAI研修のご相談',
-    text: '熊本県リスキリング応援補助金や人材開発支援助成金など、要件に合う制度があれば研修とあわせてご案内します。対象になりそうかの確認だけでもお気軽にどうぞ。',
-    primary: '補助金の活用を相談する',
-    type: 'subsidy',
-    secondary: { label: '研修の内容を見る', href: '/kumamoto-ai-training/' },
+    title: '受講を検討している研修について',
+    text: '研修の内容や日程、制度の概要をご案内します。対象可否は各制度の要件と審査によります。申請は受講企業または制度に応じた資格を持つ専門家が行います。',
+    primary: '研修内容を問い合わせる', detail: '研修の内容と制度の注意点', url: '/kumamoto-ai-training/#subsidy',
   },
   general: {
-    title: 'AIの研修・導入・動画制作のご相談',
-    text: '生成AIの研修、AIエージェントの導入支援、AI動画制作、ホームページ制作のご相談を受け付けています。「AIで何ができるか知りたい」という段階でも歓迎です。',
-    primary: '相談する',
-    type: '',
-    secondary: { label: 'サービスを見る', href: '/service/' },
+    title: 'WizTryへのお問い合わせ',
+    text: '取材やセミナーへの登壇、AI研修や業務自動化など、ご用件をお聞かせください。',
+    primary: 'お問い合わせはこちら', detail: 'WizTryのサービス一覧', url: '/service/',
   },
-};
-const cta = CTA[ctaKind];
-const contactHref = `/contact/?${new URLSearchParams({ ...(cta.type ? { type: cta.type } : {}), from: post.id }).toString()}`;
+}[ctaKind];
+const contactHref = '/contact/?' + new URLSearchParams({ ...(ctaKind !== 'general' && { type: ctaKind }), from: post.id });
 
 const fmt = (d: Date) =>
   `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${String(d.getUTCDate()).padStart(2, '0')}`;
-
-const heroStyle =
-  "background: linear-gradient(100deg, rgba(5,13,30,0.92) 0%, rgba(10,22,48,0.72) 50%, rgba(10,22,48,0.25) 100%), url('/gen/ph-blog.webp') center / cover no-repeat, var(--bg-navy-grad);";
 
 // SEO: 記事ごとの構造化データ（BlogPosting）
 const articleLd = {
@@ -109,15 +77,16 @@ const articleLd = {
   description: post.data.description,
   image: new URL(post.data.thumb, 'https://wiztrydx.com').href,
   datePublished: post.data.pubDate.toISOString(),
+  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
   inLanguage: 'ja',
   author: {
-    '@type': 'Person',
+    '@type': 'Person', '@id': SITE.domain + '/about/#ceo',
     name: '末松 光太郎',
     jobTitle: '代表取締役',
     worksFor: { '@type': 'Organization', name: 'WizTry株式会社' },
-    url: 'https://wiztrydx.com/about/',
+    url: 'https://wiztrydx.com/about/#ceo',
   },
-  publisher: { '@type': 'Organization', name: 'WizTry株式会社', logo: { '@type': 'ImageObject', url: 'https://wiztrydx.com/logos/mark-512.png' } },
+  publisher: { '@type': 'Organization', '@id': SITE.domain + '/#organization', name: 'WizTry株式会社', logo: { '@type': 'ImageObject', url: 'https://wiztrydx.com/logos/mark-512.png' } },
   mainEntityOfPage: new URL(`/blog/${post.id}/`, 'https://wiztrydx.com').href,
 };
 
@@ -133,52 +102,55 @@ const breadcrumbLd = {
 };
 ---
 
-<Base fullTitle={`${post.data.title}｜WizTry`} description={post.data.description} onDark={true} ogImage={post.data.thumb} ogImageHeight={675} ogType="article">
+<Base contactTopic={ctaKind === 'general' ? undefined : ctaKind} fullTitle={`${post.data.title}｜WizTry`} description={post.data.description} onDark={false} ogImage={post.data.thumb} ogImageHeight={675} ogType="article">
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(articleLd)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbLd)} />
-  <section class="page-hero post-hero" style={heroStyle}>
-    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-    <ParticleField density={6} opacity={0.4} />
-    <div class="container" style="position:relative">
-      <span class="en post-kicker reveal">BLOG</span>
-      <p class="jp reveal reveal-d1">
-        {post.data.tag}
-        <span class="post-date">{fmt(post.data.pubDate)}</span>
-      </p>
-      <h1 class="post-title reveal reveal-d2">{post.data.title}</h1>
-    </div>
-  </section>
-
-  <section class="section">
+  <meta slot="head" property="article:published_time" content={post.data.pubDate.toISOString()} />
+  {post.data.updatedDate && <meta slot="head" property="article:modified_time" content={post.data.updatedDate.toISOString()} />}
+  <header class="post-hero">
     <div class="container">
-      {
-        toc.length > 1 && (
-          <details class="post-toc" id="postToc">
-            <summary>目次</summary>
-            <ol>
-              {toc.map((h) => (
-                <li>
-                  <a href={`#${h.slug}`}>{h.text}</a>
-                </li>
-              ))}
-            </ol>
-          </details>
-        )
-      }
+      <nav class="crumbs" aria-label="パンくず"><a href="/">ホーム</a><ActionIcon name="right" /><a href="/blog/">AI活用ブログ</a></nav>
+      <div class="byline">
+        <span>{post.data.tag}</span>
+        <time datetime={post.data.pubDate.toISOString()}>公開 {fmt(post.data.pubDate)}</time>
+        {post.data.updatedDate && <time datetime={post.data.updatedDate.toISOString()}>更新 {fmt(post.data.updatedDate)}</time>}
+      </div>
+      <h1>{heading}{subHeading.length > 0 && <span>{subHeading.join('｜')}</span>}</h1>
+      <a class="author" href="/about/#ceo"><img src="/photos/ceo-sm.webp" alt="" width="36" height="36" />末松 光太郎<span>WizTry株式会社 代表取締役</span></a>
+    </div>
+  </header>
+  <div class="container article-layout">
+    <aside class="post-side" aria-label="記事の案内">
+      {toc.length > 1 && (
+        <details class="post-toc" id="postToc">
+          <summary>この記事の目次</summary>
+          <ol>
+            {toc.map(h => <li><a href={'#' + h.slug}>{h.text}</a></li>)}
+          </ol>
+        </details>
+      )}
+      <div class="sidebar-guide">
+        <span>企業の担当者様へ</span>
+        <a href={cta.url} data-cta="blog-detail" data-cta-kind={ctaKind}>{cta.detail}<ActionIcon name="arrow" /></a>
+        {ctaKind === 'video' && <a href="/kumamoto-ai-training/" data-cta="blog-training" data-cta-kind="training">社内でAIを使うための研修<ActionIcon name="arrow" /></a>}
+        <a href={contactHref} class="btn btn--primary" data-cta="blog-side" data-cta-kind={ctaKind}><ActionIcon name="mail" />{cta.primary}</a>
+      </div>
+    </aside>
+    <div class="post-body">
       <article class="prose">
         <Content />
       </article>
 
       <!-- 執筆者（E-E-A-T: 誰が書いたかを明示） -->
       <aside class="post-author reveal">
-        <img src="/photos/ceo.webp" alt="末松光太郎の写真" width="72" height="72" loading="lazy" decoding="async" />
+        <img src="/photos/ceo-sm.webp" alt="末松光太郎の写真" width="72" height="72" loading="lazy" decoding="async" />
         <div>
           <span class="role">執筆者</span>
           <strong>末松 光太郎</strong>
           <p>
-            WizTry株式会社 代表取締役。熊本を拠点に生成AI研修とAIエージェント導入支援を手がけ、累計100社超えを支援。2025年度の研修・セミナーの登壇は年間300回以上。
+            WizTry株式会社 代表取締役。熊本を拠点に生成AI研修とAIエージェント導入支援を手がけ、2026年11月時点で累計100社超えを支援。2025年度の研修・セミナーの登壇は年間300回以上。
           </p>
-          <a href="/about/">プロフィールを見る →</a>
+          <a href="/about/#ceo">プロフィールを見る →</a>
         </div>
       </aside>
 
@@ -188,21 +160,15 @@ const breadcrumbLd = {
         <p class="post-cta-text">{cta.text}</p>
         <div class="post-cta-actions">
           <a href={contactHref} class="btn btn--primary" data-cta="blog-end" data-cta-kind={ctaKind}>{cta.primary} <span class="arrow">→</span></a>
-          <a href={cta.secondary.href} class="btn btn--ghost" data-cta="blog-end-sub" data-cta-kind={ctaKind}>{cta.secondary.label}</a>
+          <a href={cta.url} class="btn btn--outline" data-cta="blog-end-sub" data-cta-kind={ctaKind}>{cta.detail}</a>
         </div>
-        <p class="post-cta-note">相談・お見積りは無料です。2営業日以内にご返信します。</p>
+        <p class="post-cta-note">お問い合わせには2営業日以内に返信します。</p>
+        {ctaKind === 'video'
+          ? <a href="/kumamoto-ai-training/" class="extra" data-cta="blog-end-training" data-cta-kind="training">社員向けAI研修の内容を見る <ActionIcon name="arrow" /></a>
+          : <GuideLink class="extra" position="blog-guide" label="AI研修と導入支援の比較資料（PDF・登録不要）" />}
       </div>
-
-      {
-        cta.mid && (
-          <aside class="post-midcta" data-midcta hidden>
-            <span>{cta.mid.lead}</span>
-            <a href={contactHref} data-cta="blog-mid" data-cta-kind={ctaKind}>{cta.mid.link}（無料） →</a>
-          </aside>
-        )
-      }
     </div>
-  </section>
+  </div>
 
   {
     related.length > 0 && (
@@ -219,7 +185,7 @@ const breadcrumbLd = {
                 class:list={['card', 'post-card', 'tilt', 'reveal', `reveal-d${i + 1}`]}
               >
                 <div class="zoom-media">
-                  <img class="thumb" src={p.data.thumb} alt={p.data.title} loading="lazy" decoding="async" />
+                  <img class="thumb" src={p.data.thumb} alt="" loading="lazy" decoding="async" />
                 </div>
                 <div class="body">
                   <span class="tag">{p.data.tag}</span>
@@ -234,38 +200,33 @@ const breadcrumbLd = {
     )
   }
 
-  <CtaBand />
 </Base>
 
 <style>
-  .post-kicker {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    letter-spacing: 0.2em;
-    color: var(--cyan-400);
-    margin-bottom: 4px;
-  }
-  .post-hero .post-date {
-    font-family: var(--font-mono);
-    letter-spacing: 0.08em;
-    color: rgba(255, 255, 255, 0.6);
-    font-weight: 600;
-  }
-  .post-hero .post-date::before {
-    content: '/';
-    margin-right: 14px;
-    color: rgba(255, 255, 255, 0.3);
-  }
-  .post-title {
-    font-family: var(--font-jp);
-    font-weight: 800;
-    font-size: clamp(24px, 3.6vw, 38px);
-    letter-spacing: 0.02em;
-    line-height: 1.55;
-    margin-top: 18px;
-    max-width: 22em;
-  }
+  .post-hero { padding-top: var(--header-h); background: linear-gradient(115deg,#f6f9ff,#eaf3ff); border-bottom: 1px solid #e3ebf9; color: #0e284f; }
+  .post-hero .container { padding-bottom: clamp(25px,3vw,44px); }
+  .crumbs, .byline, .author { display: flex; align-items: center; flex-wrap: wrap; font-family: var(--font-jp); gap: 8px; }
+  .crumbs { padding-block: 18px clamp(24px,2.6vw,37px); }
+  .crumbs :global(svg) { width: 12px; }
+  .byline { font-size: 13px; color: #455d7c; gap: 10px 16px; }
+  .byline span { font-weight: 700; color: #174db4; }
+  .post-hero h1 { font-size: clamp(24px,2.85vw,39px); max-width: 26em; line-height: 1.5; letter-spacing: .01em; margin: 11px 0 21px; text-wrap: balance; }
+  .post-hero h1 span { display: block; font-size: .77em; line-height: 1.55; color: #274c7c; margin-top: .26em; }
+  .prose :global(:is(h2,h3)), .post-hero h1 { text-wrap: balance; word-break: auto-phrase; }
+  .author { width: fit-content; font-size: 14px; font-weight: bold; gap: 10px; }
+  .author img { width: 36px; height: 36px; border-radius: 50%; }
+  .author span { font-size: 12.5px; color: #49607e; font-weight: 500; }
+  .author:hover { text-decoration: underline; }
+  .article-layout { display: grid; grid-template-columns: minmax(0,720px) minmax(268px,302px); gap: clamp(32px,5.8vw,83px); padding-block: clamp(32px,4.1vw,58px) 68px; align-items: start; }
+  .post-body { grid-area: 1/1; min-width: 0; }
+  .post-side { position: sticky; top: calc(var(--header-h) + 20px); }
+  .sidebar-guide { background: #f2f7ff; border-radius: 14px; padding: 22px; margin-top: 15px; }
+  .sidebar-guide > span { color: #455d7d; font-size: 13px; }
+  .sidebar-guide > a:not(.btn) { font-size: 15px; align-items: center; gap: 7px; font-weight: bold; color: #143d89; display: flex; justify-content: space-between; padding-block: 8px; }
+  .sidebar-guide a:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; }
+  .sidebar-guide .btn { width: 100%; padding: 11px 10px; font-size: 14px; margin-top: 10px; }
+  .post-cta :global(.extra) { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #184eb0; font-size: 14px; }
+  .post-cta :global(.extra:hover) { text-decoration: underline; }
   /* 執筆者ブロック */
   .post-author {
     max-width: 720px;
@@ -317,7 +278,7 @@ const breadcrumbLd = {
 
   .post-cta {
     max-width: 720px;
-    margin: 64px auto 0;
+    margin: 32px auto 0;
     text-align: center;
     padding: 44px clamp(20px, 4vw, 44px) 36px;
     background: var(--bg-alt);
@@ -369,33 +330,10 @@ const breadcrumbLd = {
       padding-right: 18px;
     }
   }
-  /* 記事の途中に1回だけ出す控えめな案内（スクリプトで3つ目の大見出しの前へ移す） */
-  .post-midcta {
-    margin: 40px 0;
-    padding: 16px 20px;
-    border-left: 4px solid var(--blue-500);
-    background: var(--bg-alt);
-    border-radius: 0 12px 12px 0;
-    font-size: 14.5px;
-    line-height: 1.85;
-    color: var(--ink-soft);
-  }
-  .post-midcta span {
-    margin-right: 6px;
-  }
-  .post-midcta a {
-    font-weight: 700;
-    color: var(--blue-500);
-    white-space: nowrap;
-  }
-  .post-midcta a:hover {
-    text-decoration: underline;
-  }
-
   /* 目次 */
   .post-toc {
     max-width: 720px;
-    margin: 0 auto 40px;
+    margin: 0 auto;
     background: var(--bg-alt);
     border: 1px solid var(--line);
     border-radius: var(--radius);
@@ -429,7 +367,7 @@ const breadcrumbLd = {
     transform: rotate(45deg);
   }
   .post-toc ol {
-    padding: 2px 0 16px 10px;
+    padding: 2px 4px 16px; max-height: 40vh; overflow: auto;
     display: grid;
     gap: 8px;
     counter-reset: toc;
@@ -449,47 +387,31 @@ const breadcrumbLd = {
   .post-toc a:hover {
     color: var(--blue-500);
   }
-  .prose :global(h2) {
-    scroll-margin-top: 90px;
+  .prose :global(:is(pre, iframe, video)) { max-width: 100%; }
+  .prose :global(pre) { overflow-x: auto; border-radius: 12px; padding: 19px; }
+  .prose :global(h2) { scroll-margin-top: calc(var(--header-h) + 16px); }
+  @media(max-width: 990px) {
+    .article-layout { display: block; padding-top: 23px; }
+    .post-hero .container { max-width: 800px; }
+    .post-side { position: static; max-width: 720px; margin: 0 auto 26px; }
+    .sidebar-guide { margin-top: 7px; padding: 0; background: none; }
+    .sidebar-guide > a:not(.btn) { font-size: 13px; justify-content: flex-start; }
+    .sidebar-guide > span, .sidebar-guide .btn, .sidebar-guide a[data-cta=blog-training] { display: none; }
+  }
+  @media(max-width: 620px) {
+    .post-hero h1 { font-size: clamp(21px,5.65vw,27px); margin-block: 8px 14px; }
+    .crumbs { padding: 12px 0 20px; }
+    .byline { gap: 4px 11px; font-size: 12px; }
+    .author, .author span { font-size: 12px; }
+    .author img { width: 29px; height: 29px; }
+    .post-toc { padding: 1px 17px; border-radius: 10px; }
+    .post-author { padding: 18px; gap: 12px; }
+    .post-author img { width: 46px; height: 46px; }
+    .post-cta { padding: 26px 17px; margin-top: 28px; }
+    .prose :global(p), .prose :global(li) { font-size: 16px; }
+    .prose :global(h2) { font-size: 22px; margin-top: 1.85em; }
+    .prose :global(h3) { font-size: 18px; }
+    .prose :global(table) { display: block; max-width: 100%; overflow-x: auto; }
+    .prose :global(:is(td,th)) { padding: 8px; min-width: 6em; }
   }
 </style>
-
-<script>
-  // PCでは目次を開いた状態に
-  function openTocOnDesktop() {
-    const toc = document.getElementById('postToc') as HTMLDetailsElement | null;
-    if (toc && window.matchMedia('(min-width: 769px)').matches) toc.open = true;
-  }
-  openTocOnDesktop();
-  document.addEventListener('astro:page-load', openTocOnDesktop);
-
-  // 途中の案内を、大見出しが4つ以上ある記事だけ3つ目の大見出しの前へ移して表示する。
-  // 短い記事では最後の案内だけにして、読む邪魔をしない。
-  function placeMidCta() {
-    const box = document.querySelector<HTMLElement>('[data-midcta]');
-    if (!box || box.dataset.placed) return;
-    const heads = document.querySelectorAll('.prose h2');
-    if (heads.length < 4) return;
-    heads[2].before(box);
-    box.dataset.placed = '1';
-    box.hidden = false;
-  }
-  placeMidCta();
-  document.addEventListener('astro:page-load', placeMidCta);
-
-  // 相談ボタンのクリックをGA4へ送る（どの記事のどの位置の案内が押されたかを測る）
-  function bindCtaTracking() {
-    document.querySelectorAll<HTMLAnchorElement>('a[data-cta]').forEach((a) => {
-      if (a.dataset.ctaBound) return;
-      a.dataset.ctaBound = '1';
-      a.addEventListener('click', () => {
-        const g = (window as any).gtag;
-        if (typeof g === 'function') {
-          g('event', 'cta_click', { cta_location: a.dataset.cta, cta_kind: a.dataset.ctaKind });
-        }
-      });
-    });
-  }
-  bindCtaTracking();
-  document.addEventListener('astro:page-load', bindCtaTracking);
-</script>

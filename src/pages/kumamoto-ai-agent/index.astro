@@ -2,42 +2,30 @@
 import Base from '../../layouts/Base.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import PageHero from '../../components/PageHero.astro';
+import ServiceHero from '../../components/ServiceHero.astro';
+import Workload from '../../components/Workload.astro';
+import ActionIcon from '../../components/ActionIcon.astro';
+import { SITE } from '../../data/site';
+import '../../styles/service-detail.css';
 
-const pageTitle = '熊本の中小企業向けAI導入支援・業務自動化｜AIエージェントならWizTry株式会社';
-const pageDescription =
-  '熊本の中小企業のAI導入支援・業務自動化ならWizTry。AIエージェントで定型業務を自動化し、まずは1業務から効果を確認して広げます。1人あたり月20時間以上を削減した支援事例、自社での実践、費用、安全設計、導入の流れを紹介。';
-
-const pageIndex = [
-  { href: '#ai-agent', label: 'AIエージェントとは' },
-  { href: '#capabilities', label: 'できること' },
-  { href: '#case-study', label: '導入事例' },
-  { href: '#industry', label: '業種別の入口' },
-  { href: '#cost', label: '費用' },
-  { href: '#flow', label: '導入の流れ' },
-  { href: '#faq', label: 'よくある質問' },
-];
-
+const pageTitle = '熊本のAI導入支援・業務自動化｜中小企業向けAIエージェント開発｜WizTry株式会社';
+const pageDescription = '熊本の中小企業のAI導入支援。一つの業務から試作し、集計、転記、問い合わせ対応の下書きを自動化します。1人あたり月20時間以上を削減した導入事例、費用の内訳、現在の作業時間を計算できるシートをご覧ください。';
+const contact = '/contact/?type=agent&from=kumamoto-ai-agent';
 const capabilities = [
   {
-    before: '毎月おなじ資料を、人が手で作り直している',
-    after: '時間になれば、下書きができている',
-    desc: '報告書・請求書・日報など、形が決まっている仕事を仕組みに移します。',
+    task: '毎月の売上集計',
+    ai: '部門ごとのファイルを読み、集計表と前月との差を示す報告案を作る。',
+    person: '元データの合計と照合し、差が大きい理由を確認してから経営会議へ。',
   },
   {
-    before: '問い合わせ対応で、担当者の時間が減っていく',
-    after: '人が判断すべき案件だけが残る',
-    desc: '社内文書と過去のやりとりをもとに、よくある質問への一次対応を任せます。',
+    task: '問い合わせ対応',
+    ai: 'メールを分類し、回答に使った社内資料を添えて返信案を用意する。',
+    person: '契約条件や例外の有無を確認し、宛先と文面を見て送信する。',
   },
   {
-    before: '「あの人しか分からない」が残り続ける',
-    after: '判断の基準が、会社に残る',
-    desc: 'ベテランの方の判断を文章にし、担当者が変わっても使える形に整えます。',
-  },
-  {
-    before: '繁忙期は、残業か採用で補うしかない',
-    after: '件数が増えても、定型作業は増えにくい',
-    desc: '繰り返し処理を人の手元から外し、お客様対応や判断が必要な仕事へ時間を戻します。',
+    task: '社内の引き継ぎ',
+    ai: '手順書の該当箇所を探し、質問に対する回答候補と出典を表示する。',
+    person: '規程にない判断を引き受け、新たに決めたことを手順書に反映する。',
   },
 ];
 
@@ -65,24 +53,6 @@ const industryEntries = [
   },
 ];
 
-const kumamotoReasons = [
-  {
-    num: '01',
-    title: '人手不足を、採用だけで埋めにくい',
-    desc: '採用して育てるまで待てない仕事が、現場には残っています。まず定型業務を1本外すことで、いまいる方の時間を戻せます。',
-  },
-  {
-    num: '02',
-    title: 'ベテランの判断が、社内に蓄積している',
-    desc: '長く同じ仕事を担ってきた方の判断基準は、他社が買えない資産です。退職前に文章へ移せば、AIが参照できる会社の知識になります。',
-  },
-  {
-    num: '03',
-    title: '一人が複数の仕事を兼務している',
-    desc: '総務・経理・採用などを兼務する体制では、繰り返し業務を1つ仕組みに移すだけでも、担当者が本来の仕事へ戻りやすくなります。',
-  },
-];
-
 const flow = [
   {
     step: '01',
@@ -92,17 +62,17 @@ const flow = [
   {
     step: '02',
     title: '手順と判断を整理して試す',
-    desc: '社内の資料とベテランの方の判断を整理し、Claude CodeやCodexなどのAIエージェントで小規模な試作をつくります。実際の仕事で効果が出るかを確認します。',
+    desc: '参照してよい情報、例外、人が確認する点を決めて試作します。出力の誤りや修正時間も記録し、今の作業と比べます。',
   },
   {
     step: '03',
     title: '本番業務へ組み込む',
-    desc: '既存の業務フローやGoogle Workspaceなどとつなぎます。情報の範囲と、人が確認する場所もこの段階で決めます。',
+    desc: '既存の業務フローやGoogle Workspaceなどとつなぎます。利用者の権限や承認手順、処理に失敗した際の対処方法を確認します。',
   },
   {
     step: '04',
     title: '直した内容を仕組みに戻す',
-    desc: '使いながら出た修正を手順へ書き戻し、同じ間違いを繰り返さない状態にします。安定後に、次の業務へ広げます。',
+    desc: '使いながら出た修正を手順へ書き戻し、同じ間違いが起きにくいように見直します。安定後に、次の業務へ広げます。',
   },
 ];
 
@@ -141,24 +111,12 @@ const costItems = [
 
 const faq = [
   {
-    q: 'AIエージェントとChatGPTのようなチャットAIは何が違いますか？',
-    a: 'ChatGPT・Claude・GeminiなどのチャットAIは、人が指示を出し、返ってきた下書きを人が仕上げます。AIエージェントは手順と判断の基準を読み、成果物の形まで自分で進めます。Claude CodeやCodexが代表例で、もともと開発者向けに登場した仕組みですが、やっているのは「手順どおりに作業を進めて仕上げる」ことなので、資料作成や事務作業にもそのまま使えます。',
-  },
-  {
     q: 'どのAIサービスを使いますか？',
     a: '業務に合わせて選びます。相談や文章づくりはChatGPT・Claude・Gemini、手順が決まった業務の自動化はClaude CodeやCodexなどのAIエージェントを使い、Google Workspaceなど既にお使いの環境とつなぎます。特定の1社に固定せず、費用・安全性・業務内容を見て組み合わせをご提案します。',
   },
   {
-    q: '熊本でAIに強い会社はどこですか？',
-    a: '生成AIの研修とAIエージェントの導入支援を専門にしている会社として、熊本市西区（くまもと森都心プラザ2階 XOSS POINT.）のWizTry株式会社があります。2023年7月の設立以来、熊本県内の企業を中心に累計100社超えを支援してきました。自社の業務でもClaude CodeなどのAIエージェントを毎日動かしており、熊本被災者支援ナビ・くまもと応援ナビといった公開サービスもAIで運営しています。会社を選ぶときは、担当者が自分の仕事でAIを使っているか、導入したあと現場で使い続ける仕組みまで支援してくれるかを確かめるのがおすすめです。',
-  },
-  {
-    q: '熊本のどのエリアまで対応していますか？',
-    a: '熊本市に拠点があり、熊本県内全域へ対応しています。打ち合わせは対面・オンラインのどちらでも可能です。近県のご相談も承ります。',
-  },
-  {
-    q: 'AI導入の費用はどのくらいかかりますか？',
-    a: '対象業務の数、既存システムとの連携、セキュリティ要件、運用支援の範囲で変わるため、内容を確認してからお見積りします。最初から全社展開を前提にせず、小規模な1業務の試作からご相談いただけます。',
+    q: '熊本市外でも相談できますか？',
+    a: '熊本市を拠点に熊本県内全域に対応します。対面での訪問やオンラインの打ち合わせが可能です。県外の場合もご相談ください。',
   },
   {
     q: '何から始めればいいですか？',
@@ -169,12 +127,8 @@ const faq = [
     a: '大丈夫です。現場の担当者の方には、普段の手順と判断のしかたを教えていただきます。技術の選定、試作、連携、運用設計はWizTryが支援します。',
   },
   {
-    q: '機密情報はどのように扱いますか？',
-    a: 'ファイルの保存場所と、AI処理時のデータ送信は分けて確認します。AIに参照させる情報、対象外にする情報、利用するモデル・契約プラン・保存設定を業務ごとに整理し、外部へ出す前には人の確認を入れます。',
-  },
-  {
-    q: 'AIで人を減らすということですか？',
-    a: 'いまいる方を減らすことを前提にした支援ではありません。繰り返しの事務作業を仕組みへ移し、お客様対応や経営判断など、人が担うべき仕事へ時間を戻すことが目的です。',
+    q: '自動化しにくいのはどんな業務ですか？',
+    a: '担当者ごとに手順が異なる業務や、判断の根拠が残っていない業務は、先に判断基準の整理が必要です。例外が多い場合は、資料の検索や下書きだけを任せる方法もあります。',
   },
   {
     q: '導入までにどのくらいかかりますか？',
@@ -192,7 +146,7 @@ const serviceLd = {
   name: '熊本のAI導入支援・業務自動化',
   serviceType: 'AI導入支援・AIエージェント開発・業務自動化',
   provider: {
-    '@type': 'Organization',
+    '@id': SITE.domain + '/#organization', '@type': 'Organization',
     name: 'WizTry株式会社',
     url: 'https://wiztrydx.com',
   },
@@ -219,1238 +173,197 @@ const breadcrumbLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'ホーム', item: 'https://wiztrydx.com/' },
-    { '@type': 'ListItem', position: 2, name: 'サービス', item: 'https://wiztrydx.com/service/' },
-    { '@type': 'ListItem', position: 3, name: '熊本のAI導入支援・業務自動化' },
+    { '@type': 'ListItem', position: 2, name: 'サービス一覧', item: 'https://wiztrydx.com/service/' },
+    { '@type': 'ListItem', position: 3, name: 'AI導入支援', item: serviceLd.url },
   ],
 };
 ---
 
-<Base fullTitle={pageTitle} description={pageDescription} onDark={true}>
+<Base ogImage="/gen/og-ai-agent.jpg" fullTitle={pageTitle} description={pageDescription} onDark={false}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(serviceLd)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqLd)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbLd)} />
 
-  <div class="agent-page">
-    <PageHero
-      en="AI IMPLEMENTATION"
-      jp="熊本のAI導入支援・業務自動化"
-      desc="AIエージェントで、人を増やさずに仕事の量を減らす。"
-      bg="/gen/scene-agent-dev.webp"
-    />
-
-    <section class="section section--tight intro-section" aria-label="AI導入支援の概要">
+  <ServiceHero type="agent" />
+  <div class="service-detail">
+    <section class="section pale" id="case-study">
       <div class="container">
-        <div class="reading-column">
-          <p class="intro-lead reveal">
-            WizTryのAI導入支援は、熊本の企業に残る繰り返し業務を、<strong>AIエージェントが最後まで進められる仕組み</strong>へ変える支援です。ツールを入れて終わりではなく、業務の整理、試作、本番導入、運用改善まで伴走します。
-          </p>
-          <div class="quick-start reveal reveal-d1">
+        <SectionHead en="Case studies" title="AI導入で変わった、二つの現場" />
+        <div class="grid grid--2">
+          <article>
+            <img src="/gen/case-housemaker.webp" alt="住宅会社の打ち合わせスペースのイメージ" loading="lazy" />
             <div>
-              <span class="quick-start-label">SMALL START</span>
-              <h2>1業務の小さな試作から始められます</h2>
-              <p>本番導入の費用は、業務数・連携範囲・セキュリティ要件で変わります。最初から大規模な開発を前提にする必要はありません。</p>
+              <span>ハウスメーカー</span>
+              <h3>1人あたり月20時間以上を削減</h3>
+              <p>定型業務をAIエージェントに任せ、お客様への対応や提案の準備に時間を使えるようになりました。</p>
             </div>
-            <a class="btn btn--primary" href="/contact/">1業務を相談する <span class="arrow">→</span></a>
-          </div>
-
-          <nav class="page-index reveal" aria-label="このページの目次">
-            <p>知りたい項目から読めます</p>
-            <ul>
-              {pageIndex.map((item) => <li><a href={item.href}>{item.label}<span aria-hidden="true">↓</span></a></li>)}
-            </ul>
-          </nav>
+          </article>
+          <article>
+            <img src="/gen/case-logistics.webp" alt="倉庫業務のイメージ" loading="lazy" />
+            <div>
+              <span>運輸・物流</span>
+              <h3>倉庫の作業手順を整理し、システム化</h3>
+              <p>倉庫での作業の流れを整理し、AIエージェントを使うシステムの構築から運用まで支援しました。</p>
+            </div>
+          </article>
+        </div>
+        <p class="footnote">守秘のため社名と業務の詳細は非公開です。成果は個別の事例で、業務や利用状況によって変わります。画像はイメージです。</p>
+        <div class="link-row">
+          <a href="/works/">支援実績をもっと見る<ActionIcon name="arrow" /></a>
+          <a href="#cost">費用と作業時間の試算を見る<ActionIcon name="chevron" /></a>
         </div>
       </div>
     </section>
 
-    <section class="section section--alt" id="case-study">
+    <section class="section" id="capabilities">
       <div class="container">
-        <div class="reading-column">
-          <SectionHead
-            en="CASE STUDY"
-            title="AI導入支援の事例"
-            lead="成果が確認できている事例を、公開可能な範囲でご紹介します。"
-          />
+        <div id="ai-agent">
+          <SectionHead en="Examples" title="AIに任せる作業と、人が確かめること" />
+          <p>AIエージェントは、許可された資料やツールを使って、複数の作業を順番に進める仕組みです。例えば売上の集計なら、ファイルを開く、表をまとめる、差がある行を探すところまでを任せます。次の表は役割分担の例です。</p>
         </div>
-
-        <article class="case-showcase wide-column reveal">
-          <div class="case-media">
-            <img
-              src="/gen/case-housemaker.webp"
-              alt="ハウスメーカーでAIエージェントを導入し、1人あたり月20時間以上を削減した事例のイメージ"
-              loading="lazy"
-              decoding="async"
-              width="1024"
-              height="1024"
-            />
-          </div>
-          <div class="case-content">
-            <span class="case-label">匿名事例</span>
-            <h3>ハウスメーカーの業務エージェント導入</h3>
-            <p class="case-summary">定型業務をAIエージェントへ移し、空いた時間をお客様対応と提案品質の向上へ充てられる状態をつくりました。</p>
-            <p class="case-result"><strong>月20時間以上</strong><span>1人あたりの業務時間を削減</span></p>
-            <p class="case-note">※守秘のため社名と対象業務の詳細は非公開です。導入期間の目安は、業務を確認したうえでご案内します。</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="ai-agent">
-      <div class="container">
-        <div class="reading-column">
-          <SectionHead
-            en="AI AGENT"
-            title="AIエージェントとは、任せた仕事を最後まで進めるAI"
-            lead="チャットAIとの違いは、仕上げまでを誰が担うかにあります。Claude CodeやCodexが代表例です。"
-          />
-
-          <div class="agent-compare reveal">
-            <article>
-              <span>ChatGPT・Claude・Gemini</span>
-              <h3>チャットAIは、聞くと答える</h3>
-              <p>人が指示し、出てきた下書きを人が直して仕上げます。手を離すと仕事は止まります。</p>
-            </article>
-            <article class="agent-compare-primary">
-              <span>Claude Code・Codexなど</span>
-              <h3>AIエージェントは、任せた工程を進める</h3>
-              <p>手順と判断の基準を読み、成果物の形まで進めます。人は外へ出す前の確認と意思決定を担います。</p>
-            </article>
-          </div>
-        </div>
-
-        <figure class="figure reveal">
-          <img
-            src="/gen/diag-chat-vs-agent.webp"
-            alt="同じ会社が対話AIとAIエージェントの2種類を出している対比表。OpenAIはChatGPTとCodex、AnthropicはClaudeとClaude Code、GoogleはGeminiとAntigravity"
-            loading="lazy"
-            decoding="async"
-            width="1024"
-            height="1024"
-          />
-          <figcaption class="figure-cap">
-            横に並んでいるのは、同じ会社の製品です。右側はいずれも開発者向けに登場したAIエージェントですが、やっているのは<em>「手順どおりに作業を進めて仕上げる」</em>ことなので、資料作成や事務作業にもそのまま使えます。WizTryが導入支援で主に使うのも、Claude CodeとCodexです。
-          </figcaption>
-        </figure>
-
-        <figure class="figure reveal">
-          <img
-            src="/gen/diag-work-split.webp"
-            alt="チャットAIはAIが下書きして人が仕上げる。AIエージェントはAIが最後までやり人は確認だけ、という帯グラフの比較"
-            loading="lazy"
-            decoding="async"
-            width="1024"
-            height="1024"
-          />
-          <figcaption class="figure-cap">
-            同じ「AIを使う」でも、人の手元に残る仕事の量が変わります。灰色が人、色が付いているところがAIの担当範囲です。
-          </figcaption>
-        </figure>
-
-        <div class="reading-column">
-          <h3 class="block-title reveal">AIエージェントが仕事を進める4つの段階</h3>
-          <p class="block-copy reveal">
-            指示を受けたAIエージェントは、いきなり書き始めるわけではありません。まず会社の資料を読み、手順どおりに作業し、成果物の形まで仕上げます。そのうえで、外に出るものは必ず人が確認してから送ります。
-          </p>
-        </div>
-
-        <figure class="figure reveal">
-          <img
-            src="/gen/diag-flow-gate.webp"
-            alt="AIエージェントが資料室を読み、作業し、下書きを完成させ、最後に人が確認してから外に出すまでの流れ図"
-            loading="lazy"
-            decoding="async"
-            width="1024"
-            height="1024"
-          />
-          <figcaption class="figure-cap">
-            指示が入ってから成果物が出るまで、AIエージェントは途中で会社の資料を読みに行きます。この参照先が用意されているかどうかで、出てくるものの質が決まります。
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="section section--alt" id="capabilities">
-      <div class="container">
-        <div class="reading-column">
-          <SectionHead
-            en="WHAT CHANGES"
-            title="AI導入支援で、具体的に何が変わるか"
-            lead="AIエージェントに1業務を任せると、現場の景色はこう変わります。"
-          />
-        </div>
-
-        <figure class="figure reveal">
-          <img
-            src="/gen/diag-before-after.webp"
-            alt="AIエージェント導入前後の比較。手で作り直すが時間になれば完成へ、問い合わせに追われるが判断だけが手元にへ、あの人しか分からないが誰に聞いても同じへ、繁忙期は残業が件数が増えても同じへ変わる"
-            loading="lazy"
-            decoding="async"
-            width="1024"
-            height="1024"
-          />
-          <figcaption class="figure-cap">
-            熊本のご相談で多い4つの困りごとと、AI導入後の状態です。それぞれ何をどう任せるのかを、下に補足します。
-          </figcaption>
-        </figure>
-
-        <div class="capability-grid wide-column">
-          {capabilities.map((item, index) => (
-            <article class={`change-card reveal reveal-d${(index % 4) + 1}`}>
-              <p class="change-before">導入前<span>{item.before}</span></p>
-              <span class="change-arrow" aria-hidden="true">↓</span>
-              <p class="change-after">導入後<span>{item.after}</span></p>
-              <p class="change-desc">{item.desc}</p>
-            </article>
-          ))}
-        </div>
-
-        <div class="reading-column">
-          <div class="fit-panel reveal">
-            <h3>最初の1業務に向いているもの</h3>
-            <p>「毎週・毎月ある」「作り方の型がある」「重い経営判断を含まない」のうち、2つ以上が当てはまる業務です。</p>
-            <ul>
-              <li>請求書の作成</li>
-              <li>定型メールの下書き</li>
-              <li>議事録の整理</li>
-              <li>決まった形式の報告書</li>
-            </ul>
-          </div>
+        <table>
+          <thead><tr><th scope="col">対象業務</th><th scope="col">AIが進める作業</th><th scope="col">人が確認・判断すること</th></tr></thead>
+          <tbody>
+            {capabilities.map(row => <tr>
+              <th scope="row">{row.task}</th>
+              <td><span>AIが進める作業</span>{row.ai}</td><td><span>人が確認・判断すること</span>{row.person}</td>
+            </tr>)}
+          </tbody>
+        </table>
+        <div class="link-row">
+          <a href="/blog/ai-agent-jitsumu/">Claude Code・Codexで自動化できる業務を読む<ActionIcon name="arrow" /></a>
+          <a href="#security">情報管理の考え方を見る<ActionIcon name="chevron" /></a>
         </div>
       </div>
     </section>
 
-    <section class="section" id="industry">
-      <div class="container">
-        <div class="reading-column">
-          <SectionHead
-            en="BY INDUSTRY"
-            title="業種別・AI導入の入口になりやすい業務"
-            lead="最初の1業務は、毎週・毎月くり返していて、手順がほぼ決まっている仕事から選ぶと進めやすくなります。業種ごとの入口の例です。"
-          />
+    <section class="section pale" id="cost">
+      <div class="container columns">
+        <div>
+          <SectionHead en="Cost" title="AI導入支援の費用" />
+          <p>費用は、業務の数、連携するシステム、情報管理の要件に応じてお見積もりします。まずは試作だけのご相談も可能です。</p>
+          <dl class="cost-items">
+            {costItems.map(item => <div><dt>{item.title}</dt><dd>{item.desc}</dd></div>)}
+          </dl>
         </div>
-        <div class="reason-grid wide-column industry-grid">
-          {industryEntries.map((item, index) => (
-            <article class={`reason-card reveal reveal-d${(index % 3) + 1}`}>
-              <span>{String(index + 1).padStart(2, '0')}</span>
-              <h3>{item.name}</h3>
-              <p>{item.tasks}</p>
-            </article>
-          ))}
-          <a class="reason-card industry-more reveal reveal-d3" href="/contact/">
-            <span>CONTACT</span>
-            <h3>ここに無い業種でもご相談ください</h3>
-            <p>どの業務から始めるかは、今のやり方を伺ったうえで一緒に決めます。</p>
-            <strong>1業務を相談する <i aria-hidden="true">→</i></strong>
-          </a>
-        </div>
-        <div class="reading-column">
-          <p class="industry-note reveal">
-            社内でAIを使える人を増やすところから始める場合は、<a href="/kumamoto-ai-training/">熊本の企業向け生成AI研修</a>をご覧ください。
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section--navy proof-section">
-      <div class="container">
-        <div class="reading-column">
-          <SectionHead
-            en="WHY WIZTRY"
-            title="自社で使い切っているから、運用まで設計できます"
-            lead="WizTry自身が、Claude CodeやCodexで組んだAIエージェントに、実務の8割以上を任せています。机上の一般論ではなく、実際に止まった点や直し方まで支援へ反映します。"
-          />
-        </div>
-
-        <figure class="figure reveal">
-          <img
-            src="/gen/diag-jisseki.webp"
-            alt="WizTryでの実績。実務がAIエージェントだけで回る割合は8割以上。任せている業務は営業資料作成・研修資料作成・メール返信・ブログ更新・SNS運用・請求書作成・問い合わせ対応・HP作成"
-            loading="lazy"
-            decoding="async"
-            width="1024"
-            height="1024"
-          />
-          <figcaption class="figure-cap">
-            営業資料・研修資料の作成、メール返信の下書き、ブログ更新、請求書作成、問い合わせの一次対応まで、日々の実務をAIエージェントが担っています。累計100社超えの支援を続けながら、定時業務18本を社内で運用中です。
-          </figcaption>
-        </figure>
-
-        <p class="proof-note wide-column reveal">
-          ※「実務の8割以上」は、当社が定義する定型業務・資料作成・情報整理等の作業時間に占める割合（2026年7月時点の社内集計）です。最終確認・経営判断・送信・契約や金額の確定など、対外的な意思決定は人が実施しています。
-        </p>
-
-        <figure class="figure reveal">
-          <img
-            src="/gen/diag-timetable.webp"
-            alt="AIエージェントの時間割。7時30分に承認待ちを報告、会議後に次アクションを整理、23時30分に録画を整理、23時55分に日報を作成"
-            loading="lazy"
-            decoding="async"
-            width="1024"
-            height="1024"
-          />
-          <figcaption class="figure-cap">
-            社内で動かしている定時業務18本のうち、4本を抜き出したものです。人が呼ばなくても、時間になれば動きます。社員が退社したあとの時間帯に処理が終わっていることも珍しくありません。
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="section section--alt" id="why-kumamoto">
-      <div class="container">
-        <div class="reading-column">
-          <SectionHead
-            en="WHY KUMAMOTO"
-            title="熊本の企業が、いまAI導入に取り組む理由"
-            lead="人手不足と属人化は、AI導入の弱点ではありません。仕事の手順と判断を会社へ残すきっかけになります。"
-          />
-        </div>
-        <div class="reason-grid wide-column">
-          {kumamotoReasons.map((reason, index) => (
-            <article class={`reason-card reveal reveal-d${index + 1}`}>
-              <span>{reason.num}</span>
-              <h3>{reason.title}</h3>
-              <p>{reason.desc}</p>
-            </article>
-          ))}
-        </div>
-        <figure class="figure reveal">
-          <img
-            src="/gen/diag-zokujinka.webp"
-            alt="属人化が資産に変わる流れ。ベテランの頭の中にある判断基準を書き出して会社の資料室へ移し、AIエージェントがそれを読む"
-            loading="lazy"
-            decoding="async"
-            width="1024"
-            height="1024"
-          />
-          <figcaption class="figure-cap">
-            ベテランの方の頭の中にある判断の基準を、辞める前に会社の資料へ移す。この一手が、属人化をリスクから資産へ変えます。
-          </figcaption>
-        </figure>
-
-        <div class="reading-column">
-          <p class="inline-link reveal">
-            <a href="/blog/kumamoto-ai-shain/">熊本の会社にAI社員が向いている理由を詳しく読む <span aria-hidden="true">→</span></a>
-          </p>
-        </div>
+        <Workload />
       </div>
     </section>
 
     <section class="section" id="flow">
-      <div class="container">
-        <div class="reading-column">
-          <SectionHead
-            en="PROCESS"
-            title="AI導入支援の流れ"
-            lead="最初から全社へ広げず、1業務で効果と安全性を確認してから本番導入へ進みます。"
-          />
+      <div class="container columns">
+        <div>
+          <SectionHead en="Process" title="ご相談から運用まで" />
+          <p>熊本県内では、担当者の方に直接お話を伺えます。利用中のツール、作業の頻度、どこに時間がかかっているかをお聞かせください。</p>
+          <a href={contact} class="btn btn--primary" data-cta="agent-process" data-cta-kind="agent"><ActionIcon name="mail" />進め方を相談する</a>
         </div>
-
-        <ol class="flow-grid wide-column">
-          {flow.map((item, index) => (
-            <li class={`flow-card reveal reveal-d${index + 1}`}>
-              <span>STEP {item.step}</span>
-              <h3>{item.title}</h3>
-              <p>{item.desc}</p>
-            </li>
-          ))}
+        <ol class="steps">
+          {flow.map(item => <li><span>{item.step}</span><div><h3>{item.title}</h3><p>{item.desc}</p></div></li>)}
         </ol>
-
-        <figure class="figure reveal">
-          <img
-            src="/gen/diag-knowledge-room.webp"
-            alt="会社の資料室は3層。第1層は全社ルール、第2層は部署のルール、第3層は仕事の手順書で、AIエージェントがそれを読む図"
-            loading="lazy"
-            decoding="async"
-            width="1024"
-            height="1024"
-          />
-          <figcaption class="figure-cap">
-            STEP 02でつくる「AIが読む会社の資料」の形です。特別なシステムではなく、フォルダとファイルの集まりです。AIエージェントは仕事のたびにここを読み返すので、現場のやり方が変わったら、この資料も一緒に更新します。
-          </figcaption>
-        </figure>
-
-        <div class="training-choice wide-column reveal">
-          <article>
-            <span>社員が使えるようになりたい</span>
-            <h3>生成AI研修</h3>
-            <p>社員一人ひとりが、日常業務でAIを使える状態をつくります。</p>
-            <a href="/kumamoto-ai-training/">熊本の生成AI研修を見る <span aria-hidden="true">→</span></a>
-          </article>
-          <article>
-            <span>業務そのものを仕組みに任せたい</span>
-            <h3>AI導入支援</h3>
-            <p>特定の業務を、担当者が変わっても動く仕組みへ変えます。</p>
-          </article>
-        </div>
       </div>
     </section>
 
-    <section class="section section--alt" id="security">
-      <div class="container">
-        <div class="reading-column">
-          <SectionHead
-            en="SECURITY"
-            title="ファイル管理とAIへのデータ送信は、分けて設計します"
-            lead="「自社のパソコンに保存しているから、情報が外へ出ない」とは限りません。保存場所、送信範囲、契約プラン、確認工程を別々に確認します。"
-          />
+    <section class="section industries" id="industry">
+      <div class="container columns">
+        <div id="why-kumamoto">
+          <SectionHead en="By industry" title="業種別に見る、自動化の候補" />
+          <p>毎週のように繰り返し、手順や完成形が決まっている業務から探してみてください。部署を兼任している方や、特定の担当者だけが手順を知っている仕事は、まず判断の基準を書き出します。</p>
+          <a class="text-link" href="/blog/kumamoto-ai-shain/">熊本の企業でAIを使うポイントを読む<ActionIcon name="arrow" /></a>
         </div>
+        <dl class="line-items">
+          {industryEntries.map(i => <div><dt>{i.name}</dt><dd>{i.tasks}</dd></div>)}
+        </dl>
+      </div>
+    </section>
 
-        <figure class="figure reveal">
-          <img
-            src="/gen/diag-security.webp"
-            alt="セキュリティは3つで守る。読ませる範囲を決める、外に出す前に人が確認する、作業の記録が残る"
-            loading="lazy"
-            decoding="async"
-            width="1024"
-            height="1024"
-          />
-          <figcaption class="figure-cap">
-            この3つを業種と業務に合わせて設計します。読ませる範囲は業務ごとに線を引き、外に出るものは人が確認し、いつ何をしたかの記録を残します。
-          </figcaption>
-        </figure>
-
-        <div class="security-grid wide-column">
-          {securityLayers.map((item, index) => (
-            <article class={`security-card reveal reveal-d${index + 1}`}>
-              <span>{item.num}</span>
-              <h3>{item.title}</h3>
-              <p>{item.desc}</p>
-            </article>
+    <section class="section" id="security">
+      <div class="container">
+        <SectionHead en="Data handling" title="試作の前に決める、情報の扱い方" />
+        <div class="grid grid--3">
+          {securityLayers.map(l => (
+            <div class="layer"><span>{l.num}</span><h3>{l.title}</h3><p>{l.desc}</p></div>
           ))}
         </div>
-        <p class="security-note reading-column reveal">
-          絶対に事故が起きない仕組みはありません。だからこそ、利用するサービスの仕様を確認し、どこまでをAIへ任せ、どこから人が判断するかを導入前に決めます。
-        </p>
-      </div>
-    </section>
-
-    <section class="section" id="cost">
-      <div class="container">
-        <div class="reading-column">
-          <SectionHead
-            en="COST"
-            title="熊本のAI導入支援・業務自動化の費用"
-            lead="費用は個別見積りですが、何に費用がかかるのかと、投資判断の考え方は先にお伝えできます。"
-          />
-          <div class="cost-lead reveal">
-            <h3>まずは、毎週繰り返す1業務から</h3>
-            <p>いま手作業にかかっている時間を人件費へ換算し、試作・本番導入の費用と比べます。月20時間かかる作業なら、年間では240時間です。ご相談時にこの試算から一緒に整理します。</p>
-          </div>
-        </div>
-        <div class="cost-grid wide-column">
-          {costItems.map((item, index) => (
-            <article class={`cost-card reveal reveal-d${index + 1}`}>
-              <span>{String(index + 1).padStart(2, '0')}</span>
-              <h3>{item.title}</h3>
-              <p>{item.desc}</p>
-            </article>
-          ))}
-        </div>
-        <p class="cost-note reading-column reveal">初期構築・運用支援・AIサービスの利用料を分けてご案内し、あとから費用の範囲が分かりにくくならないようにします。</p>
-      </div>
-    </section>
-
-    <section class="section section--alt" id="faq">
-      <div class="container">
-        <div class="reading-column">
-          <SectionHead en="FAQ" title="よくある質問" center />
-          <div class="faq-list reveal">
-            {faq.map((item) => (
-              <details>
-                <summary>{item.q}</summary>
-                <p>{item.a}</p>
-              </details>
-            ))}
+        <div class="inside">
+          <img src="/photos/office-talk-sm.webp" alt="WizTryのスタッフが打ち合わせをする様子" decoding="async" loading="lazy" />
+          <div>
+            <h3>WizTryではどう使っている？</h3>
+            <p>社内でも、営業資料の準備、メール返信の下書き、請求書の作成などでAIを使っています。例えばメールなら、AIが過去のやり取りから返信案を作り、送信前に担当者が相手と内容を確認します。</p>
+            <div class="link-row">
+              <a href="/blog/ai-shain-tsukurikata/">自社での実例と失敗談を読む<ActionIcon name="arrow" /></a>
+              <a href="/security-policy/">情報セキュリティ基本方針<ActionIcon name="arrow" /></a>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <CtaBand />
+    <section class="section pale" id="faq">
+      <div class="container narrow">
+        <SectionHead en="FAQ" title="AI導入支援についてよくある質問" />
+        <div class="faq">
+          {faq.map(item => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}
+        </div>
+        <div class="link-row">
+          <a href="/kumamoto-ai-training/">社員がAIを使う力を育てたい方は、AI研修へ<ActionIcon name="arrow" /></a>
+        </div>
+      </div>
+    </section>
   </div>
+  <CtaBand type="agent" />
 </Base>
 
 <style>
-  .agent-page {
-    --reading-column: 680px;
-    --wide-column: 900px;
-  }
-
-  .agent-page .section {
-    padding-block: clamp(60px, 7vw, 96px);
-  }
-
-  .agent-page .section--tight {
-    padding-block: clamp(44px, 5vw, 68px);
-  }
-
-  .industry-grid { margin-top: 8px; }
-  .reason-card.industry-more { display: block; text-decoration: none; color: #fff; background: linear-gradient(135deg, #0a1630, #1b3a7a); border-color: transparent; transition: transform 0.25s ease, box-shadow 0.25s ease; }
-  .reason-card.industry-more > span { color: #7fd4ff; }
-  .reason-card.industry-more h3 { color: #fff; }
-  .reason-card.industry-more p { color: rgba(255, 255, 255, 0.82); }
-  .reason-card.industry-more strong { display: inline-block; margin-top: 14px; font-size: 14px; }
-  .reason-card.industry-more i { font-style: normal; margin-left: 4px; }
-  .reason-card.industry-more:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -20px rgba(10, 22, 48, 0.6); }
-  .industry-note { margin-top: 24px; font-size: 15px; line-height: 2; }
-  .industry-note a { font-weight: 700; color: var(--blue-500); }
-  .reading-column {
-    width: min(100%, var(--reading-column));
-    margin-inline: auto;
-  }
-
-  .wide-column {
-    width: min(100%, var(--wide-column));
-    margin-inline: auto;
-  }
-
-  .figure {
-    width: min(100%, var(--wide-column));
-    margin: 40px auto 0;
-  }
-
-  .figure img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--bg-alt);
-  }
-
-  .figure-cap {
-    width: min(100%, var(--reading-column));
-    margin: 14px auto 0;
-    font-size: 13.5px;
-    line-height: 1.95;
-    color: var(--muted);
-  }
-
-  .figure-cap em {
-    font-style: normal;
-    font-weight: 700;
-    color: var(--ink-soft);
-  }
-
-  .figure + .security-grid {
-    margin-top: 36px;
-  }
-
-  .block-title {
-    margin-top: 54px;
-    font-size: 19px;
-    line-height: 1.65;
-  }
-
-  .block-copy {
-    margin: 12px 0 0;
-    font-size: 15px;
-    line-height: 2.05;
-    color: var(--ink-soft);
-  }
-
-  section[id] {
-    scroll-margin-top: calc(var(--header-h) + 20px);
-  }
-
-  .agent-page :global(.page-hero .container) {
-    max-width: 760px;
-  }
-
-  .agent-page :global(.page-hero .en) {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: clamp(12px, 1.1vw, 14px);
-    letter-spacing: 0.22em;
-    color: var(--cyan-400);
-  }
-
-  .agent-page :global(.page-hero .en::before) {
-    content: '';
-    width: 30px;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--cyan-400);
-  }
-
-  .agent-page :global(.page-hero .jp) {
-    display: block;
-    max-width: 14em;
-    margin-top: 14px;
-    font-size: clamp(30px, 3.8vw, 48px);
-    font-weight: 800;
-    line-height: 1.4;
-    letter-spacing: 0.02em;
-    color: #fff;
-  }
-
-  .agent-page :global(.page-hero .jp::before) {
-    display: none;
-  }
-
-  .agent-page :global(.page-hero .desc) {
-    max-width: 34em;
-    margin-top: 22px;
-    font-size: clamp(17px, 1.7vw, 21px);
-    font-weight: 500;
-    line-height: 1.85;
-    color: rgba(255, 255, 255, 0.9);
-  }
-
-  .intro-section {
-    background: #fff;
-  }
-
-  .intro-lead {
-    margin: 0;
-    font-size: 17px;
-    line-height: 2.05;
-    color: var(--ink-soft);
-  }
-
-  .intro-lead strong {
-    color: var(--ink);
-  }
-
-  .quick-start {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 28px;
-    margin-top: 32px;
-    padding: 28px 30px;
-    border: 1px solid rgba(47, 107, 255, 0.2);
-    border-radius: 18px;
-    background: linear-gradient(135deg, rgba(47, 107, 255, 0.08), rgba(55, 200, 240, 0.05));
-  }
-
-  .quick-start-label,
-  .case-label {
-    display: inline-block;
-    font-family: var(--font-en);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    color: var(--blue-500);
-  }
-
-  .quick-start h2 {
-    margin-top: 6px;
-    font-size: 20px;
-    line-height: 1.55;
-  }
-
-  .quick-start p {
-    margin: 8px 0 0;
-    font-size: 14px;
-    line-height: 1.9;
-    color: var(--ink-soft);
-  }
-
-  .quick-start :global(.btn) {
-    flex: none;
-    white-space: nowrap;
-  }
-
-  .page-index {
-    margin-top: 30px;
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
-  }
-
-  .page-index > p {
-    margin-bottom: 12px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--muted);
-  }
-
-  .page-index ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 9px;
-  }
-
-  .page-index a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 15px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: #fff;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: var(--ink-soft);
-    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-  }
-
-  .page-index a:hover {
-    transform: translateY(-2px);
-    border-color: var(--blue-500);
-    color: var(--blue-500);
-  }
-
-  .page-index a span {
-    color: var(--blue-500);
-  }
-
-  .case-showcase {
-    display: grid;
-    grid-template-columns: 0.9fr 1.1fr;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    background: #fff;
-    box-shadow: var(--shadow-md);
-  }
-
-  .case-media {
-    min-height: 100%;
-    background: var(--navy-900);
-  }
-
-  .case-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .case-content {
-    padding: 36px 40px 38px;
-  }
-
-  .case-content h3 {
-    margin-top: 7px;
-    font-size: 23px;
-    line-height: 1.55;
-  }
-
-  .case-summary {
-    margin: 14px 0 0;
-    font-size: 15px;
-    line-height: 1.95;
-    color: var(--ink-soft);
-  }
-
-  .case-result {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 5px 14px;
-    margin: 24px 0 0;
-    padding: 20px 0;
-    border-block: 1px solid var(--line);
-  }
-
-  .case-result strong {
-    font-family: var(--font-en);
-    font-size: 38px;
-    line-height: 1;
-    color: var(--blue-500);
-  }
-
-  .case-result span {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .case-note {
-    margin: 16px 0 0;
-    font-size: 11.5px;
-    line-height: 1.8;
-    color: var(--muted);
-  }
-
-  .agent-compare {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .agent-compare article {
-    padding: 24px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--bg-alt);
-  }
-
-  .agent-compare .agent-compare-primary {
-    border-color: rgba(47, 107, 255, 0.3);
-    background: linear-gradient(160deg, rgba(47, 107, 255, 0.09), rgba(55, 200, 240, 0.04));
-  }
-
-  .agent-compare article > span {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--blue-500);
-  }
-
-  .agent-compare h3 {
-    margin-top: 7px;
-    font-size: 17px;
-    line-height: 1.6;
-  }
-
-  .agent-compare p {
-    margin: 9px 0 0;
-    font-size: 13.5px;
-    line-height: 1.9;
-    color: var(--ink-soft);
-  }
-
-  .capability-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-    margin-top: 36px;
-  }
-
-  .change-card {
-    padding: 25px 28px 27px;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .change-before,
-  .change-after {
-    margin: 0;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-  }
-
-  .change-before span,
-  .change-after span {
-    display: block;
-    margin-top: 4px;
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.75;
-    letter-spacing: 0;
-  }
-
-  .change-before span {
-    color: var(--ink-soft);
-  }
-
-  .change-after {
-    color: var(--blue-500);
-  }
-
-  .change-after span {
-    color: var(--ink);
-  }
-
-  .change-arrow {
-    display: block;
-    margin: 7px 0;
-    font-size: 18px;
-    color: var(--blue-500);
-  }
-
-  .change-desc {
-    margin: 16px 0 0;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
-    font-size: 13.5px;
-    line-height: 1.9;
-    color: var(--ink-soft);
-  }
-
-  .fit-panel {
-    margin-top: 34px;
-    padding: 27px 30px;
-    border-left: 4px solid var(--blue-500);
-    border-radius: 0 16px 16px 0;
-    background: var(--bg-alt);
-  }
-
-  .fit-panel h3 {
-    font-size: 18px;
-  }
-
-  .fit-panel > p {
-    margin: 9px 0 0;
-    font-size: 14px;
-    line-height: 1.9;
-    color: var(--ink-soft);
-  }
-
-  .fit-panel ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 16px;
-  }
-
-  .fit-panel li {
-    padding: 7px 13px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: #fff;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--ink-soft);
-  }
-
-  .proof-section :global(.sec-head h2) {
-    color: #fff;
-  }
-
-  .proof-section .figure img {
-    border-color: rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  .proof-section .figure-cap {
-    color: rgba(255, 255, 255, 0.72);
-  }
-
-  .proof-note {
-    margin-top: 18px;
-    font-size: 11.5px;
-    line-height: 1.85;
-    color: rgba(255, 255, 255, 0.62);
-  }
-
-  .reason-grid,
-  .security-grid,
-  .cost-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-  }
-
-  .reason-card,
-  .security-card,
-  .cost-card {
-    padding: 28px 26px;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .reason-card > span,
-  .security-card > span,
-  .cost-card > span {
-    font-family: var(--font-en);
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: var(--blue-500);
-  }
-
-  .reason-card h3,
-  .security-card h3,
-  .cost-card h3 {
-    margin-top: 10px;
-    font-size: 17px;
-    line-height: 1.65;
-  }
-
-  .reason-card p,
-  .security-card p,
-  .cost-card p {
-    margin: 11px 0 0;
-    font-size: 13.5px;
-    line-height: 1.95;
-    color: var(--ink-soft);
-  }
-
-  .inline-link {
-    margin: 24px 0 0;
-  }
-
-  .inline-link a,
-  .training-choice a {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--blue-500);
-  }
-
-  .inline-link a:hover,
-  .training-choice a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .flow-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-  }
-
-  .flow-card {
-    position: relative;
-    padding: 28px 30px;
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--blue-500);
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .flow-card > span {
-    font-family: var(--font-en);
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    color: var(--blue-500);
-  }
-
-  .flow-card h3 {
-    margin-top: 8px;
-    font-size: 18px;
-  }
-
-  .flow-card p {
-    margin: 10px 0 0;
-    font-size: 14px;
-    line-height: 1.95;
-    color: var(--ink-soft);
-  }
-
-  .training-choice {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-    margin-top: 34px;
-  }
-
-  .training-choice article {
-    padding: 26px 28px;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: #fff;
-  }
-
-  .training-choice article:last-child {
-    border-color: rgba(47, 107, 255, 0.32);
-    background: linear-gradient(150deg, rgba(47, 107, 255, 0.08), rgba(55, 200, 240, 0.03));
-  }
-
-  .training-choice article > span {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--muted);
-  }
-
-  .training-choice h3 {
-    margin-top: 7px;
-    font-size: 18px;
-  }
-
-  .training-choice p {
-    margin: 9px 0 12px;
-    font-size: 13.5px;
-    line-height: 1.9;
-    color: var(--ink-soft);
-  }
-
-  .security-card {
-    border-top: 3px solid var(--cyan-400);
-  }
-
-  .security-note,
-  .cost-note {
-    margin-top: 24px;
-    font-size: 12.5px;
-    line-height: 1.9;
-    color: var(--muted);
-  }
-
-  .cost-lead {
-    margin-bottom: 32px;
-    padding: 26px 28px;
-    border-left: 4px solid var(--blue-500);
-    border-radius: 0 16px 16px 0;
-    background: var(--bg-alt);
-  }
-
-  .cost-lead h3 {
-    font-size: 18px;
-  }
-
-  .cost-lead p {
-    margin: 9px 0 0;
-    font-size: 14px;
-    line-height: 1.95;
-    color: var(--ink-soft);
-  }
-
-  .cost-card {
-    border-top: 3px solid var(--blue-500);
-  }
-
-  .faq-list {
-    display: grid;
-    gap: 11px;
-  }
-
-  .faq-list details {
-    padding: 0 22px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: #fff;
-  }
-
-  .faq-list summary {
-    position: relative;
-    cursor: pointer;
-    list-style: none;
-    padding: 19px 34px 19px 27px;
-    font-size: 14.5px;
-    font-weight: 700;
-    line-height: 1.7;
-    color: var(--ink);
-  }
-
-  .faq-list summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .faq-list summary::before {
-    content: 'Q';
-    position: absolute;
-    left: 0;
-    font-family: var(--font-en);
-    color: var(--blue-500);
-  }
-
-  .faq-list summary::after {
-    content: '+';
-    position: absolute;
-    right: 0;
-    font-family: var(--font-en);
-    font-size: 20px;
-    line-height: 1;
-    color: var(--blue-500);
-  }
-
-  .faq-list details[open] summary::after {
-    content: '−';
-  }
-
-  .faq-list details p {
-    margin: 0;
-    padding: 0 0 19px 27px;
-    font-size: 14px;
-    line-height: 1.95;
-    color: var(--ink-soft);
-  }
-
-  @media (max-width: 900px) {
-    .case-showcase {
-      grid-template-columns: 1fr;
-    }
-
-    .case-media img {
-      aspect-ratio: 16 / 9;
-    }
-
-    .reason-grid,
-    .security-grid,
-    .cost-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 700px) {
-    .quick-start,
-    .agent-compare,
-    .capability-grid,
-    .flow-grid,
-    .training-choice {
-      grid-template-columns: 1fr;
-    }
-
-    .quick-start :global(.btn) {
-      width: 100%;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .agent-page .section {
-      padding-block: 58px;
-    }
-
-    .agent-page .section--tight {
-      padding-block: 42px;
-    }
-
-    .agent-page :global(.page-hero .jp) {
-      font-size: clamp(27px, 8vw, 36px);
-    }
-
-    .agent-page :global(.page-hero .desc) {
-      font-size: 16px;
-    }
-
-    .intro-lead {
-      font-size: 15px;
-      line-height: 2;
-    }
-
-    .figure {
-      margin-top: 30px;
-    }
-
-    .figure-cap {
-      font-size: 12.5px;
-    }
-
-    .block-title {
-      margin-top: 40px;
-      font-size: 17px;
-    }
-
-    .block-copy {
-      font-size: 14px;
-    }
-
-    .quick-start,
-    .case-content,
-    .change-card,
-    .flow-card,
-    .reason-card,
-    .security-card,
-    .cost-card,
-    .training-choice article {
-      padding: 23px 20px;
-    }
-
-    .page-index ul {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .page-index a {
-      justify-content: space-between;
-      width: 100%;
-    }
-
-    .case-content h3 {
-      font-size: 20px;
-    }
-
-    .case-result strong {
-      font-size: 32px;
-    }
-
-    .fit-panel,
-    .cost-lead {
-      padding: 23px 20px;
-    }
-
-    .faq-list details {
-      padding-inline: 18px;
-    }
+  article { border-radius: 14px; background: white; overflow: hidden; display: grid; grid-template-columns: 32% 1fr; }
+  article img { width: 100%; height: 100%; object-fit: cover; }
+  article div { padding: clamp(20px,2.2vw,29px); }
+  article span { display: block; font-size: 13px; font-weight: 700; color: #154db3; margin-bottom: 7px; }
+  #ai-agent p { max-width: 53em; }
+  table { margin-top: 26px; width: 100%; border-spacing: 0; text-align: left; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 19px 24px; line-height: 1.8; }
+  thead { background: #0e2c5a; color: #fff; }
+  thead th:first-child { width: 20%; }
+  thead th + th { width: 40%; }
+  thead th:nth-child(2) { background: #1653c4; }
+  tbody tr { border-bottom: 1px solid var(--line); }
+  td { color: #344768; }
+  td:nth-child(2) { background: #f3f7fc; }
+  td span { display: none; }
+  .cost-items div { border-top: 1px solid #d1deed; padding: 17px 0; }
+  .cost-items dt { color: #0e427f; margin-bottom: 5px; }
+  .steps li { display: flex; position: relative; gap: 22px; }
+  .steps li:not(:last-child) { padding-bottom: 27px; }
+  .steps li:not(:last-child)::before { content: ""; position: absolute; top: 38px; bottom: 0; left: 21px; width: 2px; background: #d4e4f8; }
+  .steps span { flex: none; width: 44px; height: 44px; background: var(--blue-500); color: white; font: 700 16px var(--font-en); border-radius: 50%; display: grid; place-items: center; position: relative; }
+  .steps p { line-height: 1.82; font-size: 15px; margin: 5px 0 0; }
+  .industries { background: #f3f7fc; }
+  .industries .line-items > div { grid-template-columns: 31% 1fr; }
+  .layer { padding: 20px 0; border-top: 1px solid var(--line); }
+  .layer span { font: 700 21px/1.5 var(--font-en); color: var(--blue-500); }
+  .layer h3 { font-size: 18px; margin-block: 8px 12px; }
+  .layer p { font-size: 15px; margin: 0; }
+  .inside { display: grid; grid-template-columns: 28% 1fr; align-items: center; gap: 4vw; margin-top: 38px; }
+  .inside img { width: 100%; aspect-ratio: 1.5; object-fit: cover; border-radius: 14px; }
+  .inside p { font-size: 15px; margin: 10px 0; }
+  .inside .link-row { margin-top: 17px; }
+  @media(max-width: 1050px) {
+    article { display: block; }
+    article img { height: clamp(155px,20vw,214px); }
+  }
+  @media(max-width: 900px) {
+    #security .grid { gap: 0; }
+    .inside { grid-template-columns: auto; }
+    .inside img { max-height: 260px; }
+  }
+  @media(max-width: 760px) {
+    .steps li { gap: 15px; }
+    .industries .line-items > div { grid-template-columns: auto; }
+    table, tbody, tr, tbody th, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    td span { display: block; font-size: 13px; margin-bottom: 3px; font-weight: 700; color: #154ebf; }
+    tbody th { padding: 8px 16px; background: #10315f; color: white; }
+    td { padding: 13px 16px; }
+    tbody tr { margin-top: 16px; border: 1px solid #d4dfee; border-radius: 9px; overflow: hidden; }
+    #flow .btn { margin-bottom: 5px; }
   }
 </style>

@@ -1,0 +1,9 @@
+---
+import ActionIcon from './ActionIcon.astro';
+interface Props { label?: string; class?: string; position: string; }
+const { label = '資料ダウンロード', class: style = '', position } = Astro.props;
+---
+<a href="/downloads/wiztry-ai-guide.pdf" download="WizTry_AI研修とAI導入支援の選び方.pdf" data-astro-reload data-astro-prefetch="false"
+   class:list={['guide-link', style]} data-cta={position} data-cta-kind="guide" title="AI研修・AI導入支援の選び方と検討シート（PDF・2ページ）">
+  <ActionIcon name="download" /><span>{label}</span>
+</a>

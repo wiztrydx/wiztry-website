@@ -1,0 +1,43 @@
+/* AI研修・AI導入支援の共通レイアウト */
+.service-detail .section { padding-block: clamp(48px,5.2vw,76px); }
+.service-detail .pale { background: #f3f7fd; }
+.service-detail .sec-head { margin-bottom: clamp(23px,2.6vw,36px); }
+.service-detail .sec-head .en { font-family: var(--font-en); letter-spacing: .16em; font-size: 13px; }
+.service-detail .sec-head h2 { font-size: clamp(24px,2.7vw,35px); line-height: 1.48; }
+.service-detail .sec-head .lead { max-width: 53em; margin: 10px 0 0; }
+.service-detail .sec-head .lead, .service-detail p, .service-detail dd { color: #364860; }
+.service-detail .narrow { max-width: 970px; }
+.service-detail .columns { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(28px,5.5vw,76px); }
+.service-detail .columns .btn { margin-top: 12px; }
+.service-detail .columns .sec-head { margin-bottom: 16px; }
+.service-detail h3 { font-size: clamp(18px,1.55vw,21px); text-wrap: balance; line-height: 1.55; }
+.service-detail article p { font-size: 15px; margin: 12px 0 0; }
+.service-detail .case-photo { width: 100%; object-fit: cover; aspect-ratio: 1.8; border-radius: 12px; margin-bottom: 21px; }
+.service-detail .link-row { display: flex; justify-content: space-between; gap: 14px 30px; margin-top: 30px; flex-wrap: wrap; }
+.service-detail .link-row a, .service-detail .text-link { display: inline-flex; color: #124dbf; font-size: 15px; font-weight: 700; align-items: center; gap: 9px; }
+.service-detail .link-row a:hover, .service-detail .text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.service-detail .line-items { margin: 0; }
+.service-detail .line-items > div { display: grid; grid-template-columns: 25% 1fr; align-items: baseline; gap: 20px; border-top: 1px solid #d6e0ef; padding-block: 18px; }
+.service-detail .line-items > div:last-child { border-bottom: 1px solid #d6e0ef; }
+.service-detail dt { font-weight: 700; line-height: 1.6; }
+.service-detail dd { margin: 0; line-height: 1.82; font-size: 15px; }
+.service-detail .line-items a { color: #154ebf; text-decoration: underline; text-underline-offset: 4px; }
+.service-detail .footnote { font-size: 13px; color: #52627b; margin: 20px 0 0; }
+.service-detail .read-more { background: white; padding-inline: clamp(18px,2vw,30px); margin-top: 26px; border: 1px solid #d3e0f4; border-radius: 12px; }
+.service-detail .read-more summary { color: #164aac; cursor: pointer; font-weight: 700; padding-block: 18px; }
+.service-detail .read-more .text-link { margin: 16px 0; }
+.service-detail .faq .text-link { display: flex; width: fit-content; margin-top: 10px; }
+@media (max-width: 900px) {
+  .service-detail .grid--3 { grid-template-columns: minmax(0,1fr); }
+  .service-detail .case-photo { max-height: 246px; }
+}
+@media (max-width: 760px) {
+  .service-detail .columns { grid-template-columns: minmax(0,1fr); }
+  .service-detail p { font-size: 15px; }
+  .service-detail .columns .btn { font-size: 14px; padding-inline: 13px; margin-top: 4px; }
+  .service-detail .link-row a { font-size: 14px; }
+  .service-detail .line-items > div { grid-template-columns: minmax(0,1fr); gap: 5px; padding-block: 14px; }
+}
+@media (max-width: 362px) {
+  .service-detail .columns .btn { font-size: 13px; letter-spacing: 0; }
+}

@@ -1,0 +1,114 @@
+---
+import ActionIcon from './ActionIcon.astro';
+import GuideLink from './GuideLink.astro';
+
+interface Props { type: 'training' | 'agent' }
+const { type } = Astro.props;
+const training = type === 'training';
+const nav = training ? [
+  ['courses', '研修コース'], ['curriculum', '全6回の例'], ['cases', '研修事例'],
+  ['cost', '費用・日程'], ['instructor', '講師紹介'], ['faq', 'よくある質問'],
+] : [
+  ['case-study', '導入事例'], ['capabilities', 'できること'], ['industry', '業種別の例'],
+  ['flow', '導入の流れ'], ['cost', '費用・試算'], ['faq', 'よくある質問'],
+];
+const contact = '/contact/?type=' + type + '&from=kumamoto-ai-' + type;
+---
+<section class="service-intro">
+  <div class="container">
+    <nav aria-label="パンくず" class="crumbs">
+      <a href="/">ホーム</a><ActionIcon name="right" /><a href="/service/">サービス一覧</a><ActionIcon name="right" />
+      <span aria-current="page">{training ? 'AI研修' : 'AI導入支援'}</span>
+    </nav>
+    <div class="intro-grid">
+      <div>
+        <span class="eyebrow">{training ? 'AI Training' : 'AI Implementation'}</span>
+        <h1>熊本の<em>{training ? 'AI研修' : 'AI導入支援'}</em></h1>
+        {training ? (
+          <>
+            <h2>自分のパソコンで、講師と一緒に実習。</h2>
+            <p>熊本県内の企業へ講師が伺い、ChatGPT・Gemini・Claudeを使った文書作成や集計を対面で教えます。初めて使う方も、AIの答えを原文や数字と照らし合わせるところまで練習します。</p>
+          </>
+        ) : (
+          <>
+            <h2>毎週の集計や転記から、まず一つ。</h2>
+            <p>熊本の中小企業向けに、今お使いのメールや表計算とAIをつなぎます。AIが下書きや集計を進め、人が確認する仕組みを、業務の整理から試作・運用まで一緒に作ります。</p>
+          </>
+        )}
+        <div class="actions">
+          <a href={contact} class="btn btn--primary" data-cta="service-hero" data-cta-kind={type}>
+            <ActionIcon name="mail" />{training ? '研修を相談する' : '導入を相談する'}
+          </a>
+          <GuideLink position="service-hero" class="btn btn--outline" />
+        </div>
+        <small>2営業日以内に返信　／　比較資料は登録不要・PDF 2ページ</small>
+      </div>
+      <figure>
+        {training ? (
+          <img src="/photos/seminar-podium-sm.webp" width="900" height="675" fetchpriority="high"
+            alt="WizTry代表の末松が会場で生成AIについて講演する様子" />
+        ) : (
+          <img src="/gen/scene-agent-dev.webp" width="1376" height="768" fetchpriority="high"
+            alt="オフィスでのAIエージェント開発のイメージ" />
+        )}
+        <figcaption>{training ? '代表 末松の登壇風景' : '開発現場のイメージ'}</figcaption>
+      </figure>
+    </div>
+  </div>
+  <nav class="topics" aria-label="このページの目次">
+    <div class="container">
+      {nav.map(([id, label]) => <a href={'#' + id}>{label}<ActionIcon name="chevron" /></a>)}
+    </div>
+  </nav>
+</section>
+<style>
+  .service-intro { background: linear-gradient(120deg,#fff 38%,#eaf3ff); padding-top: var(--header-h); color: #0b244b; }
+  .crumbs { padding: 23px 0 0; display: flex; align-items: center; gap: 8px; font-family: var(--font-jp); }
+  .crumbs :global(svg) { width: 11px; }
+  .crumbs a:hover { text-decoration: underline; }
+  .intro-grid { display: grid; grid-template-columns: 1.04fr 1fr; gap: clamp(30px,5vw,68px); align-items: center; padding: clamp(28px,3.4vw,50px) 0 clamp(44px,4.5vw,64px); }
+  .eyebrow { font: 700 13px/1.3 var(--font-en); letter-spacing: .15em; color: var(--blue-500); text-transform: uppercase; display: flex; align-items: center; gap: 13px; }
+  .eyebrow::before { content: ''; width: 29px; height: 2px; background: var(--blue-500); }
+  h1 { font: 800 clamp(36px,4.1vw,58px)/1.25 var(--font-jp); margin: 13px 0 21px; }
+  em { color: var(--blue-500); font-style: normal; }
+  h2 { font-size: clamp(18px,1.62vw,23px); text-wrap: balance; line-height: 1.55; }
+  p { margin: 12px 0 24px; font-size: clamp(15px,1.21vw,17px); color: #314764; }
+  figure { margin: 0; position: relative; isolation: isolate; }
+  figure::before { content: ''; position: absolute; inset: 25% -10px -10px 22%; background: #bbdcff; border-radius: 18px; z-index: -1; }
+  img { width: 100%; border-radius: 18px; object-fit: cover; aspect-ratio: 1.32; }
+  figcaption { color: #fff; background: #0a1c36c7; font-size: 12px; padding: 3px 10px; border-radius: 5px; position: absolute; bottom: 12px; right: 12px; }
+  small { display: block; font-size: 12px; color: var(--muted); margin-top: 11px; }
+  .actions { display: flex; gap: 13px; }
+  .actions :global(.btn) { padding-inline: clamp(12px,1.6vw,23px); white-space: nowrap; }
+  .topics { background: white; border-block: 1px solid var(--line); }
+  .topics .container { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); padding-block: 15px; }
+  .topics a { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 0; font-size: clamp(13px,1.15vw,16px); font-weight: 700; }
+  .topics a + a { border-left: 1px solid var(--line); }
+  .topics a:hover { color: var(--blue-500); background: #eff5ff; }
+  .topics :global(svg) { color: var(--blue-500); width: 15px; }
+  @media(max-width: 920px) {
+    .intro-grid { grid-template-columns: 1.1fr 1fr; }
+    .actions :global(.btn) { font-size: 13px; gap: 6px; padding: 11px; letter-spacing: 0; }
+    img { aspect-ratio: 1; }
+  }
+  @media(max-width: 760px) {
+    .service-intro { background: linear-gradient(#fff 44%,#edf5ff); }
+    .crumbs { padding-top: 14px; font-size: 12px; }
+    .intro-grid { display: flex; flex-direction: column; gap: 21px; padding: 24px 0 32px; max-width: 520px; margin-inline: auto; }
+    h1 { margin: 9px 0 14px; font-size: clamp(31px,9.3vw,44px); }
+    h2 { font-size: clamp(15px,4.35vw,21px); }
+    .eyebrow { font-size: 11px; }
+    figure { width: 100%; }
+    img { aspect-ratio: 2.08; object-position: 50% 57%; }
+    figure::before { inset: 25% -6px -6px 22%; }
+    figcaption { font-size: 10px; right: 8px; bottom: 8px; }
+    p { margin: 9px 0 18px; font-size: 15px; }
+    .actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    .actions :global(.btn) { font-size: min(3.48vw,15px); padding: 12px 0; min-height: 46px; }
+    small { margin-top: 8px; font-size: min(2.88vw,12px); text-align: center; }
+    .topics .container { grid-template-columns: repeat(3,minmax(0,1fr)); padding: 5px; gap: 4px 0; }
+    .topics a { font-size: min(3.25vw,14px); gap: 3px; padding: 10px 0; }
+    .topics a:nth-child(4) { border-left: none; }
+    .topics :global(svg) { width: 12px; }
+  }
+</style>

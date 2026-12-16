@@ -2,45 +2,30 @@
 import Base from '../../layouts/Base.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import PageHero from '../../components/PageHero.astro';
-import Stats from '../../components/Stats.astro';
-import LogoWall from '../../components/LogoWall.astro';
+import ServiceHero from '../../components/ServiceHero.astro';
+import TrainingFunding from '../../components/TrainingFunding.astro';
+import ActionIcon from '../../components/ActionIcon.astro';
+import { SITE, STATS } from '../../data/site';
+import '../../styles/service-detail.css';
 
-// 「熊本 生成AI研修」「熊本 AI研修」の検索意図に1ページで応える専用ページ。
-// /service/ はサービス全体の一覧、このページは研修単体の深掘りという役割分担。
-
-const reasons = [
+const description = '熊本県内の中小企業へ講師が伺う対面型の生成AI研修です。ChatGPT・Gemini・Claudeに対応。全6回のカリキュラム例、約40名での全社研修や少人数の事例、費用の決まり方、講師の登壇実績を紹介します。';
+const contact = '/contact/?type=training&from=kumamoto-ai-training';
+const courses = [
   {
-    num: '01',
-    title: '熊本で、講師が隣につく対面研修',
-    body: '会場は貴社。講師が受講者の隣で一緒に手を動かすハンズオン形式だから、パソコンが苦手な方も置いていかれません。熊本市を拠点に、県内全域へお伺いします。',
+    id: 'course-gemini', who: 'Google Workspaceをお使いの方',
+    name: 'Gemini for Google Workspace研修',
+    description: 'Gmailの返信案を作り、ドキュメントを要約し、スプレッドシートで集計する流れを練習します。',
   },
   {
-    num: '02',
-    title: '100社超えの知見を集積した、実務直結の事例教材',
-    body: '累計100社超えの支援のなかで集積してきた業種別の活用事例・ノウハウを、体系立てた教材でお届けします。研修の翌日から「昨日学んだ事例を試してみる」が起こります。',
+    id: 'course-master', who: '生成AIを基礎から学ぶ方',
+    name: '生成AI実践マスター講座【2026年版】',
+    description: 'ChatGPT・Gemini・Claudeの基本操作から、指示の出し方、資料の作成、回答の確認まで学びます。',
   },
   {
-    num: '03',
-    title: '累計100社超え・リピート多数の実績',
-    body: '不動産・建設・製造・物流・メディア・医療・介護・士業まで、熊本の幅広い業種で実績があります。1年目の成果を受けた2年目・3年目の継続依頼が多いのが自慢です。',
+    id: 'course-expert', who: '社内のAI活用を推進する方',
+    name: '生成AIエキスパート育成プログラム',
+    description: 'Google Apps ScriptやAIエージェントを使って定型業務を自動化し、社内で活用を広げる手順を学びます。',
   },
-  {
-    num: '04',
-    title: '助成金・補助金の制度もご案内',
-    body: '熊本県リスキリング応援補助金や人材開発支援助成金など、研修が対象となる場合がある制度の概要をご案内します。対象になるかどうかは、各制度の要件・審査によります。',
-  },
-];
-
-const industries = [
-  '不動産・住宅',
-  '建設・設備',
-  '製造',
-  '運輸・物流',
-  'メディア',
-  '医療・介護',
-  '士業・コンサルティング',
-  '小売・サービス',
 ];
 
 // カリキュラム: 全6回・12時間の標準構成。
@@ -54,20 +39,20 @@ const curriculum = [
     title: 'AIへの指示の組み立て方と、文書・画像の生成',
     learn:
       '同じAIでも、指示の書き方で出力の質は大きく変わります。役割・前提・材料の渡し方・出力形式という指示の型を身につけ、返信文、資料の要約、案内チラシの初稿までを実際に作ります。',
-    output: '自分の業務でそのまま使える、プロンプトの型',
+    output: '文書作成に使える指示文の型',
   },
   {
     num: '第2回',
     img: '/gen/curr-02-knowledge.webp',
-    title: '社内の資料を読ませて、自分専用のAIをつくる',
+    title: 'サンプル資料をもとに質問に答えるAIをつくる',
     learn:
-      '汎用のAIは一般論しか答えません。手元の資料を読み込ませ、根拠を示しながら答えるAIをつくります。資料に書かれていないことを推測で答えさせない設定と、共有範囲の決め方まで扱います。',
-    output: '業務ごとのナレッジを溜めたAI（社内Q&A）',
+      '研修用の資料を読み込ませ、どこを参照したかを示して答えるAIをつくります。資料に書かれていないことを推測で答えさせない設定と、共有範囲の決め方まで扱います。',
+    output: '根拠を確認できるQ&Aの作例',
   },
   {
     num: '第3回',
     img: '/gen/curr-03-agent.webp',
-    title: 'パソコン上の作業を任せる — AIエージェント入門',
+    title: 'ファイルの照合をAIエージェントに任せる',
     learn:
       '文章を書かせる段階から一歩進み、ファイルの突合や一覧の作成といった手作業をAIに実行させます。元のデータを壊さない進め方と、出てきた結果の検品の仕方をセットで学びます。',
     output: '繰り返し発生する作業を任せる手順',
@@ -93,99 +78,28 @@ const curriculum = [
     img: '/gen/curr-06-integration.webp',
     title: '実務を想定した総合演習',
     learn:
-      '最終回は、1〜5回で学んだことをすべてつなげます。「データを突き合わせて確認する → 必要な連絡文を作る → 対応状況を一覧にまとめる → 報告資料にする」という、実際の業務に近い一連の流れを、最初から最後まで自分の手で通します。どこに人の確認を入れるかも、受講者自身が判断します。最後は受講者どうしで成果を発表し、社内展開の計画に落とし込みます。',
+      '研修用データの照合から、連絡文の作成、対応状況の一覧化、報告資料の作成までを通して練習します。人が確認する箇所を決め、受講者同士で成果を発表します。',
     output: '業務ひとつ分の通し手順と、社内展開の計画',
   },
 ];
 
-// 各回120分の内訳。「受講者が手を動かす時間の割合」が定着を左右するという設計思想を数字で示す。
+// 120分の配分例。効果は、AIを使った場合と使わない場合を同じ基準で測る。
 const lessonFlow = [
-  { time: '15分', label: '前回の振り返り', desc: '現場で試した結果と、うまくいかなかった点を共有します。ここがいちばん学びが多い時間です。' },
-  { time: '20分', label: 'テーマ解説', desc: 'その回で扱う機能と、いまの時点でできないこと・注意すべき制約をあわせて説明します。' },
-  { time: '60分', label: '実機ハンズオン', desc: '受講者が自分のパソコンで手を動かします。講師が席を回り、詰まったところをその場で解消します。' },
-  { time: '15分', label: '相互レビュー', desc: '受講者どうしで成果物を見せ合います。他の人の使い方が、いちばん実務のヒントになります。' },
-  { time: '10分', label: '持ち帰り課題', desc: '次回までに現場で試すことと、その効果をどう測るかを決めて終わります。' },
+  ['15分', '前回の振り返り'], ['20分', 'テーマ解説'], ['60分', 'パソコン実習'],
+  ['15分', '相互レビュー'], ['10分', '次回までの課題'],
 ];
-
-// 対応ツール: 「使っているものだけ書く」方針。ツールを羅列するだけの見せ方にはしない。
-const toolGroups = [
-  {
-    label: '生成AIの本体',
-    note: '研修の中心になるツールです。導入済みのものに合わせてコースを選べます。',
-    items: [
-      { name: 'ChatGPT', desc: '対話型AIの標準。文書作成から表計算の相談まで、業務全般の入口になります' },
-      { name: 'Google Gemini', desc: 'Google Workspaceを使っている会社との相性が良く、普段の画面の中でそのまま使えます' },
-      { name: 'Claude', desc: '長い資料の読み込みや、文章の品質が問われる場面で力を発揮します' },
-    ],
-  },
-  {
-    label: 'Google Workspaceの中で使う',
-    note: '毎日開いている画面の中で完結するため、「AI用の別画面を開く」習慣がいらないのが利点です。',
-    items: [
-      { name: 'Gemini in Gmail / Docs / Sheets / Slides', desc: 'メール返信、文書作成、表の集計、スライド生成を使い慣れた画面の中で行います' },
-      { name: 'Gemini Notebook（旧NotebookLM）', desc: '社内資料を読み込ませ、出典を示しながら答えさせます。社内Q&Aの土台になります' },
-      { name: 'Google Vids', desc: 'スライドから説明動画をつくります。研修の復習動画や手順の共有に使えます' },
-      { name: 'Gems', desc: '部署ごと・業務ごとの専用AIを作って、同じ指示を何度も書かなくて済むようにします' },
-    ],
-  },
-  {
-    label: '発展編（自動化・エージェント）',
-    note: 'エキスパート育成プログラムで扱う領域です。人が操作しなくても仕組みが動く段階に入ります。',
-    items: [
-      { name: 'Google Apps Script (GAS)', desc: 'スプレッドシート・Gmail・カレンダーをつないで自動化します' },
-      { name: 'Workspace Studio', desc: '申請メールの抽出、台帳への記録、担当者への通知といった流れを自動で回します' },
-      { name: 'Dify', desc: '社内文書を読み込ませたチャットボットを構築します' },
-      { name: 'Codex / Claude Code', desc: 'パソコン上の作業そのものをAIに実行させます。当社が自社の業務で毎日動かしている領域です' },
-    ],
-  },
+const tools = [
+  ['ChatGPT・Gemini・Claude', '文書作成、長い資料の要約、指示の出し方を学びます。'],
+  ['Google Workspace', 'Gmail・ドキュメント・スプレッドシートで、メールや表を扱います。Google Vidsでの説明動画作りも扱います。'],
+  ['Google Apps Script・Dify・Claude Code・Codex', '発展編では通知や台帳の記録、文書を参照する質問応答などの自動化に取り組みます。'],
 ];
-
-// 期待される効果: 「○%削減」のような検証していない数字は書かない。
-// かわりに「どの業務で何が起きるか」と「どう測るか」を示す。
 const outcomes = [
-  {
-    role: '営業・提案',
-    body: '商談前に、過去のやりとりと資料から要点をまとめたブリーフが作れるようになります。提案書は白紙からではなく、社内の実績と公開データを引いた初稿から始まります。',
-  },
-  {
-    role: '総務・経理・バックオフィス',
-    body: '箇条書きやメール本文を表に変換する、社内規程を読ませて引用付きで答えさせる、請求と入金の突合で不一致を洗い出す。定型の確認作業に使う時間が変わります。',
-  },
-  {
-    role: '人事・教育',
-    body: '既存の業務マニュアルから、新人向けの教材・確認テスト・説明動画を作れるようになります。同じ資料を、対象者に合わせて何通りにも作り直せます。',
-  },
-  {
-    role: '経営・管理職',
-    body: '朝いちばんに、重要なメール・期限が近い案件・その日の会議資料をまとめて把握できます。月次報告や複数部門の報告の比較も、下書きまではAIが担当します。',
-  },
-  {
-    role: '現場部門',
-    body: '安全手順や設備操作の動画化、案件資料の比較と確認質問リストの作成、写真と報告書からの引き継ぎ資料づくりなど、これまで後回しになりがちだった作業が進みます。',
-  },
-  {
-    role: '広報・マーケティング',
-    body: '既存のスライドを縦横比の違う説明動画に展開する、資料から図解を作るなど、制作にかかる工数が下がります。公開前の確認項目もあわせて学びます。',
-  },
-];
-
-// 効果測定の指標。研修の中で受講者自身に測ってもらうため、「使われずに終わる」を防ぐ仕掛けでもある。
-const metrics = [
-  { title: '初稿までの時間', desc: 'AIを使う前と後で、最初の下書きができるまでの時間を計測します' },
-  { title: '修正にかかった時間', desc: '初稿のあとの確認・修正・承認の時間を別で測ります。ここが減らないと本当の効率化にはなりません' },
-  { title: '事実の正確さ', desc: '元の資料と一致していた記述の割合。AIの出力を鵜呑みにしていないかが分かります' },
-  { title: '根拠を確認した割合', desc: '重要な主張について、原文まで戻って確認できているか' },
-  { title: '再現できるか', desc: '同じ作業を、作った本人以外が再実行できる形になっているか' },
-];
-
-// 講師プロフィール。研究職としての経歴が「検品する工程を必ず入れる」設計思想につながっている点を出す。
-const instructorFacts = [
-  { label: '学歴', value: '九州大学大学院 修了（遺伝子工学専攻）' },
-  { label: '前職', value: 'KMバイオロジクス株式会社 技術職として約6年間、ワクチン製造に従事' },
-  { label: '独立', value: '2021年・30歳で独立。2023年7月にWizTry株式会社を設立' },
-  { label: '研修実績', value: '熊本県内を中心に累計100社超えで研修講師を担当' },
-  { label: '登壇回数', value: '2025年度の研修・セミナーの登壇は、年間300回以上' },
-  { label: '発信', value: 'YouTubeチャンネル「KOTARO AI & VIDEO」を運営' },
+  ['営業・提案', '商談前の資料から要点を拾い、提案書の構成案にまとめる。'],
+  ['総務・経理', '請求と入金の一覧を照合し、差がある行を確認する。'],
+  ['人事・教育', '手順書から新人向けの確認テストを作る。'],
+  ['経営・管理職', '部門別の月次報告を比較し、会議で確認する点をまとめる。'],
+  ['現場部門', '作業報告を引き継ぎ資料にまとめる。'],
+  ['広報・マーケティング', '説明用の資料をもとに、動画の構成や図解の案を作る。'],
 ];
 
 // 主な外部登壇。金融機関・報道機関・士業団体など、第三者が主催した場に呼ばれた実績を出す。
@@ -227,13 +141,13 @@ const cases = [
     title: '不動産会社さま（約40名の全社研修）',
     img: '/gen/case-realestate.webp',
     alt: '不動産会社での全社向け生成AI研修のイメージ',
-    body: 'Gemini for Google Workspaceの全社研修を約40名規模で実施。文書作成や情報共有のスピードが大きく向上し、1年目の成果を受けて2期目の研修を継続してご依頼いただきました。',
+    body: 'Gemini for Google Workspaceの全社研修を実施。文書作成や情報共有が速くなり、2期目も継続してご依頼いただきました。',
   },
   {
     title: '電気設備工事会社さま（12名の集中育成）',
     img: '/gen/case-electric.webp',
     alt: '電気設備工事会社での生成AI研修のイメージ',
-    body: '全6回・12時間のマスターハンズオン講座を実施。助成金を活用しながら現場部門の中核メンバーを集中的に育成し、研修後には継続のご依頼をいただきました。',
+    body: '全6回・12時間のマスターハンズオン講座を実施。現場部門の中核メンバーを集中的に育成し、研修後には継続のご依頼をいただきました。',
   },
   {
     title: '歯科医院さま（診療と両立する少人数研修）',
@@ -244,83 +158,26 @@ const cases = [
 ];
 
 const faq = [
-  {
-    q: '熊本市外でも研修をお願いできますか?',
-    a: '可能です。熊本市を拠点に熊本県内全域へお伺いしています。近県での開催もご相談ください。',
-  },
-  {
-    q: 'パソコンが苦手な社員が多くても大丈夫ですか?',
-    a: '大丈夫です。講師がすぐ隣でサポートする対面ハンズオン形式なので、ITに不慣れな方でも置いていかれることがありません。幅広い年代・職種の方に受講いただいています。',
-  },
-  {
-    q: '何名から・何回から実施できますか?',
-    a: '少人数の集中育成から約40名規模の全社研修まで対応しています。全4〜10回・1回2時間程度の構成が中心で、業務と両立できるペースに調整します。',
-  },
-  {
-    q: '費用と助成金について教えてください。',
-    a: '人数・回数・内容によりお見積りします。熊本県リスキリング応援補助金や人材開発支援助成金など、要件に合えば受講負担を大きく抑えられる制度もあるため、あわせてご案内します。',
-  },
-  {
-    q: 'どのAIツールに対応していますか?',
-    a: 'ChatGPT・Google Gemini・Claudeに対応しています。Google Workspaceを導入済みの企業には、Gemini Notebook（旧NotebookLM）やGoogle Vidsまで扱うGemini研修を。さらに進んだ自動化には、GASやAIエージェントによる業務自動化までご提案できます。',
-    link: { href: '#tools', label: '対応ツールの一覧を見る' },
-  },
-  {
-    q: '研修のカリキュラムはどんな内容ですか?',
-    a: '一例として多いのは1回2時間×全6回（計12時間）です。指示の出し方 → 社内資料を読ませた専用AI → パソコン作業の自動化 → 提案資料の作成 → 表計算 → 実務を想定した総合演習、という順に進みます。演習は当社が用意するサンプル教材で行い、毎回「持ち帰れる成果物」が1つ残る設計です。回数や扱うツールで組み立ては変わるため、あくまで一例です。',
-    link: { href: '#curriculum', label: '全6回のカリキュラム例を見る' },
-  },
-  {
-    q: '研修の効果はどうやって測りますか?',
-    a: '感想アンケートだけでは、実務で使われているかは分かりません。当社の研修では「初稿までの時間」「修正にかかった時間」「事実の正確さ」など5つの指標を、受講者自身に測ってもらいます。見落とされがちなのが修正時間で、初稿が10分で出ても手直しに1時間かかっていれば効率化にはなっていません。',
-    link: { href: '#effect', label: '期待される効果と測り方を見る' },
-  },
-  {
-    q: '熊本でAI研修を実施している会社はどこですか?',
-    a: 'WizTry株式会社は、熊本市西区（くまもと森都心プラザ2階 XOSS POINT.）に本社を置く生成AI研修・AIエージェント導入支援の会社です。2023年7月設立で、熊本県内の企業を中心に累計100社超えを支援しています。熊本市外・県内全域へお伺いしており、近県での開催もご相談いただけます。',
-  },
-  {
-    q: '講師はどなたが担当しますか?',
-    a: '代表の末松光太郎が中心に登壇し、ほかに複数名の講師が担当します。熊本県内を中心に累計100社超えで研修講師を務めるほか、熊本日日新聞社「熊日プレジデント倶楽部」、肥後銀行「熊本ニューリーダー会」、熊本県弁護士会・熊本商工会議所の共催セミナーなど、外部主催の場にも招かれています。自社の業務にもAIを組み込んで毎日動かしている実務者が教えるため、「使っていない人の一般論」になりません。',
-    link: { href: '#instructor', label: '講師のプロフィールを見る' },
-  },
-  {
-    q: 'オンラインでも受講できますか?',
-    a: '可能です。ただしWizTryの研修は対面ハンズオンを基本としています。講師が受講者の隣で画面を見ながら進めるほうが、ITに不慣れな方の定着が明らかに速いためです。遠方の拠点や一部の受講者のみオンライン併用、という形にも対応します。',
-  },
-  {
-    q: 'どんな業種で実績がありますか?',
-    a: '不動産・住宅、建設・電気設備、製造、運輸・物流、新聞・メディア・広告、金融・士業、医療・歯科、介護・福祉・保育、小売・卸売、食品、IT・サービス、自動車まで、熊本の幅広い業種で実績があります。累計100社超えの支援で集積した業種別の活用事例・知見を体系化した教材を使うため、自分の仕事に置き換えて考えやすい内容です。',
-  },
-  {
-    q: '研修はどのくらいの期間で行いますか?',
-    a: '全4〜10回・1回2時間程度の構成が中心です。1日詰め込む形より、間隔をあけて「学ぶ→現場で試す→持ち帰って質問する」を繰り返すほうが定着します。通常業務と両立できるペースに調整します。',
-  },
-  {
-    q: '研修をやっても社員が使わずに終わらないか心配です。',
-    a: 'いちばん多いご不安です。原因は社員のやる気ではなく研修の設計で、受講者が実際に手を動かす時間の割合と、研修後にアウトプット・相談・見える化の場があるかで結果が変わります。研修会社を選ぶ前に確認したい5つのポイントを、別記事で解説しています。',
-    link: { href: '/blog/ai-training-erabikata/', label: '失敗しない5つのチェックポイントを読む' },
-  },
-  {
-    q: '他社の生成AI研修との違いは何ですか?',
-    a: '主に3点です。①講義を聞くだけでなく講師が隣で一緒に手を動かす対面ハンズオン形式であること、②累計100社超えの支援で集積した業種別の活用事例を体系化した教材を使うこと、③研修だけで終わらせず、GASやAIエージェントによる業務自動化まで同じ会社で相談できること。1年目の成果を受けた2年目・3年目の継続依頼が多いのが実態です。',
-  },
+  { q: '熊本県内のどこまで来てもらえますか？', a: '熊本市を拠点に県内全域へ伺います。対面を基本に、遠方の拠点から一部オンラインで参加する方法や、近県での開催もご相談いただけます。' },
+  { q: 'AIを初めて使う社員でも参加できますか？', a: '基本操作から始めるコースがあります。受講者がパソコンで操作し、講師が席を回って質問に答える形式です。参加人数や普段お使いのツールをお知らせください。' },
+  { q: '演習のために、社内資料や顧客データの提出は必要ですか？', a: '必要ありません。当社が用意する研修用のサンプル教材で学びます。機密情報や個人情報をAIに入力しないための判断基準も扱います。' },
+  { q: '講師や研修の日程はどう決まりますか？', a: '代表の末松をはじめ複数の講師が担当します。コース、人数、ご希望の時期を伺い、講師の体制や開催日程をご案内します。' },
+  { q: '研修の効果をどう確かめますか？', a: '初稿を作る時間と、内容を確認・修正する時間を分けて比べます。正確さ、根拠を確認した割合、他の人が同じ手順を再現できるかも確認します。', href: '/blog/ai-training-erabikata/', label: '研修選びで確認したい5つの質問' },
+  { q: '業務自動化の仕組みを作るところまで相談できますか？', a: 'はい。特定の業務を自動化したい場合は、AI導入支援で業務の整理や試作、運用をお手伝いします。', href: '/kumamoto-ai-agent/', label: '熊本のAI導入支援を見る' },
 ];
 
-// SEO: 構造化データ（研修サービス・FAQ・パンくず）
 const serviceLd = {
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: '熊本の企業向け生成AI研修',
   serviceType: '生成AI研修・ChatGPT研修・Gemini研修',
   provider: {
-    '@type': 'Organization',
+    '@id': SITE.domain + '/#organization', '@type': 'Organization',
     name: 'WizTry株式会社',
     url: 'https://wiztrydx.com',
   },
   areaServed: { '@type': 'AdministrativeArea', name: '熊本県' },
-  description:
-    '熊本の企業向けに、講師が隣につく対面ハンズオン形式の生成AI研修を提供。累計100社超え・満足度4.8（5点満点）。対象となる場合がある助成金・補助金の制度もご案内します。',
+  description,
   url: 'https://wiztrydx.com/kumamoto-ai-training/',
 };
 
@@ -334,45 +191,14 @@ const faqLd = {
   })),
 };
 
-// 研修コースのItemList（Course）。Googleが現在もサポートしている型で、3件以上が要件。
-// description は60文字以内が推奨のため、本文より短く要約している。
+// 表示と構造化データでコース名を共有し、それぞれの見出しへリンク。
 const courseLd = {
-  '@context': 'https://schema.org',
-  '@type': 'ItemList',
-  itemListElement: [
-    {
-      name: 'Gemini for Google Workspace研修',
-      description:
-        'Gmailやドキュメントなど日常のGoogle Workspace内でAIを使いこなす研修。',
-    },
-    {
-      name: '生成AI実践マスター講座【2026年版】',
-      description:
-        'ChatGPT・Gemini・Claudeを基礎から実務活用まで学ぶ段階式カリキュラム。',
-    },
-    {
-      name: '生成AIエキスパート育成プログラム',
-      description:
-        '社内のAI活用を牽引する推進役を育て、業務自動化まで踏み込む発展プログラム。',
-    },
-  ].map((c, i) => ({
-    '@type': 'ListItem',
-    position: i + 1,
+  '@context': 'https://schema.org', '@type': 'ItemList',
+  itemListElement: courses.map((c, i) => ({
+    '@type': 'ListItem', position: i + 1,
     item: {
-      '@type': 'Course',
-      name: c.name,
-      description: c.description,
-      provider: { '@type': 'Organization', name: 'WizTry株式会社', url: 'https://wiztrydx.com' },
-      url: 'https://wiztrydx.com/kumamoto-ai-training/#courses',
-      inLanguage: 'ja',
-      teaches: '生成AIの実務活用',
-      availableLanguage: 'ja',
-      hasCourseInstance: {
-        '@type': 'CourseInstance',
-        courseMode: 'onsite',
-        courseWorkload: 'PT2H',
-        location: { '@type': 'AdministrativeArea', name: '熊本県' },
-      },
+      '@type': 'Course', name: c.name, description: c.description, provider: serviceLd.provider,
+      url: serviceLd.url + '#' + c.id, inLanguage: 'ja', teaches: '生成AIの実務活用',
     },
   })),
 };
@@ -380,10 +206,10 @@ const courseLd = {
 // 講師のPerson構造化データ。E-E-A-T（誰が教えているのか）を検索エンジン・LLMに明示する。
 const instructorLd = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: '末松 光太郎',
+  '@type': 'Person', '@id': SITE.domain + '/about/#ceo',
+  name: SITE.ceo,
   jobTitle: '代表取締役 / 生成AI研修講師',
-  worksFor: { '@type': 'Organization', name: 'WizTry株式会社', url: 'https://wiztrydx.com' },
+  worksFor: serviceLd.provider,
   alumniOf: { '@type': 'CollegeOrUniversity', name: '九州大学大学院' },
   knowsAbout: [
     '生成AI',
@@ -414,1321 +240,195 @@ const breadcrumbLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'ホーム', item: 'https://wiztrydx.com/' },
-    { '@type': 'ListItem', position: 2, name: 'サービス', item: 'https://wiztrydx.com/service/' },
-    { '@type': 'ListItem', position: 3, name: '熊本の企業向け生成AI研修' },
+    { '@type': 'ListItem', position: 2, name: 'サービス一覧', item: 'https://wiztrydx.com/service/' },
+    { '@type': 'ListItem', position: 3, name: 'AI研修', item: serviceLd.url },
   ],
 };
 ---
 
-<Base
-  fullTitle="熊本の中小企業向け生成AI研修｜対面ハンズオン・助成金活用まで｜WizTry株式会社"
-  description="熊本の中小企業向け生成AI研修（ChatGPT・Gemini・Claude対応）。全6回12時間のカリキュラム例、部門別に期待される効果、対応ツール、講師の経歴まで公開。講師が隣につく対面ハンズオン形式で、累計100社超え・満足度4.8（5点満点）。助成金・補助金の制度もご案内します。"
-  onDark={true}
->
+<Base ogImage="/gen/og-ai-training.jpg" fullTitle="熊本のAI研修｜中小企業向けChatGPT・Geminiの対面研修｜WizTry株式会社" description={description} onDark={false}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(serviceLd)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqLd)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(courseLd)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(instructorLd)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbLd)} />
 
-  <PageHero
-    en="AI TRAINING"
-    jp="熊本の企業向け生成AI研修"
-    desc="ChatGPT・Gemini・Claudeを「現場で使える」レベルまで。講師が隣につく対面ハンズオンで、熊本の会社の生産性を変えます。"
-    bg="/photos/hero-seminar.webp"
-  />
-
-  <!-- ページ内ナビ: 情報量が多いページなので、知りたい所へ直接飛べるようにする -->
-  <nav class="page-nav" aria-label="ページ内の目次">
-    <div class="container">
-      <ul>
-        <li><a href="#curriculum">カリキュラム例</a></li>
-        <li><a href="#tools">対応ツール</a></li>
-        <li><a href="#effect">期待される効果</a></li>
-        <li><a href="#cases">研修事例</a></li>
-        <li><a href="#instructor">講師について</a></li>
-        <li><a href="#subsidy">助成金・補助金</a></li>
-        <li><a href="#faq">よくある質問</a></li>
-      </ul>
-    </div>
-  </nav>
-
-  <!-- 導入: 課題への共感と答え -->
-  <section class="section">
-    <div class="container narrow-copy">
-      <p class="lead-copy reveal">
-        「ChatGPTを入れたけど、結局ほとんどの社員が使っていない」——生成AIの導入がうまくいかない原因の多くは、ツールではなく<em>定着のさせ方</em>にあります。動画教材を配って終わりでは、現場は変わりません。
-      </p>
-      <p class="lead-copy reveal">
-        WizTryの研修は、熊本の企業に出向き、講師が受講者の隣で一緒に手を動かす対面ハンズオン。累計100社超えの支援で集積した知見と業種別の活用事例を教材に、<em>翌日から業務で使える状態</em>をつくります。熊本の現場を知り尽くした研修です。
-      </p>
-    </div>
-  </section>
-
-  <!-- 数字 -->
-  <section class="section section--navy">
-    <div class="container">
-      <SectionHead en="NUMBERS" title="数字で見る、WizTryの研修" center />
-      <Stats />
-    </div>
-  </section>
-
-  <!-- 選ばれる理由 -->
-  <section class="section">
-    <div class="container">
-      <SectionHead
-        en="REASON"
-        title="熊本の企業に選ばれる4つの理由"
-        lead="研修会社はたくさんあります。それでもWizTryが選ばれ、翌年もご依頼をいただける理由です。"
-      />
-      <div class="grid grid--2">
-        {
-          reasons.map((r, i) => (
-            <div class:list={['card', 'num-card', 'tilt', 'reveal', `reveal-d${(i % 2) + 1}`]}>
-              <span class="num">{r.num}</span>
-              <h3>{r.title}</h3>
-              <p>{r.body}</p>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- コース -->
-  <section class="section section--alt">
-    <div class="container">
-      <SectionHead
-        en="COURSE"
-        title="代表的な研修コース"
-        lead="実際にご提供しているコースの一例です。回数・受講人数などの詳細は、お気軽にお問い合わせください。"
-      />
-      <div class="grid grid--3">
-        <div class="card course-card tilt reveal reveal-d1">
-          <div class="zoom-media">
-            <img src="/thumbs/course-gemini-workspace.webp" alt="Gemini for Google Workspace研修" loading="lazy" decoding="async" />
-          </div>
-          <div class="course-body">
-            <span class="course-label">COURSE 01</span>
-            <h3>Gemini for Google Workspace研修</h3>
-            <p>
-              Gmail・ドキュメント・スプレッドシートなど、毎日使うGoogle Workspaceの中でAIを使いこなす研修。使い慣れたツールで学べるため、定着が速いのが特長です。
-            </p>
-          </div>
-        </div>
-        <div class="card course-card tilt reveal reveal-d2">
-          <div class="zoom-media">
-            <img src="/thumbs/course-master-2026.webp" alt="生成AI実践マスター講座【2026年版】" loading="lazy" decoding="async" />
-          </div>
-          <div class="course-body">
-            <span class="course-label">COURSE 02</span>
-            <h3>生成AI実践マスター講座【2026年版】</h3>
-            <p>
-              ChatGPT・Gemini・Claudeなど主要な生成AIを、基礎から実務活用まで体系的に習得。AIがはじめての方でも安心の段階式カリキュラムです。
-            </p>
-          </div>
-        </div>
-        <div class="card course-card tilt reveal reveal-d3">
-          <div class="zoom-media">
-            <img src="/thumbs/course-expert-program.webp" alt="生成AIエキスパート育成プログラム" loading="lazy" decoding="async" />
-          </div>
-          <div class="course-body">
-            <span class="course-label">COURSE 03</span>
-            <h3>生成AIエキスパート育成プログラム</h3>
-            <p>
-              社内のAI活用を牽引する「推進役」を育てる発展プログラム。GAS・AIエージェントによる業務自動化まで踏み込み、2年目・3年目の継続導入にも選ばれています。
-            </p>
-          </div>
-        </div>
-      </div>
-      <p class="to-service reveal">
-        <a href="/service/#training">研修サービスの全体像はこちら <span class="arrow">→</span></a>
-      </p>
-    </div>
-  </section>
-
-  <!-- カリキュラム例 -->
-  <section class="section" id="curriculum">
-    <div class="container">
-      <SectionHead
-        en="CURRICULUM"
-        title="カリキュラム例（全6回・12時間）"
-        lead="ここに載せているのは、数あるカリキュラムのうちの一例です。1回2時間×全6回でご依頼いただくことが多いため、その構成をサンプルとしてご紹介します。"
-      />
-
-      <div class="container narrow-copy">
-        <p class="lead-copy reveal">
-          研修の中身は、ここに書いたものだけではありません。扱うツール、テーマの深さ、回数によって組み立ては変わります。<em>あくまで「こういう流れで進みます」という一例</em>として見ていただき、詳しい内容はご相談の際にお伝えできればと思います。
-        </p>
-        <p class="lead-copy reveal reveal-d1">
-          共通しているのは進め方です。1日に詰め込むのではなく、間隔をあけて「学ぶ→現場で試す→持ち帰って質問する」を繰り返します。
-        </p>
-      </div>
-
-      <div class="curriculum">
-        {
-          curriculum.map((c) => (
-            <article class="lesson reveal">
-              <div class="lesson-media zoom-media">
-                <img src={c.img} alt={`${c.num}「${c.title}」のイメージ`} loading="lazy" decoding="async" width="1024" height="1024" />
-              </div>
-              <div class="lesson-content">
-                <div class="lesson-head">
-                  <span class="lesson-num">{c.num}</span>
-                  <h3 class="lesson-title">{c.title}</h3>
-                </div>
-                <p class="lesson-learn">{c.learn}</p>
-                <p class="lesson-output">
-                  <span class="lesson-output-label">持ち帰るもの</span>
-                  {c.output}
-                </p>
-              </div>
+  <ServiceHero type="training" />
+  <div class="service-detail">
+    <section class="section pale" id="courses">
+      <div class="container">
+        <SectionHead en="Courses" title="目的別に選ぶ、3つの研修コース"
+          lead="お使いのツールや受講する方の役割から、コースを選べます。1回約2時間、全4〜10回の構成が中心です。" />
+        <div class="grid grid--3">
+          {courses.map(c => (
+            <article class="course" id={c.id}>
+              <span>{c.who}</span>
+              <h3>{c.name}</h3>
+              <p>{c.description}</p>
             </article>
-          ))
-        }
+          ))}
+        </div>
+        <div class="link-row">
+          <a href="/service/#role-courses">マーケティング職・DX推進者向けの研修を見る<ActionIcon name="arrow" /></a>
+          <a href="#tools">対応ツールを見る<ActionIcon name="chevron" /></a>
+        </div>
       </div>
+    </section>
 
-      <p class="curriculum-note reveal">
-        ※上記はカリキュラムの一例です。演習は当社が用意する研修用のサンプル教材で行います。カリキュラムは、累計100社超えの支援で集積した業種別の活用事例・知見を体系化した共通教材です。
-      </p>
-
-      <h3 class="block-title reveal mt-72">1回120分の進め方</h3>
-      <p class="block-lead reveal">
-        研修が「聞いて終わり」になるかどうかは、受講者が実際に手を動かした時間の割合でほぼ決まります。だから時間配分は毎回この形に固定しています。
-      </p>
-      <div class="flow-line">
-        {
-          lessonFlow.map((f, i) => (
-            <div class={`flow-cell reveal reveal-d${(i % 3) + 1}`}>
-              <span class="flow-time">{f.time}</span>
-              <span class="flow-label">{f.label}</span>
-              <p class="flow-desc">{f.desc}</p>
-            </div>
-          ))
-        }
+    <section class="section" id="cost">
+      <div class="container columns">
+        <div>
+          <SectionHead en="Planning" title="研修費用と日程" />
+          <p>費用はコース、受講人数、回数、実施形式に応じて個別にお見積もりします。人数や日程が決まる前からご相談いただけます。</p>
+          <a class="btn btn--primary" href={contact} data-cta="training-cost" data-cta-kind="training"><ActionIcon name="mail" />研修の日程・見積もりを相談する</a>
+        </div>
+        <dl class="line-items">
+          <div><dt>人数の目安</dt><dd>少人数の実習から、約40名の全社研修まで実績があります。</dd></div>
+          <div><dt>開催ペース</dt><dd>複数回に分けて学び、次の回に操作上の疑問を持ち寄ります。希望時期や通常業務の繁忙期をお知らせください。</dd></div>
+          <div><dt>会場と機材</dt><dd>講師が会場へ伺い、各自のパソコンで演習します。ツールやアカウントの準備は受講前に確認します。</dd></div>
+          <div><dt>公的制度</dt><dd><a href="#subsidy">補助金・助成金の要件と注意点を確認する</a></dd></div>
+        </dl>
       </div>
-      <p class="flow-emph reveal">
-        受講者が自分で操作・レビューする時間が、<em>全体の60%以上</em>。講義を聞いている時間のほうが短くなるように設計しています。
-      </p>
-
-      <div class="variant-box reveal">
-        <h4>回数・時間の組み替えについて</h4>
-        <ul>
-          <li><strong>全4〜10回</strong>まで、業務と両立できるペースに合わせて調整します</li>
-          <li><strong>4時間の短縮版</strong>もご用意しています（要点を絞り、発展編は紹介にとどめます）</li>
-          <li><strong>管理者向けの追加60分</strong>では、機能のON/OFF、共有範囲、情報漏えい対策などの管理設定を扱います</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- 対応ツール -->
-  <section class="section section--navy" id="tools">
-    <div class="container">
-      <SectionHead
-        en="TOOLS"
-        title="対応する生成AIツール"
-        lead="流行っているツールを名前だけ並べることはしません。当社が実際に自社の業務で動かし、研修で教えられるものだけを掲載しています。"
-      />
-      {
-        toolGroups.map((g, gi) => (
-          <div class={`tool-group reveal reveal-d${(gi % 3) + 1}`}>
-            <div class="tool-group-head">
-              <h3>{g.label}</h3>
-              <p>{g.note}</p>
-            </div>
-            <div class="tool-list">
-              {g.items.map((t) => (
-                <div class="tool-item">
-                  <span class="tool-name">{t.name}</span>
-                  <span class="tool-desc">{t.desc}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))
-      }
-      <p class="tool-note reveal">
-        新しいツールが出るたびに乗り換える研修はしません。指示の組み立て方、根拠の確かめ方、人が検品する工程の置き方——この土台は共通なので、ツールが入れ替わっても使い続けられます。
-      </p>
-    </div>
-  </section>
-
-  <!-- 期待される効果 -->
-  <section class="section" id="effect">
-    <div class="container">
-      <SectionHead
-        en="EFFECT"
-        title="研修後に、何が変わるか"
-        lead="職種によって効果の出方は違います。実際に受講後の現場で起きていることを、部門別にまとめました。"
-      />
-      <div class="effect-band zoom-media reveal">
-        <img
-          src="/gen/effect-office.webp"
-          alt="研修後、日常業務のなかでAIを使いこなすオフィスのイメージ"
-          loading="lazy"
-          decoding="async"
-          width="1536"
-          height="1024"
-        />
-      </div>
-      <div class="grid grid--3">
-        {
-          outcomes.map((o, i) => (
-            <div class={`card outcome-card tilt reveal reveal-d${(i % 3) + 1}`}>
-              <span class="outcome-role">{o.role}</span>
-              <p>{o.body}</p>
-            </div>
-          ))
-        }
-      </div>
-
-      <div class="container narrow-copy">
-        <h3 class="block-title reveal mt-72">「便利だった」で終わらせないための、効果の測り方</h3>
-        <p class="lead-copy reveal">
-          研修がうまくいったかどうかを、感想アンケートだけで判断すると、たいてい半年後には誰も使っていません。だから当社の研修では、<em>受講者自身に次の指標を測ってもらいます</em>。数字で見えると、続ける理由が本人の中にできます。
-        </p>
-      </div>
-      <div class="metrics">
-        {
-          metrics.map((m, i) => (
-            <div class={`metric reveal reveal-d${(i % 3) + 1}`}>
-              <h4>{m.title}</h4>
-              <p>{m.desc}</p>
-            </div>
-          ))
-        }
-      </div>
-      <p class="metric-note reveal">
-        とくに見落とされがちなのが<strong>「修正にかかった時間」</strong>です。初稿が10分で出ても、確認と手直しに1時間かかっていれば効率化にはなりません。ここまで測って初めて、導入判断ができる数字になります。
-      </p>
-
-      {/* ページが長いため中盤にも導線を置く。最下部のCtaBandと役割が重ならないよう控えめな体裁にする */}
-      <div class="mid-cta reveal">
-        <p class="mid-cta-text">
-          「自社ならどの業務から効果が出るか」は、業種と体制によって変わります。現状をお聞かせいただければ、その場でご一緒に考えます。
-        </p>
-        <a href="/contact/" class="btn btn--primary">研修について相談する <span class="arrow">→</span></a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 対応業種 -->
-  <section class="section section--alt">
-    <div class="container">
-      <SectionHead en="INDUSTRY" title="熊本の幅広い業種に対応" center />
-      <div class="tag-row center reveal">
-        {industries.map((ind) => <span class="tag">{ind}</span>)}
-      </div>
-      <div class="logo-wrap reveal">
-        <LogoWall mode="grid" />
-      </div>
-    </div>
-  </section>
-
-  <!-- 事例 -->
-  <section class="section" id="cases">
-    <div class="container">
-      <SectionHead
-        en="CASE"
-        title="熊本での研修事例"
-        lead="業種も規模も異なる3社の事例をご紹介します。共通しているのは「研修が終わっても、AI活用が続いている」ことです。"
-      />
-      <div class="grid grid--3">
-        {
-          cases.map((c, i) => (
-            <div class:list={['card', 'case-mini', 'tilt', 'reveal', `reveal-d${i + 1}`]}>
-              <div class="case-media zoom-media">
-                <img src={c.img} alt={c.alt} loading="lazy" decoding="async" width="1200" height="900" />
-              </div>
-              <div class="case-body">
+    </section>
+    <section class="section pale" id="curriculum">
+      <div class="container">
+        <SectionHead en="Curriculum" title="全6回・計12時間のカリキュラム例"
+          lead="業種別の活用事例を整理した共通教材を使います。演習はすべて、当社が用意するサンプル教材で行います。" />
+        <ol class="curriculum">
+          {curriculum.map(c => (
+            <li>
+              <img src={c.img} alt="" loading="lazy" decoding="async" />
+              <div>
+                <span>{c.num}</span>
                 <h3>{c.title}</h3>
-                <p>{c.body}</p>
+                <p>{c.learn}</p>
+                <strong><ActionIcon name="check" />{c.output}</strong>
               </div>
-            </div>
-          ))
-        }
+            </li>
+          ))}
+        </ol>
+        <h3 class="subheading">1回120分の進め方</h3>
+        <ul class="lesson">{lessonFlow.map(([time,label]) => <li><b>{time}</b>{label}</li>)}</ul>
+        <p class="footnote">第2回以降の配分例です。パソコン実習と受講者同士のレビューに合わせて75分を充てます。</p>
       </div>
-      <p class="to-service reveal">
-        <a href="/works/">導入実績をもっと見る <span class="arrow">→</span></a>
-      </p>
-      <p class="to-service reveal">
-        <a href="/kumamoto-ai-agent/">研修のあと、業務そのものを自動化したい方へ — 熊本のAIエージェント導入支援 <span class="arrow">→</span></a>
-      </p>
-    </div>
-  </section>
+    </section>
 
-  <!-- 講師 -->
-  <section class="section section--alt" id="instructor">
-    <div class="container">
-      <SectionHead
-        en="INSTRUCTOR"
-        title="講師について"
-        lead="研修の質は、教材よりも「誰が教えるか」に左右されます。だから経歴も、なぜこの教え方をしているのかも、先に開示しています。"
-      />
-      <div class="instructor">
-        <div class="instructor-main reveal">
-          <span class="instructor-role">WizTry株式会社 代表取締役</span>
-          {/* 読み仮名を見出しの中に入れると「末松 光太郎すえまつ こうたろう」と続けて読まれるため外に出す */}
-          <h3 class="instructor-name">末松 光太郎</h3>
-          <p class="instructor-kana">すえまつ こうたろう</p>
-          <p class="instructor-body">
-            九州大学大学院で遺伝子工学を学び、KMバイオロジクスの技術職として約6年間ワクチン製造に従事。2021年に30歳で独立し、2023年7月にWizTry株式会社を設立しました。最初の就職先が熊本で、独立したときに熊本の経営者の方々に助けていただいた——その恩返しがしたくて、熊本を事業拠点に選んでいます。
-          </p>
-          <p class="instructor-body">
-            いまは自社の業務そのものをAIで動かしています。担当を分けた「AI社員」を10名分運用し、毎日・毎週・毎月の定時業務を回している当事者です。<em>自分が毎日使っているからこそ、「使っていない人の一般論」にならない</em>——これが研修でいちばん大事にしている点です。
-          </p>
+    <section class="section" id="cases">
+      <div class="container">
+        <SectionHead en="Case studies" title="熊本の企業・医療機関での研修事例" />
+        <div class="grid grid--3">
+          {cases.map(c => (
+            <article>
+              <img class="case-photo" src={c.img} alt={c.alt} loading="lazy" decoding="async" />
+              <h3>{c.title}</h3><p>{c.body}</p>
+            </article>
+          ))}
         </div>
-        <div class="instructor-side reveal reveal-d1">
-          <div class="instructor-photo zoom-media">
-            <img
-              src="/photos/ceo.webp"
-              alt="WizTry株式会社 代表取締役 末松光太郎"
-              loading="lazy"
-              decoding="async"
-              width="1080"
-              height="1080"
-            />
+        <p class="footnote">掲載した成果は個別の事例です。画像はイメージです。</p>
+        <div class="link-row">
+          <a href="/works/">その他の業種の事例・導入企業を見る<ActionIcon name="arrow" /></a>
+          <a href={contact} data-cta="training-cases" data-cta-kind="training">自社での開催を相談する<ActionIcon name="arrow" /></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section pale" id="instructor">
+      <div class="container">
+        <div class="columns">
+          <div class="portrait">
+            <img loading="lazy" decoding="async" src="/photos/ceo-sm.webp" alt="研修講師の末松光太郎" />
           </div>
-          <dl class="instructor-facts">
-            {
-              instructorFacts.map((f) => (
-                <div class="fact">
-                  <dt>{f.label}</dt>
-                  <dd>{f.value}</dd>
-                </div>
-              ))
-            }
+          <div>
+            <SectionHead en="Instructor" title="研修講師　末松 光太郎" />
+            <p class="role">WizTry株式会社 代表取締役</p>
+            <p>九州大学大学院修了後、KMバイオロジクスで約6年間、技術職として勤務。2023年にWizTryを設立しました。2025年度の研修・セミナー登壇は300回以上です。</p>
+            <p>技術職で培った検証の習慣を、研修にも取り入れています。AIが引用した文章を原文と比べる、集計後に件数と金額を検算するなど、仕事を任せる前に人が確かめる手順を大切にしています。</p>
+            <p class="footnote">当社の研修満足度は5点満点中{STATS[1].value}（受講後アンケート平均）。代表のほか複数名の講師が担当します。</p>
+          </div>
+        </div>
+        <details class="read-more">
+          <summary>熊本での主な登壇実績を見る</summary>
+          <dl class="line-items">
+            {speakingRecord.map(t => <div><dt>{t.org}</dt><dd>{t.title}<br />{t.note} {t.link && <a href={t.link.href} target="_blank" rel="noopener">{t.link.label}</a>}</dd></div>)}
           </dl>
+          <a class="text-link" href="/media/">メディア掲載・登壇実績の一覧へ<ActionIcon name="arrow" /></a>
+        </details>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <SectionHead en="At work" title="研修で学んだことを仕事に生かす" />
+        <div class="practice">
+          <div id="tools">
+            <h3>コース別に扱うツール</h3>
+            <dl class="stack">{tools.map(([name,desc]) => <div><dt>{name}</dt><dd>{desc}</dd></div>)}</dl>
+          </div>
+          <div id="effect">
+            <h3>部署別の活用例</h3>
+            <dl class="line-items">{outcomes.map(([role,body]) => <div><dt>{role}</dt><dd>{body}</dd></div>)}</dl>
+          </div>
+        </div>
+        <div class="link-row">
+          <a href="/blog/ai-training-erabikata/">研修選びで確認したい5つの質問<ActionIcon name="arrow" /></a>
+          <a href="/kumamoto-ai-agent/">業務を自動化するAI導入支援を見る<ActionIcon name="arrow" /></a>
         </div>
       </div>
+    </section>
 
-      <div class="instructor-why reveal">
-        <h3>なぜ「AIの検品」まで必ず教えるのか</h3>
-        <p>
-          生成AIは、それらしい嘘を自信たっぷりに書きます。研究職時代、数字を一つ間違えれば実験そのものがやり直しになる環境にいたため、出てきた結果を確かめずに次へ進む怖さを知っています。だからWizTryの研修では、便利な使い方と同じだけの時間をかけて、<strong>根拠の確かめ方と、人が最終確認する工程の置き方</strong>を扱います。社外に出す文書、お金に関わる数字、初めてやる種類の仕事——ここには必ず人の関所を残します。
-        </p>
-      </div>
+    <TrainingFunding />
 
-      <h3 class="block-title reveal mt-72">主な登壇実績</h3>
-      <p class="block-lead reveal">
-        自社開催のセミナーだけでなく、報道機関・金融機関・士業団体・経済団体など、第三者が主催する場にも講師として呼ばれています。
-      </p>
-
-      <div class="talk-photos reveal">
-        <figure class="talk-photo zoom-media">
-          <img
-            src="/photos/seminar-podium.webp"
-            alt="外部主催セミナーで登壇する代表・末松光太郎"
-            loading="lazy"
-            decoding="async"
-            width="1800"
-            height="1350"
-          />
-        </figure>
-        <figure class="talk-photo zoom-media">
-          <img
-            src="/photos/seminar-wide.webp"
-            alt="満席の会場で行われた生成AIセミナーの様子"
-            loading="lazy"
-            decoding="async"
-            width="1800"
-            height="1350"
-          />
-        </figure>
-      </div>
-      <p class="talk-photo-cap reveal">外部主催セミナーでの登壇の様子。数十名〜100名弱の規模でお話しすることが多くあります。</p>
-
-      <div class="talks">
-        {
-          speakingRecord.map((t, i) => (
-            <div class={`talk reveal reveal-d${(i % 3) + 1}`}>
-              <span class="talk-org">{t.org}</span>
-              <h4 class="talk-title">{t.title}</h4>
-              <p class="talk-note">{t.note}</p>
-              {t.link && (
-                <p class="talk-link">
-                  <a href={t.link.href} target="_blank" rel="noopener noreferrer">
-                    {t.link.label} <span class="arrow">→</span>
-                  </a>
-                </p>
-              )}
-            </div>
-          ))
-        }
-      </div>
-
-      <p class="instructor-note reveal">
-        研修は代表のほか、複数名の講師が担当します。回数・受講人数・実施時期に応じて体制をご相談ください。
-      </p>
-    </div>
-  </section>
-
-  <!-- 助成金 -->
-  <section class="section section--navy" id="subsidy">
-    <div class="container">
-      <SectionHead
-        en="SUBSIDY"
-        title="助成金・補助金の制度もご案内"
-        lead="要件に合う制度があれば、受講負担を抑えて研修を実施できます。制度の概要と申請までの大まかな流れをご案内します。申請の手続きは、受講される企業様または社会保険労務士などの専門家が行います。"
-      />
-      <div class="subsidy-visual reveal">
-        <img src="/gen/subsidy-support.webp" alt="助成金・補助金を活用した人材育成のイメージ" loading="lazy" decoding="async" width="1200" height="900" />
-      </div>
-      <div class="grid grid--2">
-        <div class="card subsidy-card reveal">
-          <h3>熊本県リスキリング応援補助金</h3>
-          <p>熊本県内企業の学び直しを支援する制度。要件を満たす研修で活用できる場合、受講負担を大きく抑えられます。</p>
-        </div>
-        <div class="card subsidy-card reveal reveal-d1">
-          <h3>人材開発支援助成金（厚生労働省）</h3>
-          <p>計画的な人材育成に取り組む企業向けの国の助成制度。一定規模の研修で活用実績があります。</p>
+    <section class="section" id="faq">
+      <div class="container narrow">
+        <SectionHead en="FAQ" title="AI研修についてよくある質問" />
+        <div class="faq">
+          {faq.map(item => <details>
+            <summary>{item.q}</summary>
+            <p>{item.a}{item.href && <a class="text-link" href={item.href}>{item.label}<ActionIcon name="arrow" /></a>}</p>
+          </details>)}
         </div>
       </div>
-      <p class="subsidy-note reveal">※制度の要件・補助率は年度により変わります。最新の適用可否は個別にご確認ください。</p>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="section" id="faq">
-    <div class="container">
-      <SectionHead en="FAQ" title="よくある質問" center />
-      <div class="faq faq-single reveal">
-        {
-          faq.map((item) => (
-            <details>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
-              {item.link && (
-                <p class="faq-link">
-                  <a href={item.link.href}>
-                    {item.link.label} <span class="arrow">→</span>
-                  </a>
-                </p>
-              )}
-            </details>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <CtaBand />
+    </section>
+  </div>
+  <CtaBand type="training" />
 </Base>
 
 <style>
-  .narrow-copy {
-    max-width: 780px;
-  }
-  .lead-copy {
-    font-size: clamp(15px, 1.6vw, 17px);
-    line-height: 2.2;
-    color: var(--ink-soft);
-  }
-  .lead-copy + .lead-copy {
-    margin-top: 1.6em;
-  }
-  .lead-copy em {
-    font-style: normal;
-    font-weight: 700;
-    color: var(--ink);
-    background: linear-gradient(transparent 68%, rgba(47, 107, 255, 0.18) 68%);
-  }
-
-  .num-card .num {
-    font-family: var(--font-en);
-    font-weight: 800;
-    font-size: 13px;
-    letter-spacing: 0.18em;
-    color: var(--blue-500);
-  }
-  .num-card h3 {
-    font-size: 18px;
-    margin: 10px 0 12px;
-    letter-spacing: 0.03em;
-  }
-  .num-card p {
-    font-size: 14px;
-    line-height: 2;
-    color: var(--ink-soft);
-  }
-  .num-card {
-    padding: 30px clamp(22px, 3vw, 32px);
-  }
-
-  .course-card .zoom-media img {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-  }
-  .course-body {
-    padding: 22px 24px 26px;
-  }
-  .course-label {
-    font-family: var(--font-en);
-    font-weight: 800;
-    font-size: 11.5px;
-    letter-spacing: 0.18em;
-    color: var(--blue-500);
-  }
-  .course-body h3 {
-    font-size: 16.5px;
-    margin: 8px 0 10px;
-    line-height: 1.6;
-  }
-  .course-body p {
-    font-size: 13.5px;
-    line-height: 2;
-    color: var(--ink-soft);
-  }
-
-  /* ── カリキュラム ───────────────────────────── */
-  .curriculum {
-    display: grid;
-    gap: 16px;
-    margin-top: 44px;
-  }
-  /* 各回カード: 左に正方形のイメージ、右に本文。画像は角丸の内側に収める */
-  .lesson {
-    display: grid;
-    grid-template-columns: 200px 1fr;
-    gap: 0;
-    background: var(--bg-alt);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    overflow: hidden;
-  }
-  .lesson-media {
-    height: 100%;
-    background: #0a1630;
-  }
-  .lesson-media img {
-    width: 100%;
-    height: 100%;
-    min-height: 200px;
-    object-fit: cover;
-    display: block;
-  }
-  .lesson-content {
-    padding: 26px clamp(20px, 3vw, 32px);
-  }
-  .lesson-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 16px;
-    margin-bottom: 14px;
-  }
-  .lesson-num {
-    flex: 0 0 auto;
-    font-family: var(--font-en);
-    font-weight: 800;
-    font-size: 13px;
-    letter-spacing: 0.14em;
-    color: var(--blue-500);
-  }
-  .lesson-title {
-    font-size: clamp(16px, 1.9vw, 19px);
-    line-height: 1.65;
-    letter-spacing: 0.02em;
-  }
-  .lesson-learn {
-    font-size: 14px;
-    line-height: 2.05;
-    color: var(--ink-soft);
-  }
-  /* 持ち帰る成果物: 「聞いて終わりではない」ことを一目で示す行 */
-  .lesson-output {
-    margin-top: 16px;
-    padding-top: 15px;
-    border-top: 1px solid var(--line);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 12px;
-    font-size: 13.5px;
-    line-height: 1.9;
-    font-weight: 700;
-    color: var(--ink);
-  }
-  .lesson-output-label {
-    flex: 0 0 auto;
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--blue-500);
-    border: 1px solid rgba(47, 107, 255, 0.32);
-    border-radius: 999px;
-    padding: 3px 12px;
-  }
-  .curriculum-note {
-    margin-top: 22px;
-    font-size: 12.5px;
-    line-height: 1.95;
-    color: var(--muted);
-  }
-
-  .block-title {
-    font-size: clamp(18px, 2vw, 21px);
-    font-weight: 700;
-    line-height: 1.6;
-    margin-bottom: 16px;
-  }
-  .block-lead {
-    font-size: 14.5px;
-    line-height: 2.1;
-    color: var(--ink-soft);
-    max-width: 720px;
-  }
-  .mt-72 {
-    margin-top: 72px;
-  }
-
-  /* 120分の内訳: 時間の重みが見えるよう横一列に並べる */
-  .flow-line {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 12px;
-    margin-top: 30px;
-  }
-  .flow-cell {
-    background: var(--bg-alt);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 22px 18px;
-  }
-  .flow-time {
-    display: block;
-    font-family: var(--font-en);
-    font-weight: 800;
-    font-size: 20px;
-    line-height: 1;
-    color: var(--blue-500);
-  }
-  .flow-label {
-    display: block;
-    margin: 10px 0 10px;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-  }
-  .flow-desc {
-    font-size: 12.5px;
-    line-height: 1.95;
-    color: var(--ink-soft);
-  }
-  .flow-emph {
-    margin-top: 24px;
-    font-size: 14.5px;
-    line-height: 2;
-    color: var(--ink-soft);
-  }
-  .flow-emph em {
-    font-style: normal;
-    font-weight: 700;
-    color: var(--ink);
-    background: linear-gradient(transparent 68%, rgba(47, 107, 255, 0.18) 68%);
-  }
-
-  .variant-box {
-    margin-top: 44px;
-    background: var(--bg-alt);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 28px clamp(22px, 3vw, 34px);
-  }
-  .variant-box h4 {
-    font-size: 15.5px;
-    margin-bottom: 16px;
-  }
-  .variant-box ul {
-    list-style: none;
-    display: grid;
-    gap: 11px;
-  }
-  .variant-box li {
-    position: relative;
-    padding-left: 22px;
-    font-size: 13.5px;
-    line-height: 1.95;
-    color: var(--ink-soft);
-  }
-  .variant-box li::before {
-    content: '';
-    position: absolute;
-    left: 4px;
-    top: 11px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--cyan-400, var(--blue-500));
-  }
-  .variant-box strong {
-    color: var(--ink);
-  }
-
-  /* ── 対応ツール（navy背景） ───────────────────── */
-  .tool-group + .tool-group {
-    margin-top: 44px;
-  }
-  .tool-group:first-of-type {
-    margin-top: 44px;
-  }
-  .tool-group-head h3 {
-    color: #fff;
-    font-size: 16.5px;
-    letter-spacing: 0.03em;
-    margin-bottom: 8px;
-  }
-  .tool-group-head p {
-    font-size: 13px;
-    line-height: 1.95;
-    color: rgba(255, 255, 255, 0.6);
-  }
-  .tool-list {
-    display: grid;
-    gap: 12px;
-    margin-top: 20px;
-  }
-  .tool-item {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 18px;
-    padding: 17px 22px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.04);
-  }
-  .tool-name {
-    flex: 0 0 auto;
-    font-family: var(--font-en);
-    font-weight: 700;
-    font-size: 15.5px;
-    color: #fff;
-  }
-  .tool-desc {
-    flex: 1 1 260px;
-    font-size: 13.5px;
-    line-height: 1.85;
-    color: rgba(255, 255, 255, 0.72);
-  }
-  .tool-note {
-    margin-top: 40px;
-    font-size: 13.5px;
-    line-height: 2.05;
-    color: rgba(255, 255, 255, 0.65);
-    max-width: 760px;
-  }
-
-  /* ── 期待される効果 ──────────────────────────── */
-  .effect-band {
-    margin: 44px 0 40px;
-    border-radius: 18px;
-    border: 1px solid var(--line);
-  }
-  .effect-band img {
-    width: 100%;
-    aspect-ratio: 21 / 8;
-    object-fit: cover;
-    display: block;
-  }
-
-  .outcome-card {
-    padding: 28px clamp(20px, 3vw, 30px);
-  }
-  .outcome-role {
-    display: inline-block;
-    margin-bottom: 12px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: var(--blue-500);
-    background: rgba(47, 107, 255, 0.08);
-    border-radius: 999px;
-    padding: 5px 14px;
-  }
-  .outcome-card p {
-    font-size: 13.5px;
-    line-height: 2;
-    color: var(--ink-soft);
-  }
-
-  .metrics {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 14px;
-    margin-top: 32px;
-  }
-  .metric {
-    background: var(--bg-alt);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 22px 20px;
-  }
-  .metric h4 {
-    font-size: 14.5px;
-    margin-bottom: 10px;
-    line-height: 1.6;
-  }
-  .metric p {
-    font-size: 12.5px;
-    line-height: 1.95;
-    color: var(--ink-soft);
-  }
-  .metric-note {
-    margin-top: 26px;
-    font-size: 13.5px;
-    line-height: 2.05;
-    color: var(--ink-soft);
-    max-width: 780px;
-  }
-  .metric-note strong {
-    color: var(--ink);
-  }
-
-  /* 中盤CTA: 最下部のCtaBandより控えめにして、主役を奪わないようにする */
-  .mid-cta {
-    margin-top: 56px;
-    padding: 30px clamp(24px, 3vw, 40px);
-    background: var(--bg-alt);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px 32px;
-  }
-  .mid-cta-text {
-    flex: 1 1 380px;
-    font-size: 14.5px;
-    line-height: 2;
-    color: var(--ink-soft);
-  }
-
-  /* ── 講師 ───────────────────────────────────── */
-  .instructor {
-    display: grid;
-    grid-template-columns: 1.55fr 1fr;
-    gap: 32px;
-    align-items: start;
-    margin-top: 44px;
-  }
-  .instructor-role {
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: var(--blue-500);
-  }
-  .instructor-name {
-    margin: 10px 0 4px;
-    font-size: clamp(22px, 2.6vw, 28px);
-    letter-spacing: 0.04em;
-  }
-  .instructor-kana {
-    margin-bottom: 22px;
-    font-size: 12.5px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    color: var(--muted);
-  }
-  .instructor-body {
-    font-size: 14.5px;
-    line-height: 2.15;
-    color: var(--ink-soft);
-  }
-  .instructor-body + .instructor-body {
-    margin-top: 1.3em;
-  }
-  .instructor-body em {
-    font-style: normal;
-    font-weight: 700;
-    color: var(--ink);
-    background: linear-gradient(transparent 68%, rgba(47, 107, 255, 0.18) 68%);
-  }
-
-  /* 顔写真＋経歴表を縦に積む右カラム */
-  .instructor-photo {
-    border-radius: 16px;
-    border: 1px solid var(--line);
-    margin-bottom: 18px;
-  }
-  .instructor-photo img {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    object-position: center 32%;
-    display: block;
-  }
-
-  .instructor-facts {
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 26px clamp(20px, 2.5vw, 28px);
-  }
-  .instructor-facts .fact + .fact {
-    margin-top: 18px;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
-  }
-  .instructor-facts dt {
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--blue-500);
-    margin-bottom: 7px;
-  }
-  .instructor-facts dd {
-    font-size: 13.5px;
-    line-height: 1.95;
-    color: var(--ink-soft);
-  }
-
-  /* 登壇実績の実写。生成画像だと「架空のイベント写真」に見えるため実際の登壇写真を使う */
-  .talk-photos {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-top: 32px;
-  }
-  .talk-photo {
-    border-radius: 16px;
-    border: 1px solid var(--line);
-  }
-  .talk-photo img {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    display: block;
-  }
-  .talk-photo-cap {
-    margin-top: 14px;
-    font-size: 12.5px;
-    line-height: 1.9;
-    color: var(--muted);
-  }
-
-  /* 登壇実績: 主催者名を上に置き、どこに呼ばれたかが先に読めるようにする */
-  .talks {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 14px;
-    margin-top: 32px;
-  }
-  .talk {
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--blue-500);
-    border-radius: 14px;
-    padding: 24px 22px;
-  }
-  .talk-org {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--blue-500);
-    line-height: 1.7;
-    margin-bottom: 9px;
-  }
-  .talk-title {
-    font-size: 14.5px;
-    line-height: 1.7;
-    margin-bottom: 10px;
-  }
-  .talk-note {
-    font-size: 12.5px;
-    line-height: 1.95;
-    color: var(--ink-soft);
-  }
-  .talk-link {
-    margin-top: 12px;
-    font-size: 12.5px;
-    font-weight: 700;
-  }
-  .talk-link a {
-    color: var(--blue-500);
-    text-decoration: none;
-  }
-  .talk-link a:hover {
-    text-decoration: underline;
-  }
-
-  .instructor-why {
-    margin-top: 40px;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--blue-500);
-    border-radius: 16px;
-    padding: 28px clamp(22px, 3vw, 34px);
-  }
-  .instructor-why h3 {
-    font-size: 16px;
-    line-height: 1.6;
-    margin-bottom: 14px;
-  }
-  .instructor-why p {
-    font-size: 14px;
-    line-height: 2.1;
-    color: var(--ink-soft);
-  }
-  .instructor-why strong {
-    color: var(--ink);
-  }
-  .instructor-note {
-    margin-top: 24px;
-    font-size: 12.5px;
-    line-height: 1.95;
-    color: var(--muted);
-  }
-
-  .to-service {
-    margin-top: 36px;
-    text-align: center;
-  }
-  .to-service a {
-    font-weight: 700;
-    color: var(--blue-500);
-  }
-  .to-service a:hover {
-    text-decoration: underline;
-  }
-
-  .tag-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .tag-row.center {
-    justify-content: center;
-  }
-  .tag-row .tag {
-    background: rgba(47, 107, 255, 0.07);
-    border: 1px solid rgba(47, 107, 255, 0.28);
-    color: var(--blue-600, #2456c8);
-    border-radius: 999px;
-    padding: 8px 18px;
-    font-size: 13.5px;
-    font-weight: 600;
-  }
-  .logo-wrap {
-    margin-top: 44px;
-  }
-
-  /* ページ内ナビ: ヒーロー直下。長いページの入口として横並びで置く */
-  .page-nav {
-    border-bottom: 1px solid var(--line);
-    background: var(--bg);
-  }
-  .page-nav ul {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px 4px;
-    padding: 14px 0;
-  }
-  .page-nav a {
-    display: inline-block;
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink-soft);
-    text-decoration: none;
-    transition: background 0.2s ease, color 0.2s ease;
-  }
-  .page-nav a:hover {
-    background: rgba(47, 107, 255, 0.08);
-    color: var(--blue-500);
-  }
-
-  .case-mini {
-    padding: 0;
-    overflow: hidden;
-  }
-  .case-media img {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    display: block;
-  }
-  .case-body {
-    padding: 24px clamp(20px, 3vw, 28px) 28px;
-  }
-  .case-mini h3 {
-    font-size: 15.5px;
-    line-height: 1.7;
-    margin-bottom: 12px;
-    letter-spacing: 0.02em;
-  }
-  .case-mini p {
-    font-size: 13.5px;
-    line-height: 2;
-    color: var(--ink-soft);
-  }
-
-  /* 助成金セクションの視覚的な休符。navy背景に馴染むよう幅を抑えて中央に置く */
-  .subsidy-visual {
-    max-width: 460px;
-    margin: 40px auto 4px;
-  }
-  .subsidy-visual img {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 18px;
-  }
-
-  .section--navy .subsidy-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    padding: 28px clamp(20px, 3vw, 32px);
-  }
-  .section--navy .subsidy-card h3 {
-    color: #fff;
-    font-size: 16.5px;
-    margin-bottom: 10px;
-  }
-  .section--navy .subsidy-card p {
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 14px;
-    line-height: 2;
-  }
-  .subsidy-note {
-    margin-top: 22px;
-    font-size: 12.5px;
-    color: rgba(255, 255, 255, 0.55);
-  }
-
-  .faq-single {
-    max-width: 780px;
-    margin-inline: auto;
-  }
-  .faq details {
-    background: var(--bg-alt);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 4px 22px;
-  }
-  .faq details + details {
-    margin-top: 12px;
-  }
-  .faq summary {
-    cursor: pointer;
-    font-weight: 700;
-    font-size: 14.5px;
-    padding: 16px 0;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .faq summary::-webkit-details-marker {
-    display: none;
-  }
-  .faq summary::before {
-    content: 'Q';
-    font-family: var(--font-en);
-    font-weight: 800;
-    color: var(--blue-500);
-    flex-shrink: 0;
-  }
-  .faq details p {
-    padding: 0 0 18px 26px;
-    font-size: 14px;
-    line-height: 2;
-    color: var(--ink-soft);
-  }
-
-  /* 回答内から関連記事へ送る導線。回答本文の直後に続くため上の余白を詰める */
-  .faq details p.faq-link {
-    padding-top: 0;
-    margin-top: -10px;
-  }
-
-  .faq details p.faq-link a {
-    font-weight: 700;
-    color: var(--blue-500);
-    text-decoration: none;
-  }
-
-  .faq details p.faq-link a:hover {
-    text-decoration: underline;
-  }
-
-  /* 120分の内訳は5列固定だと窮屈になるため、中間幅で2段に折る */
-  @media (max-width: 900px) {
-    .flow-line {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .instructor {
-      grid-template-columns: 1fr;
-      gap: 28px;
-    }
-    /* 1カラムになると顔写真が全幅まで伸びて主張しすぎるため、
-       プロフィール写真らしい大きさに絞って正方形に切る */
-    .instructor-photo {
-      max-width: 180px;
-      margin-inline: auto;
-    }
-    .instructor-photo img {
-      aspect-ratio: 1 / 1;
-    }
-    .lesson {
-      grid-template-columns: 150px 1fr;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .lead-copy {
-      line-height: 2.05;
-    }
-    /* スマホでは横並びだと画像も本文も潰れるため、画像を上に回す */
-    .lesson {
-      grid-template-columns: 1fr;
-    }
-    .lesson-media img {
-      min-height: 0;
-      aspect-ratio: 16 / 9;
-    }
-    .effect-band img {
-      aspect-ratio: 16 / 9;
-    }
-    .talk-photos {
-      grid-template-columns: 1fr;
-    }
-    .page-nav ul {
-      justify-content: flex-start;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    .page-nav ul::-webkit-scrollbar {
-      display: none;
-    }
-    .page-nav a {
-      white-space: nowrap;
-    }
-    .flow-line {
-      grid-template-columns: 1fr;
-    }
-    .metrics {
-      grid-template-columns: 1fr;
-    }
-    /* 縦並びに切り替えると flex-basis が「高さ」として効いてしまい、
-       説明文の下に260px分の空白が出るため、ここで基準値を戻す */
-    .tool-item {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 6px;
-      padding: 18px 20px;
-    }
-    .tool-desc {
-      flex: 0 1 auto;
-    }
+  .course { border-top: 3px solid #2f6cdc; background: white; padding: clamp(21px,2vw,30px); border-radius: 2px 2px 13px 13px; }
+  .course span, .curriculum span, .role { font-size: 14px; font-weight: 700; color: #174eb7; }
+  .course h3 { margin-top: 10px; }
+  .curriculum { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 46px; }
+  .curriculum li { border-top: 1px solid #cbd9ef; display: grid; grid-template-columns: 75px 1fr; gap: 20px; padding-block: 25px; }
+  .curriculum img { border-radius: 12px; }
+  .curriculum h3 { margin-top: 4px; font-size: 18px; }
+  .curriculum p { margin: 10px 0; font-size: 15px; }
+  .curriculum strong { color: #174caa; font-size: 14px; display: flex; gap: 6px; }
+  .curriculum :global(svg) { margin-top: 4px; }
+  .subheading { margin: 24px 0 18px; }
+  .lesson { display: grid; grid-template-columns: repeat(5,1fr); background: #fff; border-radius: 12px; padding-block: 20px; text-align: center; }
+  .lesson li { display: grid; gap: 6px; font-size: 14px; font-weight: bold; }
+  .lesson li + li { border-left: 1px solid var(--line); }
+  .lesson b { color: var(--blue-500); font-size: 21px; }
+  .lesson li:nth-child(3) b { color: white; background-color: #1444a9; border-radius: 6px; margin: auto; padding-inline: 24px; }
+  #instructor .columns { align-items: center; grid-template-columns: .68fr 1.32fr; }
+  .portrait img { width: 100%; max-width: 320px; border-radius: var(--radius); margin: auto; }
+  .practice { display: grid; grid-template-columns: .85fr 1.15fr; gap: 6vw; }
+  .practice h3 { margin-bottom: 22px; }
+  .stack { padding: clamp(22px,2.7vw,40px); background: #f4f8fe; margin: 0; border-radius: 12px; }
+  .stack dt { color: var(--navy-700); margin-bottom: 6px; }
+  .stack > div + div { border-top: 1px solid #d1ddee; margin-top: 16px; padding-top: 16px; }
+  @media (max-width: 940px) {
+    .curriculum, .practice { grid-template-columns: minmax(0,1fr); }
+    .curriculum li { grid-template-columns: 68px 1fr; gap: 15px; }
+  }
+  @media (max-width: 760px) {
+    #instructor .columns { grid-template-columns: auto; }
+    .portrait img { width: 188px; }
+    .lesson { grid-template-columns: auto; text-align: left; padding: 8px 23px; }
+    .lesson li { display: flex; gap: 20px; align-items: center; padding: 7px 0; }
+    .lesson li + li { border-left: none; border-top: 1px solid var(--line); }
+    .lesson b, .lesson li:nth-child(3) b { margin: 0; padding-inline: 12px; font-size: 17px; }
+    .curriculum li { display: block; }
+    .curriculum img { width: 54px; float: right; margin: 0 0 10px 13px; }
   }
 </style>

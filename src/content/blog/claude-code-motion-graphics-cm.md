@@ -73,7 +73,7 @@ Claude Code がグラフィックを作る方法で有名なものは2つあり�
 
 たとえるなら、HyperFrames は1点ものを作り込む職人さん、Remotion は同じ型で何本も作る工場です。今回のようなCMは HyperFrames、YouTube の編集の繰り返しや、同じエフェクトを何度も使うときは Remotion が向いています。
 
-| | HyperFrames | Remotion |
+| 比較項目 | HyperFrames | Remotion |
 |---|---|---|
 | 向いているもの | 1本を作り込む（会社のPR） | 同じ型を繰り返す（YouTube編集） |
 | 作り | ホームページと同じ仕組み（HTML） | プログラムの部品（React） |
