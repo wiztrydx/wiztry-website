@@ -21,30 +21,31 @@ export const STATS = [
   { value: 12, unit: '業種', label: '支援実績のある分野', note: '※導入実績ページの分類' },
 ];
 
-// 掲載許可取得済みのクライアントロゴ（ロゴ一覧シート由来）
-// shape: ロゴの縦横比クラス（wide=横長ワードマーク / square=正方形 / mid=中間）表示サイズの最適化に使う
+// 研修・導入支援先のロゴ。掲載範囲はロゴ台帳と個別の了承を照合して更新する。
+// 先頭の2社は各段の開始時に表示。実績一覧だけに載せる企業には listOnly を付ける。
 export const CLIENTS = [
-  { slug: 'kumamoto-toyota', name: '熊本トヨタ自動車株式会社', logoText: '熊本トヨタホールディングス', shape: 'wide' },
-  { slug: 'shirasagi-denki', name: '白鷺電気工業株式会社', shape: 'wide' },
-  { slug: 'kumanichi-kokokusha', name: '株式会社熊日広告社', shape: 'wide' },
-  { slug: 'libwork', name: '株式会社Lib Work', shape: 'wide' },
-  { slug: 'shinsan-jutaku', name: '新産住拓株式会社', shape: 'mid' },
-  { slug: 'kosugi-fudosan', name: 'コスギ不動産', shape: 'wide' },
-  { slug: 'meiwa-fudosan', name: '明和不動産株式会社', shape: 'wide' },
-  { slug: 'iwata', name: '株式会社岩田コーポレーション', shape: 'wide' },
-  { slug: 'lontz-group', name: 'ロンツグループ', shape: 'square' },
-  { slug: 'hisano', name: '株式会社ヒサノ', shape: 'wide' },
-  { slug: 'yonezawa', name: '株式会社ヨネザワ', shape: 'mid' },
-  { slug: 'kaneryo', name: 'カネリョウ海藻株式会社', shape: 'square' },
-  { slug: 'nihon-shiki', name: '日本紙器株式会社', shape: 'square' },
-  { slug: 'nanei-kaihatsu', name: '株式会社南栄開発', shape: 'wide' },
-  { slug: 'aoyagi', name: '有限会社青柳', shape: 'square' },
-  { slug: 'carepark', name: 'ケアパーク株式会社', shape: 'wide' },
-  { slug: 'medicare-iyashi', name: 'メディケア癒しグループ', shape: 'wide' },
-  { slug: 'hiko-dental', name: 'ヒコデンタルクリニック', shape: 'square' },
-  { slug: 'do-project', name: '株式会社ドゥプロジェクト', shape: 'mid' },
-  { slug: 'alma', name: 'ALMA株式会社', shape: 'square' },
-  { slug: 'vietnam-trading', name: 'ベトナムトレーディング株式会社', shape: 'wide' },
+  { file: 'higobank.svg', name: '株式会社肥後銀行', shape: 'mid' },
+  { file: 'higin-business-education.svg', name: '肥銀ビジネス教育株式会社', shape: 'long' },
+  { file: 'shinsan-jutaku.webp', name: '新産住拓株式会社', shape: 'mid' },
+  { file: 'kosugi-fudosan.webp', name: '株式会社コスギ不動産ホールディングス', shape: 'wide' },
+  { file: 'kaneryo.webp', name: 'カネリョウ海藻株式会社', shape: 'square' },
+  { file: 'nihon-shiki.webp', name: '日本紙器株式会社', shape: 'square' },
+  { file: 'nanei-kaihatsu.webp', name: '株式会社南栄開発', shape: 'wide' },
+  { file: 'do-project.webp', name: '株式会社ドゥプロジェクト', shape: 'mid' },
+  { file: 'hiko-dental.webp', name: 'ヒコデンタルクリニック', shape: 'square' },
+  { file: 'lontz-group.webp', name: 'ロンツグループ', shape: 'square' },
+  { file: 'carepark.webp', name: 'ケアパーク株式会社', shape: 'wide' },
+  { file: 'medicare-iyashi.webp', name: 'メディケア癒しグループ', shape: 'wide' },
+  { file: 'iwata.webp', name: '株式会社岩田コーポレーション', shape: 'wide' },
+  { file: 'kumanichi-kokokusha.webp', name: '株式会社熊日広告社', shape: 'wide' },
+  { file: 'shirasagi-denki.webp', name: '白鷺電気工業株式会社', shape: 'wide' },
+  { file: 'meiwa-fudosan.webp', name: '株式会社明和不動産', shape: 'wide' },
+  { file: 'libwork.webp', name: '株式会社Lib Work', shape: 'wide' },
+  { file: 'kumamoto-toyota.webp', name: '熊本トヨタホールディングス株式会社', shape: 'long', listOnly: true },
+  { file: 'hisano.webp', name: '株式会社ヒサノ', shape: 'wide', listOnly: true },
+  { file: 'aoyagi.webp', name: '有限会社青柳', shape: 'square', listOnly: true },
+  { file: 'alma.webp', name: 'ALMA株式会社', shape: 'square', listOnly: true },
+  { file: 'vietnam-trading.webp', name: 'ベトナムトレーディング株式会社', shape: 'wide', listOnly: true },
 ] as const;
 
 export const INDUSTRIES = [

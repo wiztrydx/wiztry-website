@@ -16,7 +16,7 @@ export default function publicImages() {
         function dimensions(src) {
           if (!src?.startsWith('/') || src.startsWith('//')) return;
           const path = resolve(root, '.' + decodeURIComponent(new URL(src, 'https://wiztrydx.com').pathname));
-          if (!path.startsWith(resolve(root) + sep) || !/\.(?:webp|png|jpe?g|avif|gif)$/i.test(path)) return;
+          if (!path.startsWith(resolve(root) + sep) || !/\.(?:webp|png|jpe?g|avif|gif|svg)$/i.test(path)) return;
           if (!images.has(path)) {
             images.set(path, sharp(path).metadata().then(({ width, height }) => ({ width, height })));
           }

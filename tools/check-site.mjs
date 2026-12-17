@@ -11,6 +11,8 @@ const read = f => readFileSync(join(root, f), 'utf8');
 const sitemap = new Set(Array.from(read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1]));
 const pages = new Map(), links = [], titles = new Set(), descriptions = new Set();
 let articles = 0, objects = 0, redirects = 0;
+const clientLogos = new Map([['/', new Map()], ['/works/', new Map()]]);
+let logoTracks = 0;
 
 function visit(node, collect) {
   if (node.tagName) collect(node.tagName, Object.fromEntries(node.attrs.map(a => [a.name, a.value])), node);
@@ -46,6 +48,7 @@ for (const rel of readdirSync(root, { recursive: true })) {
       if (attrs['http-equiv']?.toLowerCase() === 'refresh') refresh = true;
       meta.set(attrs.name ?? attrs.property, attrs.content);
     }
+    if (path === '/' && attrs.class?.split(' ').includes('marquee-track')) logoTracks++;
     if (tag === 'form') forms.push(attrs);
     if (tag === 'a') {
       if (attrs.href?.startsWith('/contact/')) contact = true;
@@ -54,6 +57,17 @@ for (const rel of readdirSync(root, { recursive: true })) {
     }
     if (tag === 'img') {
       check('alt' in attrs, path, '画像のalt未設定 ' + attrs.src);
+      const logos = clientLogos.get(path);
+      if (logos && attrs.src?.startsWith('/clients/')) {
+        const list = el.parentNode?.parentNode;
+        const copy = list?.attrs?.some(a => a.name === 'aria-hidden' && a.value === 'true');
+        if (copy) {
+          check(attrs.alt === '', path, 'ループ用の複製に代替テキストがあります');
+        } else {
+          check(attrs.alt?.trim() && !logos.has(attrs.src), path, '企業名の欠落またはロゴの重複 ' + attrs.src);
+          logos.set(attrs.src, attrs.alt);
+        }
+      }
       if (attrs.src?.startsWith('/')) {
         check(+attrs.width > 0 && +attrs.height > 0, path, '画像の寸法なし ' + attrs.src);
         links.push([path, attrs.src]);
@@ -84,6 +98,12 @@ for (const rel of readdirSync(root, { recursive: true })) {
     forms[0].action === 'https://formsubmit.co/info@wiztrydx.com', path, '送信先またはフォーム数を確認');
   if (path.startsWith('/blog/') && path !== '/blog/') articles++;
   pages.set(path, ids);
+}
+
+// トップで流すロゴは実績一覧と社名・画像を一致させる。一覧だけの掲載もある。
+check(logoTracks === 2 && clientLogos.get('/').size > 0, '/', '実績ロゴの2段表示を確認');
+for (const [src, name] of clientLogos.get('/')) {
+  check(clientLogos.get('/works/').get(src) === name, '/works/', '実績ロゴがトップと不一致 ' + src);
 }
 
 for (const [page, link] of links) {

@@ -263,20 +263,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .logo--mid img { max-height: 74px; max-width: 74%; }
 .logo--square img { max-height: 96px; max-width: 62%; }
 
-/* Marquee (top page) */
-.marquee { overflow: hidden; position: relative; }
-.marquee::before, .marquee::after {
-  content: ""; position: absolute; top: 0; bottom: 0; width: 90px; z-index: 2; pointer-events: none;
-}
-.marquee::before { left: 0; background: linear-gradient(90deg, var(--bg-alt), transparent); }
-.marquee::after { right: 0; background: linear-gradient(-90deg, var(--bg-alt), transparent); }
-.marquee-track { display: flex; gap: 16px; width: max-content; animation: marquee 46s linear infinite; }
-.marquee-track--rev { animation-direction: reverse; animation-duration: 56s; }
-.marquee-track .logo-cell { width: 216px; flex: none; }
-.marquee:hover .marquee-track { animation-play-state: paused; }
-.marquee { touch-action: pan-y; } /* マーキー上でも縦スクロールは通す */
-@keyframes marquee { to { transform: translateX(-50%); } }
-
 /* ---------- Flow / timeline ---------- */
 .flow { display: grid; gap: 0; }
 .flow-step { display: grid; grid-template-columns: 72px 1fr; gap: 20px; position: relative; padding-bottom: 34px; }

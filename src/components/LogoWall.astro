@@ -1,61 +1,185 @@
 ---
 import { CLIENTS } from '../data/site';
+import ActionIcon from './ActionIcon.astro';
 
 interface Props {
-  /** marquee: トップ用の流れる2段表示 / grid: 一覧グリッド */
   mode?: 'grid' | 'marquee';
 }
 const { mode = 'grid' } = Astro.props;
-
-const half = Math.ceil(CLIENTS.length / 2);
-const rowA = CLIENTS.slice(0, half);
-const rowB = CLIENTS.slice(half);
+const featured = CLIENTS.filter(c => !('listOnly' in c && c.listOnly));
+const rows = [0, 1].map(i => featured.filter((_, j) => j % 2 === i));
 ---
 
-<script>
-  // マーキーはCSSアニメ駆動（全環境で確実）。タッチ中だけ一時停止する最小限の制御のみ行う。
-  // ※過去の教訓: JSでscrollLeftを書く自走方式は、iOSの挙動差やscrollイベント自己発火で壊れる
-  function initMarqueeTouchPause() {
-    document.querySelectorAll<HTMLElement>('.marquee:not([data-mq])').forEach((mq) => {
-      mq.dataset.mq = '1';
-      const track = mq.querySelector<HTMLElement>('.marquee-track');
-      if (!track) return;
-      const pause = () => { track.style.animationPlayState = 'paused'; };
-      const resume = () => { track.style.animationPlayState = 'running'; };
-      mq.addEventListener('touchstart', pause, { passive: true });
-      mq.addEventListener('touchend', resume, { passive: true });
-      mq.addEventListener('touchcancel', resume, { passive: true });
-    });
-  }
-  initMarqueeTouchPause();
-  document.addEventListener('astro:page-load', initMarqueeTouchPause);
-</script>
-
-{/* ロゴ画像はlazyにしない: グリッドはセルごとの遅延ポップインで壊れて見え、
-    マーキーは横流れで次々ビューポートに入るため流れの途中でポップインする。
-    計250KB弱と軽量なので先読みが正解。revealもセル個別ではなくグリッド全体に1回。 */}
-{
-  mode === 'grid' ? (
-    <ul class="logo-grid reveal">
-      {CLIENTS.map((c) => (
-        <li class:list={['logo-cell', `logo--${c.shape}`]} title={c.name}>
-          <img src={`/clients/${c.slug}.webp`} alt={'logoText' in c ? c.logoText + 'のロゴ' : c.name} loading="lazy" decoding="async" />
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <div>
-      {[rowA, rowB].map((row, i) => (
-        <div class="marquee" style={i === 1 ? 'margin-top:16px' : ''}>
-          <div class:list={['marquee-track', { 'marquee-track--rev': i === 1 }]}>
-            {[...row, ...row].map((c) => (
-              <div class:list={['logo-cell', `logo--${c.shape}`]} title={c.name}>
-                <img src={`/clients/${c.slug}.webp`} alt={'logoText' in c ? c.logoText + 'のロゴ' : c.name} loading="lazy" decoding="async" />
-              </div>
-            ))}
-          </div>
+{mode === 'grid' ? (
+  <ul class="logo-grid reveal">
+    {CLIENTS.map(c => (
+      <li class:list={['logo-cell', `logo--${c.shape}`]} title={c.name}>
+        <img src={`/clients/${c.file}`} alt={c.name} loading="lazy" decoding="async" />
+      </li>
+    ))}
+  </ul>
+) : (
+  <section id="clients" class="clients" aria-labelledby="clients-title">
+    <div class="clients-head">
+      <h2 id="clients-title">主な研修・導入実績</h2>
+      <a href="/works/#clients">一覧を見る<ActionIcon name="arrow" /></a>
+      <label class="playback" title="自動スクロールの一時停止・再生">
+        <input type="checkbox" role="switch" aria-label="企業ロゴの自動スクロール" autocomplete="off" checked />
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+          <path class="pause" d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/>
+          <path class="play" d="M5.5 3.5 16 10 5.5 16.5z"/>
+        </svg>
+      </label>
+    </div>
+    <div class="marquee">
+      {rows.map(row => (
+        <div class="marquee-track" style={`--duration:${row.length * 6}s`}>
+          {/* 余白を含む同幅のリスト2組でちょうど1周。複製は読み上げない。 */}
+          {[false, true].map(copy => (
+            <ul aria-hidden={copy ? 'true' : undefined}>
+              {row.map(c => (
+                <li class={`client--${c.shape}`} title={c.name}>
+                  <img src={`/clients/${c.file}`} alt={copy ? '' : c.name} decoding="async" fetchpriority="low" />
+                </li>
+              ))}
+            </ul>
+          ))}
         </div>
       ))}
     </div>
-  )
-}
+  </section>
+)}
+
+<script>
+  // 画面外では位置を保って休止する。再生スイッチとループはJSなしでも動作する。
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.toggleAttribute('data-offscreen', !entry.isIntersecting);
+  });
+  function observeLogos() {
+    const wall = document.querySelector('.marquee');
+    if (wall) observer.observe(wall);
+  }
+  observeLogos();
+  document.addEventListener('astro:page-load', observeLogos);
+  document.addEventListener('astro:before-swap', () => observer.disconnect());
+</script>
+
+<style>
+  .logo--long { padding-inline: 9px; }
+  .logo--long img { max-width: 100%; max-height: 64px; }
+  .clients {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    max-width: 1960px;
+    margin-inline: auto;
+    padding-block: clamp(16px, 1.4vw, 24px);
+    padding-left: clamp(32px, 4.4vw, 82px);
+  }
+  .clients-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    margin-right: clamp(14px, 1.7vw, 32px);
+  }
+  .clients-head h2 {
+    grid-column: 1 / -1;
+    font-size: clamp(16px, 1.3vw, 21px);
+    color: var(--navy-800);
+    letter-spacing: .035em;
+  }
+  .clients-head a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--blue-500);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .clients-head a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .playback {
+    position: relative;
+    display: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--navy-700);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .playback input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .playback:focus-within { outline: 2px solid var(--blue-500); outline-offset: 2px; }
+  .playback:hover { background: var(--bg-alt); }
+  .playback input:checked + svg .play, .playback input:not(:checked) + svg .pause { display: none; }
+  @media (max-width: 960px) {
+    .clients { display: flex; flex-direction: column; gap: 6px; padding: 14px 0; }
+    .clients-head { display: flex; align-items: center; gap: 8px; width: 100%; padding-inline: 4vw; margin: 0; }
+    .clients-head h2 { margin-right: auto; letter-spacing: 0; font-size: clamp(14px, 4vw, 18px); }
+    .clients-head a { font-size: 13px; gap: 3px; }
+    .clients-head a :global(svg) { width: 16px; }
+    .playback { flex: none; }
+  }
+
+  /* 動きを減らす設定や未対応の環境では、全社を1回ずつ折り返して表示。 */
+  .marquee {
+    --space: clamp(16px, 1.55vw, 28px);
+    --height: clamp(68px, 6vw, 88px);
+    --cell: clamp(155px, 14.35vw, 236px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 1840px;
+    margin-inline: auto;
+  }
+
+  .marquee-track, .marquee ul { display: contents; }
+  .marquee ul[aria-hidden] { display: none; }
+  .marquee li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    width: min(50%, var(--cell));
+    height: var(--height);
+    padding-inline: var(--space);
+  }
+  .marquee img { width: 100%; height: calc(var(--height) * .6); object-fit: contain; }
+  .client--mid img, .client--square img { height: calc(var(--height) * .74); }
+
+  @keyframes travel { to { transform: translateX(-50%); } }
+  @supports selector(:has(*)) and (width: 1cqw) {
+    @media (prefers-reduced-motion: no-preference) {
+      .playback { display: grid; }
+      @media (max-width: 960px) { .marquee { order: -1; } }
+      .marquee {
+        display: block;
+        overflow: hidden;
+        container-type: inline-size;
+        --fade: clamp(14px, 4.5vw, 88px);
+        mask-image: linear-gradient(to right, transparent, black var(--fade), black calc(100% - var(--fade)), transparent);
+      }
+      .marquee-track { display: flex; width: max-content; animation: travel var(--duration) linear infinite; }
+      .marquee-track + .marquee-track { animation-direction: reverse; }
+      .marquee ul, .marquee ul[aria-hidden] { display: flex; flex-wrap: nowrap; min-width: 100cqw; }
+      .marquee li { flex: 1 0 auto; width: var(--cell); min-width: 0; }
+      .marquee .client--long { width: calc(var(--cell) * 1.22); }
+      .marquee .client--square { width: calc(var(--cell) * .71); }
+      /* 画面幅に合わせて先頭2社の前にロゴを回し、流れ始めに両社が見えるようにする。 */
+      .marquee-track:first-child li:last-child { order: -1; }
+      .clients:has(input:not(:checked)) .marquee-track,
+      .marquee[data-offscreen] .marquee-track,
+      .marquee:active .marquee-track { animation-play-state: paused; }
+      @media (hover: hover) and (pointer: fine) {
+        .marquee:hover .marquee-track { animation-play-state: paused; }
+      }
+      @media (min-width: 768px) {
+        .marquee-track li:nth-last-child(2) { order: -2; }
+      }
+      @media (min-width: 1280px) {
+        .marquee-track li:nth-last-child(3) { order: -3; }
+      }
+    }
+  }
+</style>
