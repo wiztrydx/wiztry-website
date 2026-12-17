@@ -100,8 +100,9 @@ for (const rel of readdirSync(root, { recursive: true })) {
   pages.set(path, ids);
 }
 
-// トップで流すロゴは実績一覧と社名・画像を一致させる。一覧だけの掲載もある。
+// トップで流すロゴと実績一覧の社名・画像を一致させる。
 check(logoTracks === 2 && clientLogos.get('/').size > 0, '/', '実績ロゴの2段表示を確認');
+check(clientLogos.get('/').size === clientLogos.get('/works/').size, '/', '実績一覧とロゴ件数が不一致');
 for (const [src, name] of clientLogos.get('/')) {
   check(clientLogos.get('/works/').get(src) === name, '/works/', '実績ロゴがトップと不一致 ' + src);
 }

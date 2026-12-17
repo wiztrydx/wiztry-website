@@ -6,8 +6,7 @@ interface Props {
   mode?: 'grid' | 'marquee';
 }
 const { mode = 'grid' } = Astro.props;
-const featured = CLIENTS.filter(c => !('listOnly' in c && c.listOnly));
-const rows = [0, 1].map(i => featured.filter((_, j) => j % 2 === i));
+const rows = [0, 1].map(i => CLIENTS.filter((_, j) => j % 2 === i));
 ---
 
 {mode === 'grid' ? (
@@ -65,6 +64,8 @@ const rows = [0, 1].map(i => featured.filter((_, j) => j % 2 === i));
 </script>
 
 <style>
+  .logo--extra { grid-column: span 2; aspect-ratio: 10.5 / 3; }
+  .logo--extra img { width: 94%; max-height: 50px; }
   .logo--long { padding-inline: 9px; }
   .logo--long img { max-width: 100%; max-height: 64px; }
   .clients {
@@ -145,6 +146,7 @@ const rows = [0, 1].map(i => featured.filter((_, j) => j % 2 === i));
     height: var(--height);
     padding-inline: var(--space);
   }
+  .marquee .client--extra { width: min(100%, calc(var(--cell) * 1.64)); }
   .marquee img { width: 100%; height: calc(var(--height) * .6); object-fit: contain; }
   .client--mid img, .client--square img { height: calc(var(--height) * .74); }
 
@@ -164,10 +166,11 @@ const rows = [0, 1].map(i => featured.filter((_, j) => j % 2 === i));
       .marquee-track + .marquee-track { animation-direction: reverse; }
       .marquee ul, .marquee ul[aria-hidden] { display: flex; flex-wrap: nowrap; min-width: 100cqw; }
       .marquee li { flex: 1 0 auto; width: var(--cell); min-width: 0; }
+      .marquee .client--extra { width: calc(var(--cell) * 1.64); }
       .marquee .client--long { width: calc(var(--cell) * 1.22); }
       .marquee .client--square { width: calc(var(--cell) * .71); }
       /* 画面幅に合わせて先頭2社の前にロゴを回し、流れ始めに両社が見えるようにする。 */
-      .marquee-track:first-child li:last-child { order: -1; }
+      .marquee-track:first-child li:nth-child(3) { order: -1; }
       .clients:has(input:not(:checked)) .marquee-track,
       .marquee[data-offscreen] .marquee-track,
       .marquee:active .marquee-track { animation-play-state: paused; }
@@ -175,10 +178,10 @@ const rows = [0, 1].map(i => featured.filter((_, j) => j % 2 === i));
         .marquee:hover .marquee-track { animation-play-state: paused; }
       }
       @media (min-width: 768px) {
-        .marquee-track li:nth-last-child(2) { order: -2; }
+        .marquee-track li:nth-child(4) { order: -3; }
       }
       @media (min-width: 1280px) {
-        .marquee-track li:nth-last-child(3) { order: -3; }
+        .marquee-track:first-child li:nth-child(2), .marquee-track:last-child li:nth-child(5) { order: -2; }
       }
     }
   }
