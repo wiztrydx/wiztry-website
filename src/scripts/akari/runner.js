@@ -78,6 +78,7 @@ export class Runner {
     }
     else {
       st = stage(this.p, t, tall, this.m);
+      if (s.g > 0) { st.white = clamp(s.g / .34); st.cam.fov *= 1 - .16 * st.white * st.white; } // 朝の光が満ちる。光へ向かって、少し進む
       // 数字は 100 → 4.8 → 300 と順番に組み替える
       if (st.morph > .35) { this.f0 ??= now; } else if (st.morph < .02) this.f0 = null;
       const c = this.f0 && !s.hold ? (now - this.f0) / 1000 : 0, step = 4.2, i = Math.floor(c / step) % 3, f = smooth(0, 1, (c % step - (step - 1.2)) / 1.2);

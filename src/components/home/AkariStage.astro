@@ -1,8 +1,9 @@
 ---
-// トップページの冒頭。スクロールに合わせて、夜の熊本 → 県全体 → 数字 → 阿蘇の朝へ進む。
+// トップページの冒頭。スクロールに合わせて、夜の熊本 → 県全体 → 数字 → 阿蘇の朝へ進み、朝の光が画面に満ちて、ロゴの場面（Finale.astro）になる。
 // 3Dが使えない環境では同じ場面の静止画、動きを減らす設定とJSなしでは縦に並べて見せる。
 import ActionIcon from '../ActionIcon.astro';
 import GuideLink from '../GuideLink.astro';
+import Finale from './Finale.astro';
 import { STATS } from '../../data/site';
 
 const labels = ['', '研修満足度', '研修・セミナー登壇'];
@@ -86,26 +87,32 @@ const still = (k: string) => ({ wide: `/akari/${k}-w.webp`, tall: `/akari/${k}-t
         </button>
       </div>
     </div>
+    <i class="flood" aria-hidden="true"></i>
+    <Finale />
   </div>
+  <i class="rise" data-rise aria-hidden="true"></i>
 </section>
-<noscript><style>.akari{--len:0px!important}</style></noscript>
+<noscript><style>.akari{--len:0px!important;--rise:0px!important}</style></noscript>
 
 <script>
   import '../../scripts/akari/client.js';
 </script>
 
 <style is:global>
-  .akari { --lamp: #ffd08a; --len: 215vh; position: relative; height: calc(100vh + var(--len)); height: calc(100lvh + var(--len)); background: #040b1b; color: #fff; }
+  .akari { --lamp: #ffd08a; --len: 215vh; --rise: 165vh; position: relative; height: calc(100vh + var(--len) + var(--rise)); height: calc(100lvh + var(--len) + var(--rise)); background: #040b1b; color: #fff; }
   .akari .pin { position: sticky; top: 0; height: 100vh; height: 100lvh; max-height: 1500px; overflow: hidden; isolation: isolate; }
   .akari .view { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
   .akari .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .akari .still--a { object-position: 62% 50%; }
   .akari .later { display: none; }
   .akari .shade, .akari .shade::before, .akari .shade::after { position: absolute; inset: 0; z-index: 1; }
-  .akari .shade { background: linear-gradient(180deg, #030a19a8, transparent 15%); }
+  .akari .shade { background: linear-gradient(180deg, #030a19a8, transparent 15%); opacity: calc(1 - var(--gone, 0)); }
   .akari .shade::before { content: ""; background: linear-gradient(90deg, #030a19c4, #030a1975 28%, transparent 56%); opacity: var(--left, 1); }
   .akari .shade::after { content: ""; background: linear-gradient(0deg, #030a19d4, #030a1966 22%, transparent 42%); opacity: var(--low, .6); }
-  .akari .front { position: absolute; inset: 0 0 auto; height: 100vh; height: 100dvh; max-height: 1500px; }
+  .akari .front { position: absolute; inset: 0 0 auto; height: 100vh; height: 100dvh; max-height: 1500px; opacity: calc(1 - var(--gone, 0)); }
+  /* --rise は、朝の光が満ちてからロゴの場面が終わるまでの長さ。flood は画面に満ちる光で、ロゴの場面の始まりと同じ色 */
+  .akari .rise { position: absolute; left: 0; bottom: 0; width: 1px; height: var(--rise); visibility: hidden; }
+  .akari .flood { position: absolute; inset: 0; z-index: 2; background: radial-gradient(circle farthest-corner at 52% 52%, #f5fcff 35%, #7fd0ff); opacity: var(--flood, 0); pointer-events: none; }
   .akari .beat { position: absolute; inset: 0; opacity: var(--o, 0); pointer-events: none; }
   .akari .beat--a { --o: 1; }
   .akari .beat.is-on { pointer-events: auto; }
@@ -175,7 +182,7 @@ const still = (k: string) => ({ wide: `/akari/${k}-w.webp`, tall: `/akari/${k}-t
     .akari .names li { font-size: 13px; }
   }
   @media (max-aspect-ratio: 1/1) {
-    .akari { --len: 190vh; }
+    .akari { --len: 190vh; --rise: 150vh; }
     .akari .still--a { object-position: 47.5% 50%; }
     .akari .shade::before { background: linear-gradient(180deg, #030a19d9, #030a19a6 34%, transparent 60%); }
     .akari .shade::after { background: linear-gradient(0deg, #030a19eb, #030a19a6 26%, transparent 50%); }
@@ -211,7 +218,8 @@ const still = (k: string) => ({ wide: `/akari/${k}-w.webp`, tall: `/akari/${k}-t
   @media (prefers-reduced-motion: reduce), (scripting: none) {
     .akari { height: auto; }
     .akari .pin { position: relative; height: auto; max-height: none; }
-    .akari .front { position: static; height: auto; max-height: none; }
+    .akari .front { position: relative; inset: auto; height: auto; max-height: none; }
+    .akari :is(.flood, .rise) { display: none; }
     .akari .view { height: min(100svh, 900px); inset: 0 0 auto; }
     .akari .beat { position: relative; inset: auto; --o: 1; opacity: 1; pointer-events: auto; min-height: 62svh; display: grid; isolation: isolate; }
     .akari .beat > .wide { width: 100%; transform: none; }

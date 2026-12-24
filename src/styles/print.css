@@ -26,7 +26,7 @@
   .akari .front { height: 100% !important; }
   .akari .beat--a { opacity: 1 !important; }
   .akari .beat--a > .wide { transform: none !important; justify-content: flex-start !important; padding-top: 14mm !important; }
-  .akari .beat:not(.beat--a), .akari .names, .akari .foot, .akari .actions { display: none !important; }
+  .akari .beat:not(.beat--a), .akari .names, .akari .foot, .akari .actions, .akari .flood, .akari .finale { display: none !important; }
   .akari .numbers { opacity: 1 !important; transform: none !important; }
   .akari .numbers li { opacity: 1 !important; }
 

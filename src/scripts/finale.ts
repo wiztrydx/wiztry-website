@@ -1,7 +1,9 @@
-// トップの一番最後。講演の会場から光の粒が立ちのぼり、集まってロゴになり、青い光が走り抜ける。
+// トップの冒頭の締めくくり。朝の光が満ちたあと、その中から講演の会場が現れ、光の粒が立ちのぼり、集まってロゴになり、青い光が走り抜ける。
+// 進み具合は akari/rise.ts から読む（スクロールの位置は、client.js が一度だけ測る）。
 // 写真は明るさだけの板（左＝暗い会場、右＝光を受ける所）で持ち、色と光はここで付ける。動きは5秒ほどで終わり、止まったら描くのもやめる。
 // WebGLが使えないとき・動きを減らす設定・通信量の節約では、CSSの完成形（青い写真とロゴ）をそのまま見せる。
 import { canPlay } from './live';
+import { rise } from './akari/rise';
 
 /** 会場の人の頭の位置（写真の横・縦に対する割合）。最後のひとつは、壇上の講師 */
 const HEADS = [[68, 612], [115, 655], [186, 645], [296, 615], [345, 645], [392, 650], [350, 672], [425, 700], [486, 645], [522, 720], [618, 655], [720, 632], [779, 620], [838, 662], [880, 645], [937, 620], [1018, 638], [1122, 590], [1155, 630], [1195, 610], [1262, 628], [1327, 592], [1325, 640], [1365, 615], [1418, 630], [1495, 622], [1540, 630], [1200, 712], [805, 812], [1187, 880], [1530, 718], [1540, 806], [1011, 440]].map(([x, y]) => [x / 1600, y / 1200]);
@@ -26,8 +28,8 @@ void main() {
   float far = length((p - L.xy) / vec2(R.x * .75, R.y * .8)); o = vec4(sqrt(clamp(sum / float(TAPS) * L.z * exp(-far * far * .9) * .4, 0., 1.)) + (grain() - .5) / 200.);
 }`;
 const SCENE = HEAD + `
-uniform sampler2D A, G, B; uniform vec4 W; uniform vec4 Q; out vec4 o;
-// W=会場の明るさ, ロゴの光が会場に当たる強さ, 輪の半径, 輪の強さ  Q=ロゴのまわりの光, 横に走る光, その長さ, 写真の寄り
+uniform sampler2D A, G, B; uniform vec4 W; uniform vec4 Q; uniform float Z; out vec4 o;
+// W=会場の明るさ, ロゴの光が会場に当たる強さ, 輪の半径, 輪の強さ  Q=ロゴのまわりの光, 横に走る光, その長さ, 写真の寄り  Z=満ちている光（1で一面、0で会場だけ）
 vec3 ink(float x) {
   vec3 c = mix(vec3(.008, .031, .102), vec3(.024, .118, .345), smoothstep(0., .2, x)); c = mix(c, vec3(.094, .376, .94), smoothstep(.16, .52, x));
   c = mix(c, vec3(.43, .81, 1.), smoothstep(.46, .82, x)); return mix(c, vec3(.96, .99, 1.), smoothstep(.78, 1.08, x));
@@ -42,8 +44,14 @@ void main() {
   float dark = texture(A, at).r, lit = texture(A, at + vec2(.5, 0.)).r; dark *= dark * 1.1; lit *= lit * 1.1;
   vec2 e = (pp - c) / vec2(max(R.x * .56, K.z * .62), R.y * .62); float fall = exp(-dot(e, e) * .8);
   // 手前の人は暗く落として、上にのる文字を読みやすくする。色は必ず紺→青→水色の中に収める
-  float low = 1. - .74 * smoothstep(.5, .98, p.y / R.y), x = (dark * W.x + lit * (W.y * fall + band * .8)) * low;
+  float low = 1. - .74 * smoothstep(.62, 1., p.y / R.y), x = (dark * W.x + lit * (W.y * fall + band * .8)) * low;
   vec3 col = mix(vec3(.008, .031, .102), ink(x), edge);
+  // 満ちた光は、画面の外側から引いて、壇上のあたりに残る。引いていく光が、会場の人を照らす
+  if (Z > 0.) {
+    float far = length(p - F.xy - F.zw * vec2(.52, .4)) / length(R) * 1.7, veil = smoothstep(0., 1., Z * 1.8 - far * .8);
+    float inner = smoothstep(0., .08, uv.y) * smoothstep(1., .92, uv.y), sum = (x + lit * veil * .9) * mix(edge, inner, veil) + veil * veil * mix(1.8, .74, smoothstep(.1, 1., far)) * mix(.6, 1., Z);
+    col = mix(col, ink(1.12 * (1. - exp(-sum * 1.6))), smoothstep(0., .3, veil)); // 白へは、なだらかに近づける
+  }
   float ray = texture(B, vec2(p.x / R.x, 1. - p.y / R.y)).r; ray *= ray * 2.5; vec2 g = near(p);
   vec3 add = mix(vec3(.05, .28, 1.), vec3(.5, .86, 1.), clamp(ray * .8, 0., 1.)) * ray * 1.35;
   add += (vec3(.03, .22, .95) * g.g * 1.5 + vec3(.2, .62, 1.) * g.r * .55) * Q.x;
@@ -114,9 +122,9 @@ function shape(d: string, count: number, rnd: () => number) {
   return { goals, data, w, h };
 }
 
-/** scene＝フッターまで含む入れ物、stage＝画面に留まる舞台 */
+/** stage＝冒頭の夜景に重なる舞台 */
 export async function finale(stage: HTMLElement, page: AbortSignal) {
-  const scene = stage.parentElement!, logo = stage.querySelector<SVGSVGElement>('[data-logo]')!, hall = stage.querySelector<HTMLImageElement>('[data-hall]')!, shine = stage.querySelector<SVGLinearGradientElement>('[data-shine]');
+  const logo = stage.querySelector<SVGSVGElement>('[data-logo]')!, hall = stage.querySelector<HTMLImageElement>('[data-hall]')!, shine = stage.querySelector<SVGLinearGradientElement>('[data-shine]');
   const still = () => stage.classList.add('is-still'), small = Math.min(innerWidth, innerHeight) < 700, narrow = matchMedia(NARROW), tall = narrow.matches;
   if (!canPlay()) return still();
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
@@ -147,30 +155,29 @@ export async function finale(stage: HTMLElement, page: AbortSignal) {
 
   const plate = gl.createFramebuffer(), film = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, film); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
 
-  let W = 1, H = 1, bw = 1, bh = 1, over = 0, bar = 80, K0 = [0, 0, 1, 1], D = 1, travel = 1, F = [0, 0, 1, 1], K = [0, 0, 1, 1], raf = 0, last = 0, clock = 0, s = -9, auto = 0, t = -1, on = 0, near = false, aim = 0, mouse = 0, quiet = 0, until = 0;
+  let W = 1, H = 1, bw = 1, bh = 1, D = 1, F = [0, 0, 1, 1], K0 = [0, 0, 1, 1], K = K0, raf = 0, last = 0, clock = 0, s = -1, auto = 0, t = -1, on = 0, inside = false, was = -1, aim = 0, mouse = 0, quiet = 0, until = 0;
   const measure = () => {
     logo.style.transform = ''; const p = stage.getBoundingClientRect(), h = hall.getBoundingClientRect(), l = logo.getBoundingClientRect(); if (!p.width) return;
-    W = p.width; H = p.height; travel = Math.max(1, stage.nextElementSibling!.getBoundingClientRect().height); F = [h.left - p.left, h.top - p.top, h.width, h.height]; K0 = [l.left - p.left, l.top - p.top, l.width, l.height]; bar = parseFloat(getComputedStyle(stage).getPropertyValue('--header-h')) || 80;
+    W = p.width; H = p.height; F = [h.left - p.left, h.top - p.top, h.width, h.height]; K0 = [l.left - p.left, l.top - p.top, l.width, l.height];
     D = Math.min(devicePixelRatio || 1, 2, Math.sqrt((small ? 1.15e6 : 2.6e6) / (W * H))); canvas.width = Math.round(W * D); canvas.height = Math.round(H * D); D = canvas.width / W;
     bw = Math.ceil(W / 3); bh = Math.ceil(H / 3); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, film); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, bw, bh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, plate); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, film, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); wake();
   };
-  /** 舞台が画面の下から入り始めて0、上にぴったり着いて1、フッターが重なり始めて2 */
-  const where = () => { const y = scene.getBoundingClientRect().top; over = Math.max(0, -y - travel); return y > 0 ? 1 - y / H : 1 + clamp(-y / travel); };
+  /** 一面の光が引き始めて0、引き終わって1、光がすべて集まって2 */
+  const where = () => clamp((rise.g - .34) / .28, -1, 2);
 
   const draw = () => {
     const gather = Math.max(ramp(1.02, 1.72, s) * .98, auto), b = Math.max(t, 0), hot = t < 0 ? 0 : 1, flash = hot * Math.exp(-b * 4.2) * ramp(-.02, .05, b), sweep = ramp(.02, 1.75, b), rest = ramp(1.2, 2.8, b) * hot;
-    // フッターが重なってきたら、残った所にロゴを収める。スマホのように残りがわずかなときは消す
-    const room = H - over - bar, shown = on * ramp(70, 130, room), fit = clamp((room - 52) / K0[3], .4, 1) * (1 + hot * .07 * Math.exp(-b * 4)), wide = K0[2] * fit, high = K0[3] * fit, top = Math.min(K0[1], bar + Math.max(18, (room - high) / 2));
-    K = [K0[0] + (K0[2] - wide) / 2, top, wide, high]; logo.style.transform = `translateY(${(top - K0[1]).toFixed(2)}px) scale(${fit.toFixed(4)})`;
+    const light = 1 - clamp(s / .95), shown = on * ramp(.4, .75, s);
+    const big = 1 + hot * .07 * Math.exp(-b * 4); K = [K0[0] - K0[2] * (big - 1) / 2, K0[1] - K0[3] * (big - 1) / 2, K0[2] * big, K0[3] * big]; logo.style.transform = `scale(${big.toFixed(4)})`;
     const ox = K[0] + K[2] * (hot ? (-.12 + 1.24 * sweep) * (1 - rest) + (.5 + mouse * .5) * rest : .5), oy = K[1] + K[3] * (.5 - .5 * (1 - rest) * hot * Math.sin(sweep * Math.PI) * .6);
     const pre = (1 - hot) * ramp(.55, 1, gather), rays = (hot * (5.2 * ramp(0, .16, b) * (1 - ramp(1, 3.2, b) * .56)) + pre * .5) * (hot ? shown : 1), ring = b * K[2] * 1.05 / (1 + b * .22);
     const set = (o: typeof sky) => { gl.useProgram(o.p); gl.uniform2f(o.at.R, W, H); gl.uniform4fv(o.at.F, F); gl.uniform4fv(o.at.K, K); gl.uniform1f(o.at.D, o === beam ? bw / W : D); gl.uniform1f(o.at.T, clock); };
     gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, plate); gl.viewport(0, 0, bw, bh); set(beam); gl.uniform1i(beam.at.G, 1); gl.uniform3f(beam.at.L, ox, oy, rays); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height); set(sky); gl.uniform1i(sky.at.B, 2); gl.uniform1i(sky.at.A, 0); gl.uniform1i(sky.at.G, 1);
-    gl.uniform4f(sky.at.W, .55 + .45 * ramp(.1, .9, s), hot * on * (1.25 * ramp(0, .3, b) + .5 * flash) + pre * .5, ring, hot * on * ramp(0, .08, b) * (1 - ramp(.7, 1.9, b)));
+    gl.uniform1f(sky.at.Z, light); gl.uniform4f(sky.at.W, .6 + .4 * ramp(.3, 1.2, s), hot * on * (1.25 * ramp(0, .3, b) + .5 * flash) + pre * .5, ring, hot * on * ramp(0, .08, b) * (1 - ramp(.7, 1.9, b)));
     gl.uniform4f(sky.at.Q, pre * .5 + hot * shown * (.62 + 1.5 * flash), hot * shown * (1.5 * flash + .5 * Math.exp(-b * 1.6)), .25 + 1.1 * ramp(0, .8, b), .94 + .06 * (1 - ramp(.2, 2, s)) ** 2 - hot * .03 * Math.exp(-b * 2.6) * ramp(0, .1, b));
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
-    const wire = ramp(.5, 1.12, s), dim = hot ? 1 - ramp(0, .5, b) : 1 - .75 * ramp(.35, .95, gather);
+    const wire = ramp(.45, 1.1, s), dim = hot ? 1 - ramp(0, .5, b) : 1 - .75 * ramp(.35, .95, gather);
     if (wire * dim > .003) { set(link); gl.uniform2f(link.at.P, wire, dim); gl.bindVertexArray(links.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, links.n); }
     if (hot ? b < 4.6 : gather > .001) { set(spark); gl.uniform3f(spark.at.P, gather, t, small ? .8 : 1); gl.bindVertexArray(sparks.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, sparks.n); }
     gl.bindVertexArray(null);
@@ -179,22 +186,23 @@ export async function finale(stage: HTMLElement, page: AbortSignal) {
   };
   const tick = (now: number) => {
     raf = 0; if (off.aborted) return; const dt = clamp((now - last) / 1000, 0, .05); last = now; clock += dt;
-    const goal = where(), gap = goal - s; s = s < -5 ? Math.min(goal, 1) : s + gap * (1 - Math.exp(-dt * 6)); mouse += (aim - mouse) * (1 - Math.exp(-dt * 5));
-    // 舞台に着いたら、送る手を止めても最後まで集まる
-    auto = t >= 0 ? 1 : clamp(auto + (goal >= .995 ? dt / 2.7 : -dt * 1.6)); const ready = Math.max(ramp(1.02, 1.72, s) * .98, auto);
-    if (t < 0 && ready >= .97 && goal >= .9) t = 0; else if (t >= 0) t += dt;
-    if (goal < .55) { on = Math.max(0, on - dt * 4); if (!on) { t = -1; auto = 0; } } else on = 1;
+    s = where(); const step = Math.abs(rise.g - was); was = rise.g; mouse += (aim - mouse) * (1 - Math.exp(-dt * 5));
+    // 会場が見えたら、送る手を止めても最後まで集まる
+    auto = t >= 0 ? 1 : clamp(auto + (s >= .6 ? dt / 2.6 : -dt * 1.6)); const ready = Math.max(ramp(1.02, 1.72, s) * .98, auto);
+    if (t < 0 && ready >= .97 && s >= .6) t = 0; else if (t >= 0) t += dt;
+    if (s < .4) { on = Math.max(0, on - dt * 4); if (!on) { t = -1; auto = 0; } } else on = 1;
     draw(); if (!stage.classList.contains('is-live')) stage.classList.add('is-live');
-    const moving = Math.abs(gap) > .0015 || (t >= 0 ? t < 5 || (goal < .55 && on > 0) : auto > 0 || (goal > .5 && now < until)) || Math.abs(aim - mouse) > .004; quiet = moving ? 0 : quiet + 1;
-    if (near && !document.hidden && quiet < 3) raf = requestAnimationFrame(tick);
+    const moving = step > .0002 || (t >= 0 ? t < 5 || (s < .4 && on > 0) : auto > 0 || now < until) || Math.abs(aim - mouse) > .004; quiet = moving ? 0 : quiet + 1;
+    if (near() && !document.hidden && quiet < 3) raf = requestAnimationFrame(tick);
   };
-  const wake = () => { quiet = 0; if (!raf && near && !off.aborted) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const near = () => inside && (rise.g > .3 || on > 0);
+  const wake = () => { quiet = 0; if (!raf && (near() || was < 0) && !off.aborted) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   const on_ = (e: EventTarget, n: string, f: (e: any) => void) => e.addEventListener(n, f, { passive: true, signal: off });
-  const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; wake(); }, { rootMargin: '10% 0px' }), ro = new ResizeObserver(measure);
-  hall.after(canvas); measure(); io.observe(stage); ro.observe(stage); ro.observe(logo);
+  const io = new IntersectionObserver(([e]) => { inside = e.isIntersecting; wake(); }, { rootMargin: '10% 0px' }), ro = new ResizeObserver(measure);
+  hall.after(canvas); rise.wake = wake; measure(); io.observe(stage); ro.observe(stage); ro.observe(logo);
   on_(window, 'scroll', () => { until = performance.now() + 4500; wake(); }); on_(document, 'visibilitychange', wake); if (matchMedia('(hover: hover) and (pointer: fine)').matches) on_(stage, 'pointermove', (e: PointerEvent) => { aim = clamp((e.clientX / innerWidth - .5) * 1.7, -1, 1); if (t > 2.4) wake(); });
-  on_(canvas, 'webglcontextlost', () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); canvas.remove(); logo.style.opacity = ''; stage.classList.remove('is-live'); still(); });
-  off.addEventListener('abort', () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); lose(); }, { once: true });
+  on_(canvas, 'webglcontextlost', () => { rise.wake = undefined; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); canvas.remove(); logo.style.opacity = ''; stage.classList.remove('is-live'); still(); });
+  off.addEventListener('abort', () => { if (rise.wake === wake) rise.wake = undefined; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); lose(); }, { once: true });
   // スマホの向きが変わると使う写真も変わるので、作り直す
   on_(narrow, 'change', () => { own.abort(); canvas.remove(); logo.style.opacity = logo.style.transform = ''; stage.classList.remove('is-live', 'is-lit'); finale(stage, page); });
 }

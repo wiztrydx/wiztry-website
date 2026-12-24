@@ -199,7 +199,9 @@ void main(){vec3 c=s(vec2(0))*.25+(s(vec2(-1,0))+s(vec2(1,0))+s(vec2(0,-1))+s(ve
 export const OUT_FS = `#version 300 es
 precision highp float; uniform sampler2D uA,uB,uC2; uniform float uExp,uBloom,uWhite,uVig,uSeed,uRay; uniform vec2 uAsp,uSunP; in vec2 v; out vec4 o;
 vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-void main(){vec3 c=texture(uA,v).rgb+texture(uB,v).rgb*uBloom; if(uRay>0.){ vec2 st=(uSunP-v)*uAsp; float far=length(st); vec3 r=vec3(0); float k=1.,sum=0.; float jt=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); for(int i=0;i<18;i++){ vec2 p=v+(uSunP-v)*(float(i)+jt)/18.*.92; r+=max(texture(uC2,p).rgb-.42,0.)*k; sum+=k; k*=.965; } c+=r/sum*uRay*exp(-far*2.2); }
+void main(){vec3 c=texture(uA,v).rgb+texture(uB,v).rgb*uBloom; if(uRay>0.){ vec2 st=(uSunP-v)*uAsp; float far=length(st); vec3 r=vec3(0); float k=1.,sum=0.; float jt=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); for(int i=0;i<18;i++){ vec2 p=v+(uSunP-v)*(float(i)+jt)/18.*.92; r+=max(texture(uC2,p).rgb-.42,0.)*k; sum+=k; k*=.965; } c+=r/sum*uRay*(1.+uWhite*3.)*exp(-far*(2.2-uWhite*1.6)); }
   vec2 q=(v-.5)*uAsp; c*=1.-uVig*smoothstep(.25,1.15,length(q));
-  c=pow(film(c*uExp),vec3(1./2.2)); c=mix(c,vec3(1),uWhite);
+  // uWhite：太陽から光があふれて、画面いっぱいに満ちる（1で、ロゴの場面の始まりと同じ明るい水色）
+  if(uWhite>0.){ float g=uWhite*uWhite,r=length((v-uSunP)*uAsp),w=mix(.04,1.5,g); c=c*(1.+g*5.)+mix(vec3(1.,.9,.74),vec3(.42,.72,1.),smoothstep(0.,.55,r+uWhite*.35))*exp(-r*r/(w*w))*g*7.; }
+  c=pow(film(c*uExp),vec3(1./2.2)); c=mix(c,vec3(.96,.99,1.),smoothstep(.62,1.,uWhite));
   float n=fract(sin(dot(gl_FragCoord.xy+uSeed,vec2(12.9898,78.233)))*43758.5453)-.5; o=vec4(c+n*(1.5-uWhite)/255.,1);}`;

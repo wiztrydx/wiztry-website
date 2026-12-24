@@ -1,11 +1,11 @@
 ---
 // 研修と導入支援を同じ項目で並べ、どちらが合うかを一目で比べられるようにする。
 import ActionIcon from '../ActionIcon.astro';
+import AiAtWork from './AiAtWork.astro';
 
 const sides = [
   {
     kind: 'training', href: '/kumamoto-ai-training/', role: '社員に教える', name: '生成AI研修',
-    img: '/photos/ai-seminar-desk.webp', small: '', alt: '机に資料とパソコンを広げ、生成AIの使い方を学ぶ参加者',
     rows: [
       ['こんなときに', '社員が自分でAIを使えるようにしたい'],
       ['すること', 'ChatGPT・Gemini・Claudeの使い方を、講師と一緒にパソコンで実習'],
@@ -16,7 +16,6 @@ const sides = [
   },
   {
     kind: 'agent', href: '/kumamoto-ai-agent/', role: '仕組みをつくる', name: 'AI導入支援・業務自動化',
-    img: '/gen/after-meeting.webp', small: '/gen/after-meeting-s.webp', alt: '会議が終わった部屋で、パソコンに議事録の下書きができている様子（イメージ）',
     rows: [
       ['こんなときに', '繰り返しの作業にかかる時間を減らしたい'],
       ['すること', '問い合わせの返信案や月次レポートを作るAIエージェントを構築'],
@@ -37,15 +36,15 @@ const sides = [
       {sides.map((s) => (
         <a class:list={['side', s.kind]} href={s.href} data-cta="home-services" data-cta-kind={s.kind} data-in>
           <div class="pic" data-veil>
-            <img src={s.img} srcset={s.small ? `${s.small} 760w, ${s.img} 1200w` : undefined} data-small={s.small ? undefined : '760'} sizes="(max-width: 760px) 92vw, 590px" alt={s.alt} loading="lazy" decoding="async" />
             {s.kind === 'training' ? (
-              <div class="mini chat" aria-hidden="true">
-                <p><i>社員</i><span>この会議の要点を、3つにまとめて</span></p>
-                <p><i>AI</i><span>納期10日・再見積もり・次回は木曜</span></p>
-              </div>
-            ) : (
-              <div class="mini auto" aria-hidden="true"><span>会議が終わる</span><span>下書きができる</span><span>確認者へ届く</span></div>
-            )}
+              <>
+                <img src="/photos/ai-seminar-desk.webp" data-small="760" sizes="(max-width: 760px) 92vw, 590px" alt="机に資料とパソコンを広げ、生成AIの使い方を学ぶ参加者" loading="lazy" decoding="async" />
+                <div class="mini chat" aria-hidden="true">
+                  <p><i>社員</i><span>この会議の要点を、3つにまとめて</span></p>
+                  <p><i>AI</i><span>納期10日・再見積もり・次回は木曜</span></p>
+                </div>
+              </>
+            ) : <AiAtWork />}
           </div>
           <h3><span>{s.role}</span>{s.name}</h3>
           <dl>{s.rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -81,9 +80,10 @@ const sides = [
   .side.agent { --c: #0f56c9; --soft: #eaf3ff; }
   .side:hover { translate: 0 -5px; box-shadow: inset 0 0 0 1px #cdd9ea, 0 26px 64px #14346d26; }
   .pic { position: relative; overflow: hidden; }
-  .pic img { width: 100%; aspect-ratio: 1.72; object-fit: cover; transition: scale 1.2s cubic-bezier(.2, .7, .2, 1); }
-  .side:hover .pic img { scale: 1.045; }
-  .pic::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, #07193acc); pointer-events: none; }
+  .pic > img { width: 100%; aspect-ratio: 1.72; object-fit: cover; }
+  .pic > :is(img, :global(.desk)) { transition: scale 1.2s cubic-bezier(.2, .7, .2, 1); }
+  .side:hover .pic > :is(img, :global(.desk)) { scale: 1.045; }
+  .training .pic::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, #07193acc); pointer-events: none; }
   .mini { position: absolute; z-index: 1; inset: auto clamp(14px, 1.8vw, 26px) clamp(14px, 1.8vw, 24px); margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.5; }
   .chat { display: grid; gap: 8px; }
   .chat p { display: flex; align-items: center; gap: 9px; margin: 0; }
@@ -92,9 +92,6 @@ const sides = [
   .chat p:last-child i { background: #0c2549; color: #fff; }
   .chat span { padding: 8px 15px; border-radius: 14px 14px 14px 4px; background: #fff; color: #14243d; box-shadow: 0 8px 24px #03102a40; }
   .chat p:last-child span { border-radius: 14px 14px 4px; background: #e6f0ff; }
-  .auto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .auto span { position: relative; display: grid; place-items: center; padding: 11px 6px; border-radius: 12px; background: #fff; color: #14243d; text-align: center; box-shadow: 0 8px 24px #03102a40; }
-  .auto span + span::before { content: ""; position: absolute; left: -13px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: #ffb84d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%232a1a05' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.4 4.6 3.4 3.4-3.4 3.4'/%3E%3C/svg%3E"); box-shadow: 0 0 0 3px #fff; z-index: 1; }
   h3 { padding: clamp(20px, 2.2vw, 30px) clamp(18px, 2.4vw, 34px) 18px; font-size: clamp(22px, 2.15vw, 30px); font-weight: 800; line-height: 1.4; }
   h3 span { display: block; width: fit-content; margin-bottom: 8px; padding: 3px 12px; border-radius: 99px; background: var(--soft); color: var(--c); font-size: 13.5px; font-weight: 700; }
   dl { display: grid; grid-template-rows: subgrid; grid-row: span 4; margin: 0 clamp(18px, 2.4vw, 34px); }
@@ -116,7 +113,6 @@ const sides = [
   .mini > * { transition: opacity .6s, translate .6s cubic-bezier(.2, .7, .2, 1); }
   .side:global(.is-wait.is-in) .mini > * { opacity: 1; translate: 0; transition-delay: .7s; }
   .side:global(.is-wait.is-in) .mini > :nth-child(2) { transition-delay: 1.35s; }
-  .side:global(.is-wait.is-in) .mini > :nth-child(3) { transition-delay: 2s; }
   .agent.side { transition-delay: 0s; }
   @media (max-width: 900px) {
     .head { grid-template-columns: minmax(0, 1fr); }
@@ -126,7 +122,7 @@ const sides = [
   }
   @media (max-width: 760px) {
     .services { padding-block: 54px 40px; }
-    .pic img { aspect-ratio: 2; }
+    .pic > img { aspect-ratio: 2; }
     .versus { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 20px; }
     .side { grid-template-rows: none; grid-row: auto; border-radius: 22px; }
     dl { grid-template-rows: none; grid-row: auto; }

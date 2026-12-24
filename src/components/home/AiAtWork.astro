@@ -1,0 +1,67 @@
+---
+// 「AI導入支援・業務自動化」のカードの絵。AIが3つの画面で、請求書・議事録・スライドの下書きを同時に作っていく。
+// 絵には文字を焼き込まず、同じ比率（1024×592）のSVGで重ねる。動きは約5秒で1回だけで、そのあとは止まる。
+// 動きを減らす設定・印刷・JavaScriptなしでは、できあがった画面を初めから見せる。親に .is-wait が付いているときは、.is-in が付いてから動く。
+const T = 108, W = 317, X = [18, 354, 690]; // 紙の上端・画面の幅・それぞれの画面の左端
+const jobs = [{ name: '請求書', end: 2.7 }, { name: '議事録', end: 3.3 }, { name: 'スライド', end: 3.9 }];
+const bill = [['棚板 3枚', '33,000'], ['配送', '6,600']], notes = ['・納期は10日', '・再見積もりを出す', '・次回は木曜'], bars = [44, 62, 54, 92];
+const at = (d: number) => `--d:${d.toFixed(2)}s`;
+const ink = '#14243d', cyan = '#54dcff';
+// 手もとから画面へ流れる光（絵の中の光の筋に重ねる）
+const flows = ['M398 434C386 392 348 372 304 362C246 348 196 332 186 288', 'M512 342V288', 'M627 434C640 392 684 368 726 360C780 348 824 332 832 288'];
+---
+<div class="desk">
+  <img src="/gen/ai-at-work.webp" srcset="/gen/ai-at-work-s.webp 760w, /gen/ai-at-work.webp 1240w" sizes="(max-width: 760px) 92vw, 590px" width="1240" height="717" alt="AIが3つの画面に向かい、請求書・議事録・スライドの下書きを同時に作っている様子（イメージ）" loading="lazy" decoding="async" />
+  <svg viewBox="0 0 1024 592" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    {flows.map((d, i) => <path class="flow" style={at(i * .13)} d={d} fill="none" stroke="#eafaff" stroke-width="6" stroke-linecap="round" />)}
+    {jobs.map((j, i) => (
+      <g transform={`translate(${X[i]} 0)`}>
+        <rect y="63" width={W - 2} height="45" fill="#0e3f86" /><text x="12" y="97" font-size="32" fill="#fff">{j.name}</text>
+        <g class="doing" style={at(j.end)}><text x={W - 44} y="94" font-size="23" text-anchor="end" fill="#bfeaff">作成中</text><circle class="spin" cx={W - 25} cy="86" r="10" fill="none" stroke={cyan} stroke-width="4.5" stroke-linecap="round" stroke-dasharray="40 23" /></g>
+        <g class="pop" style={at(j.end)}><text x={W - 43} y="94" font-size="23" text-anchor="end" fill="#fff">下書き完成</text><circle cx={W - 24} cy="86" r="14" fill="#25c98a" /><path d={`M${W - 31} 86l5 5 9-10`} fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></g>
+        <rect x="9" y={T + 8} width={W - 20} height="160" rx="3" fill="#fbfdff" />
+      </g>
+    ))}
+    {/* 請求書：明細が1行ずつ入り、合計が出る */}
+    <g transform={`translate(${X[0]} 0)`} fill={ink}>
+      {bill.map(([k, v], i) => <><rect class="flash" style={at(.2 + i * .7)} x="9" y={T + 12 + i * 47} width={W - 20} height="46" fill={cyan} /><text class="pop" style={at(.2 + i * .7)} x="21" y={T + 45 + i * 47} font-size="27">{k}</text><text class="pop" style={at(.55 + i * .7)} x={W - 23} y={T + 45 + i * 47} font-size="29" text-anchor="end">{v}</text><path d={`M19 ${T + 58 + i * 47}H${W - 21}`} stroke="#cfdcec" stroke-width="2" /></>)}
+      <rect class="flash" style={at(1.7)} x="9" y={T + 107} width={W - 20} height="61" fill={cyan} />
+      <text class="pop" style={at(1.7)} x="21" y={T + 149} font-size="27">合計</text><text class="pop" style={at(2.1)} x={W - 23} y={T + 152} font-size="40" text-anchor="end" fill="#0f56c9">39,600円</text>
+    </g>
+    {/* 議事録：1文字ずつ書き進む */}
+    <g transform={`translate(${X[1]} 0)`} fill={ink}>
+      {notes.map((t, i) => <text x="13" y={T + 47 + i * 48} font-size="29">{[...t].map((c, k) => <tspan class="key" style={at(.3 + i * .95 + k * .09)}>{c}</tspan>)}</text>)}
+    </g>
+    {/* スライド：見出し、要点、グラフの順に組み上がる */}
+    <g transform={`translate(${X[2]} 0)`}>
+      <text class="pop" style={at(.4)} x="21" y={T + 44} font-size="29" fill={ink}>今月の報告</text><path class="pop" style={at(.4)} d={`M21 ${T + 56}h142`} stroke="#ffb84d" stroke-width="5" />
+      {[112, 92, 104].map((w, i) => <g class="pop" style={at(1 + i * .3)}><circle cx="27" cy={T + 84 + i * 28} r="5" fill="#2f76ff" /><rect x="41" y={T + 78 + i * 28} width={w} height="12" rx="6" fill="#b9cae0" /></g>)}
+      <path d={`M172 ${T + 152}h120`} stroke="#8ea3bf" stroke-width="3" />
+      {bars.map((h, i) => <rect class="bar" style={at(1.9 + i * .32)} x={178 + i * 29} y={T + 151 - h} width="21" height={h} rx="3" fill={i === 3 ? '#ffb84d' : '#2f76ff'} />)}
+    </g>
+    <g class="pop" style={at(4.3)}><rect x="322" y="528" width="380" height="50" rx="25" fill="#fff" /><text x="512" y="563" font-size="29" text-anchor="middle" fill={ink}>あとは、人が確かめるだけ</text></g>
+  </svg>
+</div>
+
+<style>
+  .desk { position: relative; aspect-ratio: 1024 / 592; overflow: hidden; background: #061533; }
+  .desk img { display: block; width: 100%; height: 100%; object-fit: cover; animation: none !important; } /* 文字とずれないよう、写真だけの動きは止める */
+  svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; font-family: var(--font-jp); font-weight: 700; }
+  .doing, .flash, .flow { opacity: 0; }
+  .flow { stroke-dasharray: .1 40; }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    svg { --t0: 1s; }
+    :global(.is-wait.is-in) { & .pop { animation: aw-pop .4s calc(var(--t0) + var(--d)) cubic-bezier(.2, .8, .3, 1) backwards; } & .key { animation: aw-key .01s calc(var(--t0) + var(--d)) linear backwards; }
+      & .flash { animation: aw-flash .8s calc(var(--t0) + var(--d)) ease-out; } & .doing { animation: aw-on calc(var(--t0) + var(--d)) linear; }
+      & .spin { transform-box: fill-box; transform-origin: center; animation: aw-spin .9s linear 6; }
+      & .bar { transform-box: fill-box; transform-origin: 50% 100%; animation: aw-grow .55s calc(var(--t0) + var(--d)) cubic-bezier(.2, .8, .3, 1) backwards; }
+      & .flow { animation: aw-flow 4.4s calc(.6s + var(--d)) linear; } }
+  }
+  @keyframes aw-pop { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes aw-key { from { fill-opacity: 0; } }
+  @keyframes aw-flash { from { opacity: .6; } to { opacity: 0; } }
+  @keyframes aw-on { from, to { opacity: 1; } }
+  @keyframes aw-spin { to { transform: rotate(360deg); } }
+  @keyframes aw-grow { from { transform: scaleY(0); } }
+  @keyframes aw-flow { 0% { opacity: 0; stroke-dashoffset: 0; } 6%, 86% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -640; } }
+</style>

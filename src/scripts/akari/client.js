@@ -1,5 +1,6 @@
 // 画面側の進行役。スクロール位置を場面に直し、文字の出し入れと、3Dの置き場所の切り替えを受け持つ。
 // 3Dの画面(World)はサイト全体でひとつだけ。ページを移っても作り直さず、次のページの置き場所へ移してカメラを飛ばす
+import { rise } from './rise';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ramp = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const SHOW = { a: [-2, -1, .045, .115], b: [.18, .235, .375, .43], c: [.50, .56, .70, .75], d: [.815, .885, 2, 3] };
@@ -32,23 +33,23 @@ class App {
   constructor(moved) {
     this.moved = moved; this.off = new AbortController(); this.state = { p: 0, q: 0, mouse: [0, 0] };
     const root = this.root = document.querySelector('[data-akari]'), all = (q) => (root ? [...root.querySelectorAll(q)] : []);
-    this.pin = root?.querySelector('.pin'); this.beats = all('[data-beat]'); this.names = all('.names li'); this.numbers = all('[data-numbers] li');
+    this.pin = root?.querySelector('.pin'); this.fin = root?.querySelector('[data-finale]'); this.run = root?.querySelector('[data-rise]'); this.beats = all('[data-beat]'); this.names = all('.names li'); this.numbers = all('[data-numbers] li');
     this.slots = [...document.querySelectorAll('[data-akari-slot]')]; this.hold = document.querySelector('[data-akari-hold]');
     this.on = (t, e, f, o) => t.addEventListener(e, f, { passive: true, signal: this.off.signal, ...o });
     if (calm.matches || !this.slots.length) return;
     if (root) {
       this.on(window, 'scroll', () => this.queue()); this.on(window, 'resize', () => { this.measure(); this.queue(); });
-      this.on(root, 'focusin', (e) => { const b = e.target.closest?.('[data-beat]'); if (b && !b.classList.contains('is-on')) this.go(b.dataset.beat); });
+      this.on(root, 'focusin', (e) => { const b = e.target.closest?.('[data-beat]'); if (b && !b.classList.contains('is-on')) this.go(b.dataset.beat); else if (this.fin?.contains(e.target) && this.g < .9) this.go('fin'); });
       this.measure(); this.update();
     } else { this.on(window, 'scroll', () => this.place()); this.on(window, 'resize', () => this.place()); }
     if (world) this.start(); else if (document.readyState === 'complete') this.soon(); else this.on(window, 'load', () => this.soon(), { once: true });
   }
 
-  go(k) { const [, b, c] = SHOW[k]; window.scrollTo({ top: this.top + this.len * (k === 'a' ? 0 : k === 'd' ? .97 : (b + c) / 2), behavior: 'instant' }); }
-  measure() { this.top = this.root.getBoundingClientRect().top + scrollY; this.len = Math.max(1, this.root.offsetHeight - this.pin.offsetHeight); }
-  queue() { if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.update(); }); }
+  go(k) { const [, b, c] = SHOW[k] || []; window.scrollTo({ top: k === 'fin' ? this.top + this.len + this.rise * .95 : this.top + this.len * (k === 'a' ? 0 : k === 'd' ? .97 : (b + c) / 2), behavior: 'instant' }); }
+  measure() { this.top = this.root.getBoundingClientRect().top + scrollY; this.rise = this.run?.offsetHeight || 0; this.len = Math.max(1, this.root.offsetHeight - this.pin.offsetHeight - this.rise); }
+  queue() { if (!this.raf) this.raf = requestAnimationFrame((now) => { this.raf = 0; if (!this.dead) this.update(now); }); }
 
-  update() {
+  update(now = 0) {
     const p = clamp((scrollY - this.top) / this.len), st = this.root.style;
     if (p !== this.p) {
       this.p = p;
@@ -59,9 +60,22 @@ class App {
       st.setProperty('--names', (ramp(.24, .31, p) * (1 - ramp(.40, .45, p))).toFixed(3)); st.setProperty('--num', ramp(.52, .59, p).toFixed(3));
       st.setProperty('--cue', (1 - ramp(.01, .05, p)).toFixed(3));
       st.setProperty('--left', (1 - .45 * ramp(.10, .22, p) - .55 * ramp(.42, .52, p)).toFixed(3)); st.setProperty('--low', (.6 + .4 * ramp(.10, .22, p) - .25 * ramp(.86, 1, p)).toFixed(3));
-      const sky = p > .9 ? 'dawn' : 'night'; if (this.root.dataset.sky !== sky) { this.root.dataset.sky = sky; document.dispatchEvent(new Event('akari:sky')); }
     }
+    this.flow(now);
+    const sky = p > .9 && this.g < .46 ? 'dawn' : 'night'; if (this.root.dataset.sky !== sky) { this.root.dataset.sky = sky; document.dispatchEvent(new Event('akari:sky')); }
     if (this.scene) this.place();
+  }
+
+  // 朝のあと：光が画面に満ち、その中からロゴの場面が現れる。送りの段差は、ここで一度だけならす
+  flow(now) {
+    const goal = this.rise ? clamp((scrollY - this.top - this.len) / this.rise) : 0, dt = clamp((now - this.last) / 1000 || .016, 0, .05), was = this.g; this.last = now;
+    const g = this.g = was === undefined || Math.abs(goal - was) < .0006 ? goal : was + (goal - was) * (1 - Math.exp(-dt * 7)); rise.p = this.p; rise.g = g; if (g !== was) rise.wake?.();
+    if (g !== goal) this.queue(); else this.last = 0;
+    // 描く板が使えないときは、絵をゆっくり重ねる
+    const quick = this.fin?.classList.contains('is-live'), fin = quick ? ramp(.335, .355, g) : ramp(.40, .60, g); this.covered = fin > .999;
+    if (g === was && fin === this.shown) return; this.shown = fin; const st = this.root.style;
+    st.setProperty('--gone', ramp(.06, .19, g).toFixed(3)); st.setProperty('--flood', (this.scene ? ramp(.24, .33, g) : ramp(.09, .35, g)).toFixed(3)); st.setProperty('--fin', fin.toFixed(3));
+    this.fin?.classList.toggle('is-open', g > .5); this.beats.at(-1)?.classList.toggle('is-on', g < .12 && this.p > .85);
   }
 
   // 3Dを始める。最初の表示と文字の読みやすさを優先し、ページが落ち着いてから読み込む
@@ -106,7 +120,7 @@ class App {
   }
   shape() {
     const s = this.slot, w = s.clientWidth, h = s.clientHeight, r = s.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(world.cap / Math.max(1, w * h))), once = this.once; this.once = null;
-    return { ...this.state, p: this.p ?? 0, q: clamp((innerHeight - r.top) / (innerHeight + h)), slot: s.dataset.akariSlot, thin: innerWidth <= 890, on: this.near && !document.hidden, w: Math.round(w * d), h: Math.round(h * d), ask: world.ask, ...once };
+    return { ...this.state, p: this.p ?? 0, g: this.g || 0, q: clamp((innerHeight - r.top) / (innerHeight + h)), slot: s.dataset.akariSlot, thin: innerWidth <= 890, on: this.near && !document.hidden && !this.covered, w: Math.round(w * d), h: Math.round(h * d), ask: world.ask, ...once };
   }
   place() { if (!this.scene || !world) return; this.pick(); const st = this.shape(), key = JSON.stringify(st); if (key !== this.sent) { this.sent = key; world.send(st); } }
   send(s) { world?.send(s); }
@@ -130,10 +144,10 @@ class App {
   quit() { this.scene = false; this.watch?.disconnect(); this.sizes?.disconnect(); }
   // いま見えている夜景と、その上の文字に印を付ける（ページの切り替わりで、ひと続きに動かすため）
   mark() {
-    if (!this.scene || !world?.shown) return; const r = this.slot.getBoundingClientRect(); if (r.bottom < 90 || r.top > innerHeight - 40) return;
+    if (!this.scene || !world?.shown || this.g > .2) return; const r = this.slot.getBoundingClientRect(); if (r.bottom < 90 || r.top > innerHeight - 40) return;
     this.slot.classList.add('is-sky'); (this.slot.closest('[data-night]')?.querySelector('[data-words]') || this.slot.closest('section')?.querySelector('[data-words]'))?.classList.add('is-words');
   }
-  destroy() { this.dead = true; clearInterval(this.turn); this.off.abort(); this.quit(); world?.send({ on: false }); }
+  destroy() { this.dead = true; rise.p = rise.g = 0; clearInterval(this.turn); this.off.abort(); this.quit(); world?.send({ on: false }); }
 }
 
 // 最初のページは読み込みのあとに、移った先のページは描き替わる直前に組み立てる
