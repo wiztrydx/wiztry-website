@@ -1,0 +1,54 @@
+---
+// スマホの中で、アプリを実際に操作して録画した映像が流れる。マウスの位置に合わせて、本体がわずかに向きを変える
+import Hold from '../Hold.astro';
+interface Props { app: 'shien' | 'ouen'; alt: string; note: string }
+const { app, alt, note } = Astro.props;
+---
+<figure class={app} data-phone data-in>
+  <div class="turn" data-lean>
+    <div class="phone" data-live data-src={`/live/app-${app}.mp4`} data-src-m={`/live/app-${app}-m.mp4`}>
+      <img src={`/live/app-${app}.webp`} data-small="480" sizes="(max-width: 760px) 226px, 322px" width="640" height="1312" alt={alt} decoding="async" />
+      <video muted playsinline loop disablepictureinpicture disableRemotePlayback preload="none" aria-hidden="true" tabindex="-1"></video>
+      <span class="shine" aria-hidden="true"></span>
+    </div>
+  </div>
+  <figcaption>{note}</figcaption>
+  <Hold />
+</figure>
+
+<script>
+  import { playLive, settled } from '../../scripts/live';
+  import { inview } from '../../scripts/inview';
+  import { lean } from '../../scripts/lean';
+  let stop = () => {};
+  document.addEventListener('astro:page-load', () => {
+    const el = document.querySelector<HTMLElement>('[data-phone]'); if (!el) return;
+    stop = playLive(el, { ready: settled() }); inview(el.parentElement); lean(el.closest('section'));
+  });
+  document.addEventListener('astro:before-swap', () => { stop(); stop = () => {}; });
+</script>
+
+<style>
+  figure { --w: clamp(250px, 24vw, 322px); position: relative; isolation: isolate; display: grid; justify-items: center; margin: 0; }
+  figure::before { content: ""; position: absolute; z-index: -1; inset: -6% -34% 4%; background: radial-gradient(closest-side, var(--glow), transparent); }
+  .shien { --glow: #1f8f6e8c; }
+  .ouen { --glow: #e06a3185; }
+  .turn { transform: perspective(1500px) rotateY(calc(-15deg + var(--lx, 0) * 16deg)) rotateX(calc(5deg + var(--ly, 0) * -10deg)); }
+  .phone { position: relative; box-sizing: content-box; width: var(--w); aspect-ratio: 640 / 1312; overflow: hidden; border: 9px solid #0a0c11; border-radius: 46px; background: #0a0c11; box-shadow: 0 0 0 1.5px #8d97a8, 2px 1px 0 1.5px #59616f, 4px 2px 0 1.5px #474e5b, 6px 3px 0 1.5px #343a45, 8px 4px 0 1.5px #20252e, 46px 70px 90px -30px #000000d9; }
+  .phone :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 37px; }
+  .phone video { opacity: 0; transition: opacity .5s; }
+  .phone:global(.is-live) video { opacity: 1; }
+  .shine { position: absolute; inset: 0; border-radius: 37px; background: linear-gradient(115deg, #ffffff24, transparent 34%); transform: translateX(calc(var(--lx, 0) * -60%)); pointer-events: none; }
+  figcaption { max-width: 24em; margin-top: 34px; font-size: 13px; line-height: 1.7; text-align: center; color: #b9cbe4; }
+  figure :global(.hold) { right: calc(50% - var(--w) / 2 - 34px); bottom: 92px; background: #ffffff2e; }
+  figure:global(.is-wait) .turn { opacity: 0; transform: perspective(1500px) translateY(120px) rotateY(-38deg) rotateX(12deg); }
+  figure:global(.is-wait.is-in) .turn { opacity: 1; transform: perspective(1500px) rotateY(calc(-15deg + var(--lx, 0) * 16deg)) rotateX(calc(5deg + var(--ly, 0) * -10deg)); animation: phone-come 1.2s cubic-bezier(.2, .7, .2, 1) backwards; }
+  @keyframes phone-come { from { opacity: 0; transform: perspective(1500px) translateY(120px) rotateY(-38deg) rotateX(12deg); } }
+  @media (max-width: 900px) {
+    figure { --w: min(58vw, 250px); }
+    .phone { border-width: 7px; border-radius: 38px; }
+    .phone :is(img, video), .shine { border-radius: 31px; }
+    figcaption { margin-top: 26px; }
+    figure :global(.hold) { bottom: 80px; }
+  }
+</style>

@@ -1,5 +1,7 @@
 /* AI研修・AI導入支援の共通レイアウト */
 .service-detail .section { padding-block: clamp(48px,5.2vw,76px); }
+/* 広い画面では、上に固定した目次の帯の下へ見出しが来るようにする */
+@media (min-width: 761px) { .service-detail :where([id]) { scroll-margin-top: calc(var(--header-h) + 57px); } .service-detail > :first-child { scroll-margin-top: calc(var(--header-h) + 8px); } }
 .service-detail .pale { background: #f3f7fd; }
 .service-detail .sec-head { margin-bottom: clamp(23px,2.6vw,36px); }
 .service-detail .sec-head .en { font-family: var(--font-en); letter-spacing: .16em; font-size: 13px; }
@@ -24,7 +26,17 @@
 .service-detail .line-items a { color: #154ebf; text-decoration: underline; text-underline-offset: 4px; }
 .service-detail .footnote { font-size: 13px; color: #52627b; margin: 20px 0 0; }
 .service-detail .read-more { background: white; padding-inline: clamp(18px,2vw,30px); margin-top: 26px; border: 1px solid #d3e0f4; border-radius: 12px; }
-.service-detail .read-more summary { color: #164aac; cursor: pointer; font-weight: 700; padding-block: 18px; }
+.service-detail .read-more { transition: border-color .25s, box-shadow .25s; }
+.service-detail .read-more:hover { border-color: #9dbdf2; box-shadow: 0 14px 34px -22px #0b244b66; }
+.service-detail .read-more summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #164aac; cursor: pointer; font-weight: 700; padding-block: 18px; list-style: none; }
+.service-detail .read-more summary::-webkit-details-marker { display: none; }
+.service-detail .read-more summary::after { content: ""; flex: none; width: 10px; height: 10px; margin: -5px 5px 0 0; border: solid #49679a; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .3s, margin .3s; }
+.service-detail .read-more[open] > summary::after { rotate: 225deg; margin-top: 5px; }
+@supports (interpolate-size: allow-keywords) {
+  .service-detail .read-more { interpolate-size: allow-keywords; }
+  .service-detail .read-more::details-content { height: 0; overflow: clip; transition: height .45s cubic-bezier(.3, .8, .2, 1), content-visibility .45s allow-discrete; }
+  .service-detail .read-more[open]::details-content { height: auto; }
+}
 .service-detail .read-more .text-link { margin: 16px 0; }
 .service-detail .faq .text-link { display: flex; width: fit-content; margin-top: 10px; }
 @media (max-width: 900px) {

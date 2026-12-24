@@ -22,6 +22,53 @@ npm run check    # 型とビルド済みページ、構造化データ、サイ�
 npm run preview  # ビルド結果の確認
 ```
 
+## デザインと動きの作り（2026年12月の作り直し）
+
+全体の考え方は「熊本の灯り」。実在の地形と夜の灯りのデータで描いた3Dを背景に、仕事の写真と本物の画面で会社の中身を見せ、どの段からも相談へ進めるようにしている。直すときに気をつける点を下にまとめる。
+
+**3Dの夜景**（`src/scripts/akari/`、`src/components/home/AkariStage.astro`、`SkyField.astro`、`SkySpot.astro`）
+
+- 描く板（canvas）はサイト全体で1枚だけ。ページを移っても作り直さず、`.akari-canvas` を次の置き場へ移して使い回す。2枚目を作らない。
+- 必ず静止画（`public/akari/*.webp`）の上に重ねる。動きを減らす設定、通信量の節約、3Dが使えない環境では静止画のままになる。カメラの位置（`scenes.js`）を変えたら、`?still` を付けて開き、静止画も撮り直す。
+- 地形と灯りのデータは `tools/akari/build_data.py` で作る。出典は画面に表示しているので消さない（NASA Black Marble、AWS Terrain Tiles、国土数値情報、国土地理院、Project PLATEAU）。
+
+**動きの決まり**
+
+- スクロールはブラウザのまま。速さを変える処理や、送りを横取りする処理は入れない。
+- 出てくる動きは `data-in`（`src/scripts/inview.ts`）、写真の幕開きは `data-veil`（`global.css`）、数字は `data-count`（`countup.ts`）、傾きは `lean.ts` を使う。HTMLに書く数字は、いつも最終の値にする。
+- `@keyframes` の名前はページ全体で共通になる（Astroは名前を分けてくれない）。部品の名前を頭に付けて、ほかと重ならないようにする。
+- 送りに合わせて動く演出（`animation-timeline`）は `prefers-reduced-motion: no-preference` の中に書き、`(scripting: none)` と `print` では最初から見える形にする。
+- `astro.config.mjs` の `cssTarget` を外すと、送りに合わせた動きがどのブラウザでも止まる。外さない。
+- 画面いっぱいの映像や3Dには、止めるボタン（`Hold.astro`）を必ず付ける。
+
+**仕事の変わり方（いままで／AIなら）**
+
+- 元のデータは `src/data/works.ts`。写真は1つの仕事につき2枚で、同じ机・同じ角度にそろえる。ページ側の部品は `WorkDemo.astro`・`WorkPair.astro`・`WorkSteps.astro`。
+- 写真は生成した「イメージ」なので、画面でもそう分かるようにする。効果の時間は、根拠が無ければ書かない。
+
+**日本語の改行**
+
+- ビルドのときに `src/middleware.ts` と `tools/phrases/` が、見出しと110文字までの文（記事や規程の本文は64文字まで）に、文節の切れ目を入れる。開発サーバーでは見えないので、`npm run build` のあと `npm run preview` で確かめる。
+- 長めの文にも文節の改行を使うときは `data-ph`、逆に普通の改行へ戻すときは `data-wb` を付ける。対象から外す文は `<div>` に入れる。
+- 文節の辞書は Google BudouX（Apache License 2.0、`tools/phrases/LICENSE`）。
+
+**画像と動画**
+
+- 小さく見せる画像には `data-small="420"` のように幅を付ける。ビルドのときに小さい版（`/small/`）ができて `srcset` に入る。
+- 動画は音なし・短く・見えている間だけ再生する。軽い静止画を必ず添える。
+- 写真の来場者の顔はぼかしてから入れる。同じ写真の使い回しは2回まで。
+
+**相談への道**
+
+- トップの「3つ選ぶと相談文ができます」と、AI導入支援ページの計算欄で選んだ内容は、`src/scripts/draft.ts` がその画面の中だけに覚えておき、お問い合わせの欄へ入れる。送信ボタンを押すまで、どこにも送らない。
+
+**直したあとの確認**
+
+1. `npm run build` と `npm run check`
+2. パソコンの幅とスマホの幅で、上から下まで見る
+3. 動きを減らす設定、スクリプトを切った状態、印刷の見え方
+4. トップ → 下層 → 戻る、とページを移って、夜景と動きが続くか
+
 ## 画像生成のルール（2026-07-10 代表指示）
 
 生成モデルの優先順位は **①GPT-Image-2 → ②Nano Banana 2（gemini-3.1-flash-image）→ ③Nano Banana Pro（gemini-3-pro-image）**。上位が失敗したときのみ下位へフォールバックする。実装は `tools/imagegen.py`（全生成スクリプトはこれを経由すること）。

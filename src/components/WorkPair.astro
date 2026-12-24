@@ -1,0 +1,66 @@
+---
+// 1つの仕事の「いままで」と「AIなら」。同じ机の写真を2枚並べる。
+// 親に is-wait が付いているあいだは「AIなら」側にも前の写真が見えていて、is-in が付くと光の線が通って後の写真に変わる。
+import type { Work } from '../data/works';
+interface Props { work: Work }
+const { work: w } = Astro.props;
+const load = { loading: 'lazy', decoding: 'async', width: 1280, height: 720 } as const;
+---
+<div class="pair">
+  <figure class="was">
+    <div class="pic"><picture><source media="(max-width: 760px)" srcset={`/work/${w.id}-before-m.webp`} width="1080" height="648" /><img src={`/work/${w.id}-before.webp`} {...load} alt={`${w.before.alt}（イメージ）`} /></picture></div>
+    <figcaption><b>いままで</b><span data-ph>{w.before.text}</span></figcaption>
+  </figure>
+  <span class="to" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15.4m-6.6-6.8 6.8 6.8-6.8 6.8" /></svg></span>
+  <figure class="now">
+    <div class="pic">
+      <picture class="old" aria-hidden="true"><source media="(max-width: 760px)" srcset={`/work/${w.id}-before-m.webp`} width="1080" height="648" /><img src={`/work/${w.id}-before.webp`} {...load} alt="" /></picture>
+      <picture class="new"><source media="(max-width: 760px)" srcset={`/work/${w.id}-after-m.webp`} width="1080" height="648" /><img src={`/work/${w.id}-after.webp`} {...load} alt={`${w.after.alt}（イメージ）`} /></picture>
+      <i class="ray" aria-hidden="true"></i>
+    </div>
+    <figcaption><b>AIなら</b><span data-ph>{w.after.text}</span></figcaption>
+  </figure>
+</div>
+
+<style>
+  .pair { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2vw, 28px); }
+  figure { position: relative; margin: 0; overflow: hidden; border-radius: clamp(18px, 1.8vw, 26px); }
+  .was { background: #dfe6ef; }
+  .now { background: #ffc25a; box-shadow: 0 26px 70px -26px #d98a1799, 0 0 0 3px #ffc25a; }
+  .pic { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #6b7078; }
+  picture { position: absolute; inset: 0; }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  figcaption { display: flex; align-items: center; justify-content: center; min-height: clamp(66px, 5.6vw, 84px); padding: 8px 16px; text-align: center; font-size: clamp(20px, 2vw, 29px); font-weight: 800; line-height: 1.4; letter-spacing: .01em; }
+  .was figcaption { color: #43526a; }
+  .now figcaption { color: #2a1a05; }
+  figcaption b { position: absolute; top: 0; left: 0; padding: .42em 1.15em .46em 1em; border-radius: 0 0 .9em; font-size: clamp(17px, 1.5vw, 22px); font-weight: 800; line-height: 1.35; }
+  .was b { background: #27313f; color: #fff; }
+  .now b { background: #ffc25a; color: #2a1a05; }
+  .to { position: absolute; z-index: 3; top: calc((100% - clamp(66px, 5.6vw, 84px)) / 2); left: 50%; display: grid; place-items: center; width: clamp(58px, 5.4vw, 78px); aspect-ratio: 1; translate: -50% -50%; border: 5px solid #fff; border-radius: 50%; background: #1554d9; color: #fff; box-shadow: 0 12px 30px -8px #0c254980; }
+  .to svg { width: 54%; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ray { position: absolute; z-index: 2; inset: 0; opacity: 0; border-right: 4px solid #fff3d6; box-shadow: 0 0 34px 8px #ffc04fcc; pointer-events: none; transform: translateX(-101%); }
+
+  /* 光の線が通ると、同じ机が「AIなら」の机に変わる */
+  :global(.is-wait:not(.is-in)) .now { background: #dfe6ef; box-shadow: none; }
+  :global(.is-wait:not(.is-in)) .new { clip-path: inset(0 100% 0 0); }
+  :global(.is-wait:not(.is-in)) .now figcaption :is(b, span) { opacity: 0; }
+  :global(.is-wait:not(.is-in)) .to { scale: 0; }
+  :global(.is-wait.is-in) .now { animation: pair-lit 1.5s cubic-bezier(.45, 0, .2, 1) backwards; }
+  :global(.is-wait.is-in) .new { animation: wipe 1.35s .15s cubic-bezier(.55, 0, .25, 1) backwards; }
+  :global(.is-wait.is-in) .ray { animation: ray 1.35s .15s cubic-bezier(.55, 0, .25, 1) backwards; }
+  :global(.is-wait.is-in) .now figcaption :is(b, span) { animation: pair-say .6s .75s cubic-bezier(.2, .8, .2, 1) backwards; }
+  :global(.is-wait.is-in) .to { animation: pop .5s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+  @keyframes pair-lit { 0%, 35% { background: #dfe6ef; box-shadow: 0 0 0 0 #ffc25a00; } }
+  @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes ray { 0% { opacity: 1; transform: translateX(-100%); } 94% { opacity: 1; } 100% { opacity: 0; transform: none; } }
+  @keyframes pair-say { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes pop { from { scale: 0; } }
+  @media (max-width: 760px) {
+    .pair { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    figure { border-radius: 18px; }
+    .pic { aspect-ratio: 5 / 3; }
+    figcaption { min-height: 48px; padding: 7px 10px 8px; font-size: clamp(18px, 5.1vw, 22px); }
+    figcaption b { font-size: 16px; }
+    .to { top: calc(50% + 10px); left: auto; right: 13px; width: 48px; translate: 0 -50%; border-width: 4px; rotate: 90deg; }
+  }
+</style>

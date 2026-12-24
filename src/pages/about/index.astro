@@ -3,11 +3,19 @@ import Base from '../../layouts/Base.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import PageHero from '../../components/PageHero.astro';
-import { SITE, NEWS, YOUTUBE_CHANNELS } from '../../data/site';
+import NewsRows from '../../components/NewsRows.astro';
+import Nums from '../../components/Nums.astro';
+import Topics from '../../components/Topics.astro';
+import Mission from '../../components/about/Mission.astro';
+import Trail from '../../components/about/Trail.astro';
+import Access from '../../components/about/Access.astro';
+import { SITE, STATS, NEWS, YOUTUBE_CHANNELS } from '../../data/site';
 
-// お知らせ・メディア掲載・登壇の全量を新しい順で表示する
+// お知らせ・メディア掲載・登壇を新しい順で10件
 const news = [...NEWS].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
-const fmtNewsDate = (d: string) => d.replaceAll('-', '.');
+const press = NEWS.filter((n) => n.category === 'メディア掲載');
+const [y, m, d] = press.map((n) => n.date).sort().at(-1)!.split(/\D/).map(Number);
+const nums = [STATS[0], STATS[2], STATS[3], { value: press.length, unit: '件', label: 'メディア掲載・出演', note: `※2023年7月の創業から${y}年${m}月${d}日まで` }];
 
 // 代表のプロフィールを構造化データで明示する。生成AIが「熊本の生成AI研修の講師は誰か」を
 // 機械的に読み取れるようにし、経歴・登壇実績を根拠として引用できる状態にする。
@@ -40,532 +48,201 @@ const personLd = {
   fullTitle="熊本のAI会社 WizTry株式会社｜会社案内・代表プロフィール"
   description="熊本市西区のAI会社、WizTry株式会社の会社案内。2023年7月設立。生成AI研修とAI導入支援（AIエージェント開発）で、累計100社を超える企業のAI活用を支援しています（2026年11月時点）。会社概要・代表メッセージ・代表プロフィール・メディア掲載。"
   onDark={true}
+  ogImage="/og/about.jpg"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(personLd)} />
   <PageHero
     en="ABOUT"
     jp="会社案内"
     desc="WizTryは、熊本市に本社を置くAI会社です。生成AI研修とAI導入支援で、AIの時代に挑戦する企業と人を後押しします。"
-    bg="/gen/ph-about.webp"
+    view="about"
   />
 
-  <!-- 4-1b ひと目で分かる会社の説明（「熊本のAI会社」を探して来た方に、最初に事実だけを見せる） -->
-  <section class="section section--tight about-brief-section" aria-labelledby="about-brief-title">
+  <Nums items={nums} label="数字で見るWizTry" />
+  <Topics items={[['mission', '理念'], ['message', '代表メッセージ'], ['ceo', '代表プロフィール'], ['news', 'お知らせ'], ['company', '会社概要'], ['access', 'アクセス']]} />
+
+  <!-- ひと目で分かる会社の説明（「熊本のAI会社」を探して来た方に、最初に事実だけを見せる） -->
+  <section class="section brief" aria-labelledby="about-brief-title">
     <div class="container">
-      <div class="about-brief reveal">
-        <h2 id="about-brief-title">熊本のAI会社、WizTryについて</h2>
-        <p>
+      <div class="say reveal">
+        <h2 id="about-brief-title">熊本のAI会社、<br />WizTryについて</h2>
+        <p data-ph>
           WizTry株式会社は、熊本市西区に本社を置くAI会社です。{SITE.founded}の設立以来、<a href="/kumamoto-ai-training/">熊本の企業向け生成AI研修</a>と、<a href="/kumamoto-ai-agent/">熊本のAI導入支援・業務自動化</a>（AIエージェントの構築）を事業の柱に、熊本を中心として累計100社超え（2026年11月時点）の企業を支援してきました。
         </p>
-        <ul class="about-brief-facts">
-          <li><span>所在地</span>熊本市西区春日（熊本駅前・くまもと森都心プラザ2階）</li>
-          <li><span>事業</span>生成AI研修／AI導入支援（AIエージェント）／ホームページ制作／AI動画制作</li>
-          <li><span>対応地域</span>熊本県内全域へ訪問。県外はオンラインにも対応</li>
-          <li><span>自社での実践</span><div><a href="/projects/">くまもと被災者支援ナビ・くまもと応援ナビ</a>を、AIを使って自社で運営</div></li>
-        </ul>
       </div>
+      <dl class="facts reveal reveal-d1">
+        <div><dt>所在地</dt><dd>熊本市西区春日（熊本駅前・くまもと森都心プラザ2階）</dd></div>
+        <div><dt>事業</dt><dd>生成AI研修／AI導入支援（AIエージェント）／ホームページ制作／AI動画制作</dd></div>
+        <div><dt>対応地域</dt><dd>熊本県内全域へ訪問。県外はオンラインにも対応</dd></div>
+        <div><dt>自社での実践</dt><dd><a href="/projects/">くまもと被災者支援ナビ・くまもと応援ナビ</a>を、AIを使って自社で運営</dd></div>
+      </dl>
     </div>
   </section>
 
-  <!-- 4-2 理念 -->
-  <section class="section">
+  <!-- 理念 -->
+  <Mission />
+
+  <!-- 代表メッセージ -->
+  <section class="section message" id="message">
     <div class="container">
-      <SectionHead en="MISSION" title="挑戦で溢れる世界を創る" />
-      <div class="grid grid--2 about-split">
-        <div class="about-figure tilt reveal">
-          <div class="zoom-media">
-            <img
-              src="/gen/philosophy-summit.webp"
-              alt="夜明けの光に向かって立つ人物——挑戦を象徴するビジュアル"
-              loading="lazy" decoding="async"
-              width="1200"
-              height="896"
-            />
-          </div>
-        </div>
-        <div class="about-copy reveal reveal-d1">
-          <p>
-            AIの進化で、仕事のやり方は数年単位で塗り替わる時代になりました。この時代に企業へ求められるのは、新しい技術へ踏み出す「挑戦」です。
-          </p>
-          <p>
-            しかし、挑戦には不安がつきものです。何から始めればいいのか。社員はついてこられるのか。投資に見合う成果は出るのか。
-          </p>
-          <p>
-            WizTryは、その一歩に伴走するために生まれました。講師が隣で手を動かす研修も、実務を自動化するAIエージェントも、すべては挑戦する企業と人の背中を押すためのもの。挑戦する人が増え、挑戦が挑戦を呼ぶ——そんな世界を、熊本から創っていきます。
-          </p>
-        </div>
+      <div class="lead-in">
+        <SectionHead en="MESSAGE" title="代表メッセージ" />
+        <h3>一歩踏み出す人の、<br />いちばん近くにいたい。</h3>
       </div>
-    </div>
-  </section>
-
-  <!-- 4-3 代表メッセージ -->
-  <section class="section section--alt">
-    <div class="container">
-      <SectionHead en="MESSAGE" title="代表メッセージ" />
-      <div class="grid grid--2 about-split about-split--reverse">
-        <div class="about-copy reveal">
-          <h3>一歩踏み出す人の、いちばん近くにいたい。</h3>
-          <p>
-            私のキャリアは、挑戦と遠回りの連続でした。ワクチン製造の現場で技術職として働いた6年間。決められた仕事をこなす日々の中で「自分の人生はこのままでいいのか」と問い続け、30歳で独立しました。映像制作、SNS運用支援——事業のかたちを変えながら、数え切れない失敗も経験しました。
-          </p>
-          <p>
-            その道のりの先で出会ったのが、生成AIです。初めて触れた日の衝撃は、今も忘れません。これは一部の大企業のための技術ではない。人手も時間も足りない地方の中小企業でこそ、いちばん力を発揮する技術だ——その確信が、いまのWizTryをつくりました。
-          </p>
-          <p>
-            AIは、人から仕事を奪う道具ではありません。人の時間を取り戻し、本当にやるべきこと——お客様と向き合い、新しい価値を生むこと——に集中させてくれる道具です。熊本の企業の皆様が「うちもできた」と笑う瞬間を、一社でも多くつくる。それが私の仕事であり、WizTryの存在理由です。
-          </p>
-        </div>
-        <div class="about-figure ceo-figure tilt reveal reveal-d1">
-          <div class="zoom-media">
-            <img
-              src="/photos/ceo.webp"
-              alt="WizTry株式会社 代表取締役 末松光太郎"
-              loading="lazy" decoding="async"
-              width="1080"
-              height="1080"
-            />
-          </div>
-          <p class="about-sign">
-            <span class="about-sign-role">WizTry株式会社 代表取締役</span>
-            <span class="about-sign-name">末松 光太郎</span>
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4-3.5 代表プロフィール -->
-  <section class="section" id="ceo">
-    <div class="container">
-      <SectionHead
-        en="PROFILE"
-        title="代表プロフィール"
-        lead="ワクチン製造の現場からキャリアを始め、独立・事業転換を経てWizTryを創業。自らの挑戦の経験が、この会社の原点です。"
-      />
-      <div class="profile-wrap">
-        <ol class="profile-timeline reveal">
-          <li>
-            <span class="pt-year">1991</span>
-            <div class="pt-body">
-              <h3>福岡県糸島市生まれ</h3>
-            </div>
-          </li>
-          <li>
-            <span class="pt-year"></span>
-            <div class="pt-body">
-              <h3>九州大学大学院 修了</h3>
-              <p>遺伝子工学を専攻。大学院時代には国際学会での発表も経験。</p>
-            </div>
-          </li>
-          <li>
-            <span class="pt-year"></span>
-            <div class="pt-body">
-              <h3>KMバイオロジクス株式会社 入社</h3>
-              <p>ワクチン製造に関わる技術職として約6年間従事。</p>
-            </div>
-          </li>
-          <li>
-            <span class="pt-year">2021</span>
-            <div class="pt-body">
-              <h3>30歳で独立</h3>
-              <p>映像制作・SNS運用支援の事業を立ち上げ、企画から制作・運用までを一人で担う。</p>
-            </div>
-          </li>
-          <li>
-            <span class="pt-year">2023</span>
-            <div class="pt-body">
-              <h3>WizTry株式会社 設立</h3>
-              <p>生成AIとの出会いを機に事業を転換。企業向けAI研修・AI導入支援事業を開始。</p>
-            </div>
-          </li>
-          <li>
-            <span class="pt-year">現在</span>
-            <div class="pt-body">
-              <h3>熊本から、企業のAI活用を支援</h3>
-              <p>2026年11月までに累計100社を超える企業を支援。2025年度の研修・セミナーの登壇は年間300回以上。</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4-4 お知らせ・メディア掲載・登壇 -->
-  <section class="section section--alt" id="news">
-    <div class="container">
-      <SectionHead en="NEWS" title="お知らせ・メディア掲載" />
-      <p class="news-lead">直近のお知らせ・メディア掲載・登壇です。創業からの全量と媒体別の一覧は<a href="/media/">メディア掲載・登壇実績</a>にまとめています。</p>
-      <ul class="media-list">
-        {
-          news.map((m, i) => (
-            <li class:list={['reveal', `reveal-d${(i % 4) + 1}`]}>
-              {m.url ? (
-                <a href={m.url} target="_blank" rel="noopener" class="media-link">
-                  <time class="media-date" datetime={m.date}>{fmtNewsDate(m.date)}</time>
-                  <span class="media-tag">{m.outlet ?? m.category}</span>
-                  <span class="media-title">{m.title}</span>
-                  <span class="media-go" aria-hidden="true">↗</span>
-                </a>
-              ) : m.href ? (
-                <a href={m.href} class="media-link">
-                  <time class="media-date" datetime={m.date}>{fmtNewsDate(m.date)}</time>
-                  <span class="media-tag">{m.outlet ?? m.category}</span>
-                  <span class="media-title">{m.title}</span>
-                  <span class="media-go" aria-hidden="true">→</span>
-                </a>
-              ) : (
-                <div class="media-link media-link--plain">
-                  <time class="media-date" datetime={m.date}>{fmtNewsDate(m.date)}</time>
-                  <span class="media-tag">{m.outlet ?? m.category}</span>
-                  <span class="media-title">{m.title}</span>
-                </div>
-              )}
-            </li>
-          ))
-        }
-      </ul>
-      <div class="text-center mt-40"><a href="/media/" class="btn btn--ghost">メディア掲載・登壇実績をすべて見る <span class="arrow">→</span></a></div>
-    </div>
-  </section>
-
-  <!-- 4-5 会社概要 -->
-  <section class="section">
-    <div class="container">
-      <SectionHead en="COMPANY" title="会社概要" />
-      {/* 表のセル内のリンクは set:text で書く。<a>{式}</a> と書くとリンクが閉じられず、表の後ろの要素まで包まれる */}
-      <table class="def-table reveal">
-        <tbody>
-          <tr>
-            <th>会社名</th>
-            <td>{SITE.name}</td>
-          </tr>
-          <tr>
-            <th>代表者</th>
-            <td>代表取締役 {SITE.ceo}</td>
-          </tr>
-          <tr>
-            <th>設立</th>
-            <td>{SITE.founded}</td>
-          </tr>
-          <tr>
-            <th>所在地</th>
-            <td>{SITE.address}</td>
-          </tr>
-          <tr>
-            <th>事業内容</th>
-            <td>企業向け生成AI研修、AI導入支援・業務自動化、AI活用コンサルティング、ホームページ制作、AI動画制作</td>
-          </tr>
-          <tr>
-            <th>電話番号</th>
-            <td><a href={`tel:${SITE.tel.replaceAll('-', '')}`} set:text={SITE.tel} /></td>
-          </tr>
-          <tr>
-            <th>お問い合わせ</th>
-            <td><a href={`mailto:${SITE.email}`} set:text={SITE.email} /></td>
-          </tr>
-        </tbody>
-      </table>
-      <p class="company-dx reveal">当社のDXへの取り組みは『<a href="/dx/">DX推進方針</a>』をご覧ください。</p>
-      <div class="grid grid--2 company-photos">
-        <div class="about-figure tilt reveal reveal-d1">
-          <div class="zoom-media">
-            <img
-              src="/photos/seminar-hall.webp"
-              alt="満席の会場で講演するWizTry代表・末松"
-              loading="lazy" decoding="async"
-              width="1800"
-              height="1350"
-            />
-          </div>
-        </div>
-        <div class="about-figure tilt reveal reveal-d2">
-          <div class="zoom-media">
-            <img
-              src="/photos/seminar-wide.webp"
-              alt="多数の企業担当者が参加する生成AIセミナーの会場風景"
-              loading="lazy" decoding="async"
-              width="1800"
-              height="1350"
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4-6 アクセス -->
-  <section class="section section--alt">
-    <div class="container">
-      <SectionHead en="ACCESS" title="アクセス" />
-      <div class="access-block reveal">
+      <div class="letter">
         <p>
-          JR熊本駅 白川口から徒歩約4分。くまもと森都心プラザ2階「XOSS POINT.」内にオフィスを構えています。
+          私のキャリアは、挑戦と遠回りの連続でした。ワクチン製造の現場で技術職として働いた6年間。決められた仕事をこなす日々の中で「自分の人生はこのままでいいのか」と問い続け、30歳で独立しました。映像制作、SNS運用支援——事業のかたちを変えながら、数え切れない失敗も経験しました。
         </p>
-        <a
-          class="btn btn--ghost"
-          href="https://maps.google.com/?q=くまもと森都心プラザ"
-          target="_blank"
-          rel="noopener"
-        >
-          Googleマップで見る <span class="arrow">→</span>
-        </a>
+        <p>
+          その道のりの先で出会ったのが、生成AIです。初めて触れた日の衝撃は、今も忘れません。これは一部の大企業のための技術ではない。人手も時間も足りない地方の中小企業でこそ、いちばん力を発揮する技術だ——その確信が、いまのWizTryをつくりました。
+        </p>
+        <p>
+          AIは、人から仕事を奪う道具ではありません。人の時間を取り戻し、本当にやるべきこと——お客様と向き合い、新しい価値を生むこと——に集中させてくれる道具です。熊本の企業の皆様が「うちもできた」と笑う瞬間を、一社でも多くつくる。それが私の仕事であり、WizTryの存在理由です。
+        </p>
+        <p class="sign">
+          <img src="/photos/ceo-sm.webp" data-small="240" sizes="72px" alt="WizTry株式会社 代表取締役 末松光太郎" loading="lazy" decoding="async" width="72" height="72" />
+          <span><span class="role">WizTry株式会社 代表取締役</span><span class="name">末松 光太郎</span></span>
+        </p>
       </div>
     </div>
   </section>
+
+  <!-- 代表プロフィール -->
+  <Trail />
+
+  <!-- お知らせ・メディア掲載・登壇 -->
+  <section class="section section--alt" id="news">
+    <div class="container split">
+      <SectionHead en="NEWS" title="お知らせ・メディア掲載" lead='直近のお知らせ・メディア掲載・登壇です。創業からの全量と媒体別の一覧は<a href="/media/">メディア掲載・登壇実績</a>にまとめています。' />
+      <div>
+        <NewsRows items={news} first={5} />
+        <a href="/media/" class="btn btn--ghost all">メディア掲載・登壇実績をすべて見る <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 会社概要 -->
+  <section class="section company" id="company">
+    <div class="container">
+      <div>
+        <SectionHead en="COMPANY" title="会社概要" />
+        {/* 表のセル内のリンクは set:text で書く。<a>{式}</a> と書くとリンクが閉じられず、表の後ろの要素まで包まれる */}
+        <table class="def-table">
+          <tbody>
+            <tr>
+              <th>会社名</th>
+              <td>{SITE.name}</td>
+            </tr>
+            <tr>
+              <th>代表者</th>
+              <td>代表取締役 {SITE.ceo}</td>
+            </tr>
+            <tr>
+              <th>設立</th>
+              <td>{SITE.founded}</td>
+            </tr>
+            <tr>
+              <th>所在地</th>
+              <td>{SITE.address}</td>
+            </tr>
+            <tr>
+              <th>事業内容</th>
+              <td>企業向け生成AI研修、AI導入支援・業務自動化、AI活用コンサルティング、ホームページ制作、AI動画制作</td>
+            </tr>
+            <tr>
+              <th>電話番号</th>
+              <td><a href={`tel:${SITE.tel.replaceAll('-', '')}`} set:text={SITE.tel} /></td>
+            </tr>
+            <tr>
+              <th>お問い合わせ</th>
+              <td><a href={`mailto:${SITE.email}`} set:text={SITE.email} /></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="dx">当社のDXへの取り組みは『<a href="/dx/">DX推進方針</a>』をご覧ください。</p>
+      </div>
+      <div class="photos">
+        <figure data-in><img src="/photos/seminar-hall.webp" data-small="760,1200" sizes="(max-width: 1000px) 60vw, 440px" alt="満席の会場で講演するWizTry代表・末松" loading="lazy" decoding="async" width="1800" height="1350" /></figure>
+        <figure data-in><img src="/photos/ai-seminar-podium.webp" data-small="760" sizes="(max-width: 1000px) 60vw, 440px" alt="多数の企業担当者が参加する会場で、生成AIの使い方を解説するWizTry代表・末松" loading="lazy" decoding="async" width="1200" height="720" /></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- アクセス -->
+  <Access />
 
   <CtaBand />
 </Base>
 
+<script>
+  import { inview } from '../../scripts/inview';
+  document.addEventListener('astro:page-load', () => inview(document.querySelector('.photos')));
+</script>
+
 <style>
-  .about-brief-section { padding-bottom: 0; }
-  .about-brief {
-    max-width: 880px;
-    margin-inline: auto;
-    padding: 34px 38px;
-    border: 1px solid var(--line, rgba(10, 22, 48, 0.1));
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: 0 14px 40px -28px rgba(10, 22, 48, 0.35);
+  #message, #news, #company { scroll-margin-top: var(--header-h); }
+  @media (min-width: 761px) { #message, #news, #company { scroll-margin-top: calc(var(--header-h) + 57px); } }
+
+  .brief .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); align-items: center; gap: clamp(28px, 5.6vw, 90px); }
+  .brief h2 { font-size: clamp(27px, 3.5vw, 46px); font-weight: 800; line-height: 1.42; letter-spacing: .02em; }
+  .brief .say p { margin: 22px 0 0; color: #2b3c57; font-size: clamp(15.5px, 1.2vw, 17px); line-height: 2.05; }
+  .brief a { color: var(--blue-500); font-weight: 700; text-decoration: underline; text-decoration-color: #1554d966; text-underline-offset: 4px; }
+  .facts { margin: 0; border-top: 2px solid var(--ink); }
+  .facts div { display: grid; grid-template-columns: 8.4em minmax(0, 1fr); gap: 18px; padding: clamp(15px, 1.5vw, 22px) 4px; border-bottom: 1px solid #d5dfec; }
+  .facts dt { font-size: 14px; font-weight: 700; line-height: 1.9; color: #51647f; }
+  .facts dd { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.8; }
+
+  /* 日の出の続き。朝の光が、次の紙面の上にも残っている */
+  .message { background: linear-gradient(#ffe9cd, #fff7ec 220px, #fff 620px); }
+  .message .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: start; gap: clamp(26px, 5.6vw, 90px); }
+  .message :global(.sec-head) { margin-bottom: clamp(18px, 2.4vw, 30px); }
+  .message :global(.sec-head h2) { font-size: clamp(17px, 1.5vw, 20px); font-weight: 700; color: #51647f; }
+  .message h3 { font-size: clamp(27px, 3vw, 42px); font-weight: 800; line-height: 1.58; letter-spacing: .02em; }
+  .letter > p { margin: 0 0 1.5em; color: #26364f; font-size: clamp(16px, 1.25vw, 17.5px); line-height: 2.15; }
+  .letter > .sign { display: flex; align-items: center; gap: 18px; margin: 34px 0 0; line-height: 1.6; }
+  .sign img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: center 12%; }
+  .role { display: block; margin-bottom: 2px; font-size: 13.5px; font-weight: 600; color: #51647f; }
+  .name { display: block; font-size: 21px; font-weight: 800; letter-spacing: .12em; color: var(--ink); }
+
+  /* 見出しは左に残し、一覧だけを送る */
+  .split { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); align-items: start; gap: clamp(28px, 4.4vw, 68px); }
+  .split > :global(.sec-head) { margin: 0; }
+  .split :global(h2) { font-size: clamp(23px, 2.1vw, 30px); }
+  .split :global(.lead) { font-size: 15px; }
+  .split :global(.lead a) { color: var(--blue-500); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .all { margin-top: 26px; }
+
+  .company { padding-bottom: clamp(30px, 3.6vw, 52px); }
+  .company .container { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: clamp(30px, 5.4vw, 84px); }
+  .company :global(.sec-head) { margin-bottom: 18px; }
+  .company th { width: 8.6em; color: #51647f; }
+  .company td { font-weight: 500; line-height: 1.85; }
+  .company td a { color: var(--blue-500); font-weight: 700; }
+  .dx { margin: 20px 0 0; color: var(--ink-soft); font-size: 15px; }
+  .dx a { color: var(--blue-500); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .photos { display: grid; }
+  .photos figure { overflow: hidden; width: 82%; margin: 0; border-radius: 22px; box-shadow: 0 34px 60px -40px #0a1c3ecc; }
+  .photos figure + figure { justify-self: end; width: 70%; margin-top: -13%; outline: 8px solid #fff; }
+  .photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .photos figure:global(.is-wait) { opacity: 0; translate: 0 44px; }
+  .photos figure:global(.is-wait.is-in) { opacity: 1; translate: 0; transition: opacity .9s, translate 1s cubic-bezier(.2, .75, .2, 1); }
+  .photos figure + figure:global(.is-wait.is-in) { transition-delay: .14s; }
+
+  @media (min-width: 1001px) {
+    .lead-in, .split > :global(.sec-head) { position: sticky; top: calc(var(--header-h) + 57px + 36px); }
   }
-  .about-brief h2 { font-size: clamp(20px, 2.4vw, 26px); line-height: 1.5; margin: 0 0 14px; }
-  .about-brief p { line-height: 2; margin: 0; }
-  .about-brief a { font-weight: 700; color: var(--blue-500); }
-  .about-brief-facts { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; }
-  .about-brief-facts li { display: grid; grid-template-columns: 7.5em 1fr; gap: 14px; font-size: 15px; line-height: 1.8; padding-top: 10px; border-top: 1px solid var(--line, rgba(10, 22, 48, 0.1)); }
-  .about-brief-facts span { font-weight: 700; color: var(--ink-soft); font-size: 13px; padding-top: 2px; }
-  @media (max-width: 640px) {
-    .about-brief { padding: 24px 20px; }
-    .about-brief-facts li { grid-template-columns: 1fr; gap: 2px; }
+  @media (max-width: 1000px) {
+    .brief .container, .message .container, .split, .company .container { grid-template-columns: minmax(0, 1fr); }
+    .split { gap: 20px; }
+    .photos figure { width: 62%; }
+    .photos figure + figure { width: 56%; margin-top: -16%; }
   }
-  .about-split {
-    align-items: center;
-  }
-  .about-split--reverse .about-figure {
-    order: 2;
-  }
-  .about-split--reverse .about-copy {
-    order: 1;
-  }
-  @media (max-width: 600px) {
-    .about-split--reverse .about-figure,
-    .about-split--reverse .about-copy {
-      order: initial;
-    }
-  }
-  .about-figure {
-    position: relative;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-  }
-  .about-figure .zoom-media {
-    border-radius: inherit;
-    overflow: hidden;
-  }
-  .about-figure img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-  }
-  .about-copy p {
-    color: var(--ink-soft);
-  }
-  .about-copy h3 {
-    font-size: 22px;
-    margin-bottom: 18px;
-    color: var(--ink);
-  }
-  /* 代表メッセージ: 正方形プロフィール写真＋写真下キャプション */
-  .ceo-figure {
-    max-width: 320px;
-    margin-inline: auto;
-    border-radius: 40px;
-  }
-  .ceo-figure img {
-    aspect-ratio: 1 / 1;
-  }
-  .about-sign {
-    margin-top: 18px;
-    text-align: center;
-  }
-  .about-sign-role {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
-  .about-sign-name {
-    display: block;
-    font-size: 19px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-  /* 会社概要: DX推進方針への導線 */
-  .company-dx {
-    margin: 22px 0 0;
-    color: var(--ink-soft);
-    font-size: 15px;
-  }
-  .company-dx a {
-    color: var(--blue-500);
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  /* 会社概要: 活動風景の写真（講演中） */
-  .company-photos {
-    margin-top: clamp(32px, 4vw, 48px);
-  }
-  /* 代表プロフィール: 年表 */
-  .profile-wrap {
-    max-width: 760px;
-    margin-inline: auto;
-  }
-  .profile-timeline {
-    position: relative;
-    padding-left: 0;
-  }
-  .profile-timeline li {
-    display: grid;
-    grid-template-columns: 86px 1fr;
-    gap: 22px;
-    position: relative;
-    padding-bottom: 30px;
-  }
-  .profile-timeline li::before {
-    content: '';
-    position: absolute;
-    left: 96px;
-    top: 26px;
-    bottom: -4px;
-    width: 2px;
-    background: var(--line);
-  }
-  .profile-timeline li:last-child::before {
-    display: none;
-  }
-  .profile-timeline li::after {
-    content: '';
-    position: absolute;
-    left: 91px;
-    top: 8px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--accent-grad);
-    box-shadow: 0 0 0 4px rgba(47, 107, 255, 0.15);
-  }
-  .pt-year {
-    font-family: var(--font-mono);
-    font-weight: 800;
-    font-size: 17px;
-    color: var(--blue-500);
-    text-align: right;
-    padding-right: 26px;
-    line-height: 1.6;
-  }
-  .pt-body {
-    padding-left: 18px;
-  }
-  .pt-body h3 {
-    font-size: 17.5px;
-    line-height: 1.6;
-  }
-  .pt-body p {
-    color: var(--ink-soft);
-    font-size: 14.5px;
-    margin: 6px 0 0;
-  }
-  @media (max-width: 560px) {
-    .profile-timeline li {
-      grid-template-columns: 62px 1fr;
-    }
-    .profile-timeline li::before { left: 72px; }
-    .profile-timeline li::after { left: 67px; }
-    .pt-year { padding-right: 18px; font-size: 15px; }
-  }
-  .news-lead {
-    margin: -18px 0 28px;
-    color: var(--muted);
-    font-size: 14px;
-  }
-  .media-list {
-    display: grid;
-    gap: 14px;
-    max-width: 940px;
-  }
-  .media-link {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 18px 24px;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-  }
-  .media-link:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-sm);
-  }
-  .media-link--plain:hover {
-    transform: none;
-    box-shadow: none;
-  }
-  .media-date {
-    flex: none;
-    min-width: 88px;
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-  }
-  .media-tag {
-    flex: none;
-    font-family: var(--font-en);
-    font-weight: 700;
-    font-size: 11.5px;
-    letter-spacing: 0.06em;
-    color: var(--blue-500);
-    background: rgba(47, 107, 255, 0.09);
-    border-radius: 6px;
-    padding: 5px 12px;
-  }
-  .media-title {
-    flex: 1;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .media-go {
-    flex: none;
-    color: var(--muted);
-    font-size: 15px;
-  }
-  @media (max-width: 640px) {
-    .media-link {
-      flex-wrap: wrap;
-      gap: 10px 14px;
-      padding: 16px 18px;
-    }
-    .media-date {
-      min-width: 0;
-    }
-    .media-go {
-      margin-left: auto;
-    }
-    .media-title {
-      flex: 1 1 100%;
-      order: 4;
-      font-size: 14.5px;
-    }
-  }
-  .access-block p {
-    color: var(--ink-soft);
-    max-width: 46em;
-  }
-  .access-block .btn {
-    margin-top: 8px;
+  @media (max-width: 760px) {
+    .facts div { grid-template-columns: 6.8em minmax(0, 1fr); gap: 10px; }
+    .facts dt { font-size: 13.5px; line-height: 1.95; }
+    .facts dd { font-size: 15px; }
+    .message h3 { font-size: min(7.3vw, 27px); }
+    .letter > p { line-height: 2.05; }
+    .all { width: 100%; }
   }
 </style>

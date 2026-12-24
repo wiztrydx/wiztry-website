@@ -11,5 +11,5 @@ const { en, title, lead, center = false } = Astro.props;
 <div class:list={['sec-head', 'reveal', { 'sec-head--center': center }]}>
   <span class="en">{en}</span>
   <h2 set:html={title} />
-  {lead && <p class="lead" set:html={lead} />}
+  {lead && <p class="lead" data-ph set:html={lead} />}
 </div>

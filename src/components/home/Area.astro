@@ -1,0 +1,213 @@
+---
+// 訪問エリア。夜の熊本の3D地図で、選んだ市町村に朝の光が当たる。3Dが使えない環境では同じ形の平面の地図を描く。
+import ActionIcon from '../ActionIcon.astro';
+import areas from '../../data/towns.json';
+
+const all = areas.flatMap((a) => a.towns), at = (name: string) => all.findIndex((t) => t.name === name);
+const blocks = [...new Set(areas.map((a) => a.block))].map((b) => ({ name: b, towns: areas.filter((a) => a.block === b).flatMap((a) => a.towns) }));
+---
+<div class="night">
+<section class="area" id="area" data-area data-night aria-labelledby="area-title">
+  <div class="field" data-akari-slot="map">
+    <picture>
+      <source media="(max-aspect-ratio: 1/1)" srcset="/akari/m-t.webp" width="900" height="1000" />
+      <img class="still" src="/akari/m-w.webp" width="1600" height="960" loading="lazy" decoding="async" alt="熊本駅前の事務所から、県内の市町村へ光の線が伸びる夜の熊本の地図" />
+    </picture>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="pins" aria-hidden="true"><p class="base"><b>WizTry</b>熊本駅前</p><p class="town"><b></b><span></span></p></div>
+  </div>
+  <div class="container">
+    <div class="copy">
+      <p class="en" lang="en">Area</p>
+      <h2 id="area-title">熊本県内45市町村、<br />どこへでも伺います。</h2>
+      <p class="lead">事務所は熊本駅前。AI研修の講師もAI導入の打ち合わせも、県内全域へ伺います。県外での開催や、オンラインでの打ち合わせもご相談いただけます。</p>
+      <div class="pick">
+        <label for="area-town">会社のある市町村を選ぶ</label>
+        <select id="area-town" autocomplete="off">
+          <option value="">市町村を選ぶ</option>
+          {areas.map((a) => <optgroup label={a.area}>{a.towns.map((t) => <option value={at(t.name)}>{t.name}</option>)}</optgroup>)}
+        </select>
+      </div>
+      <div class="answer" data-answer>
+        <p class="far" hidden><span><b data-name></b>まで直線で</span><strong>約<em data-km></em>km</strong></p>
+        <p class="hint">お近くの市町村を選ぶと、事務所からの距離が出ます。</p>
+        <a class="btn" href="/contact/?from=home" data-cta="home-area" hidden><span><span data-name></span>で相談する</span><ActionIcon name="arrow" /></a>
+      </div>
+      <dl class="list">
+        {blocks.map((a) => (
+          <div><dt>{a.name}</dt><dd>{a.towns.map((t) => <button type="button" data-town={`${t.x},${t.z}`} data-km={t.km}>{t.name}</button>)}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </div>
+  <p class="credit" id="akari-source">
+    3D地図の出典：夜の灯りはNASAの衛星観測<a href="https://www.earthdata.nasa.gov/data/projects/gibs" target="_blank" rel="noopener">「Black Marble」（2016年、NASA GIBS／ESDIS）</a>、地形は<a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles（SRTM・GMTED2010・ETOPO1）</a>。市町村の形と鉄道は「国土数値情報（<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html" target="_blank" rel="noopener">行政区域データ</a>・<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html" target="_blank" rel="noopener">鉄道データ</a>）」（国土交通省）を加工して作成。光の位置は観測データによるもので、導入先の場所ではありません。
+  </p>
+</section>
+</div>
+
+<script>
+  import { readDraft, saveDraft } from '../../scripts/draft';
+  type Stage = { send(state: object): void; onground?: (m: { x: number; z: number }) => void; onpin?: (at: ([number, number, number] | null)[]) => void };
+  type Shape = number[][];
+  const TOUR = ['天草市', '阿蘇市', '人吉市', '荒尾市', '山都町', '水俣市', '小国町', '八代市'];
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-area]'); if (!root) return;
+    const $ = <T extends Element = HTMLElement>(q: string) => root.querySelector<T>(q)!;
+    const field = $('.field'), select = $<HTMLSelectElement>('select'), names = [...root.querySelectorAll<HTMLButtonElement>('[data-town]')], base = $('.base'), town = $('.pins .town'), answer = $('[data-answer]');
+    const off = new AbortController(), signal = off.signal;
+    let app: Stage | undefined, shapes: Shape[] | undefined, now = -1, picked = -1, flat: SVGSVGElement | undefined, timer = 0, turn = 0, seen = false;
+
+    const load = async () => {
+      if (shapes) return shapes;
+      const { unit, towns } = await (await fetch('/akari/towns.json')).json();
+      return shapes = names.map((n) => towns[n.textContent!].map((d: number[]) => { const o: number[] = []; let x = 0, y = 0; for (let i = 0; i < d.length; i += 2) { x += d[i]; y += d[i + 1]; o.push(x * unit, -y * unit); } return o; }));
+    };
+    const fill = (i: number) => { root.querySelectorAll('[data-name]').forEach((n) => { n.textContent = names[i].textContent; }); $('[data-km]:not(button)').textContent = names[i].dataset.km!; };
+    const show = async (i: number) => {
+      now = i; const list = await load().catch(() => undefined); if (!list || now !== i || signal.aborted) return;
+      names.forEach((n, k) => n.classList.toggle('is-on', k === i));
+      // まだ選んでいない間は、左の欄にも、地図でいま光っている町を出す
+      if (picked < 0) { $('.far').hidden = i < 0; if (i >= 0) fill(i); }
+      if (i >= 0) { town.querySelector('b')!.textContent = names[i].textContent; town.querySelector('span')!.textContent = `約${names[i].dataset.km}km`; }
+      town.classList.toggle('is-on', i >= 0); app?.send({ town: i < 0 ? null : { i, rings: list[i] } });
+      flat?.querySelectorAll('path').forEach((p, k) => p.classList.toggle('is-on', k === i));
+      const way = flat?.querySelector('line'); if (way) { const [x, z] = (names[i]?.dataset.town ?? '-.79,1.1').split(','); way.setAttribute('x2', x); way.setAttribute('y2', z); }
+    };
+    // 本人が選んだとき。距離と相談ボタンを出す
+    const pick = (i: number) => {
+      picked = i; stop(); void show(i); select.value = i < 0 ? '' : String(i); names.forEach((n, k) => n.setAttribute('aria-pressed', String(k === i)));
+      answer.setAttribute('aria-live', i < 0 ? 'off' : 'polite'); $('.hint').hidden = i >= 0; $('.far').hidden = $('.answer .btn').hidden = i < 0; if (i < 0) return;
+      fill(i); saveDraft({ ...readDraft(), town: i });
+    };
+    const stop = () => { clearInterval(timer); timer = 0; };
+    const tour = () => { if (timer || picked >= 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const step = () => { if (seen && !document.hidden) void show(names.findIndex((n) => n.textContent === TOUR[turn++ % TOUR.length])); }; timer = window.setInterval(step, 3600); setTimeout(() => timer && step(), 1500); };
+
+    select.addEventListener('change', () => pick(select.value === '' ? -1 : Number(select.value)));
+    names.forEach((n, i) => {
+      n.addEventListener('click', () => pick(i));
+      n.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { stop(); void show(i); } });
+      n.addEventListener('pointerleave', () => { if (!timer) void show(picked); });
+    });
+
+    // 地図そのものを指して選ぶ
+    const inside = (rings: Shape, x: number, y: number) => rings.reduce((hit, r) => { for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > y !== r[j + 1] > y && x < (r[j] - r[i]) * (y - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) hit = !hit; return hit; }, false);
+    let point = -1, asked = false;
+    // 近い市町村を選んだときは、事務所の札を重ならない側（右下・左上・右上・左下、だめなら少し離す）へよける
+    const sides = [[12, 8], [-12, -8], [12, -8], [-12, 8], [32, 8], [-36, -8]]; let side = 0;
+    const dodge = (x: number, y: number) => {
+      const bw = base.offsetWidth, bh = base.offsetHeight, half = Math.max(...[...town.children].map((c) => (c as HTMLElement).offsetWidth)) / 2 + 4;
+      const spot = ([sx, sy]: number[]) => [sx > 0 ? sx : sx - bw, sy > 0 ? sy : sy - bh];
+      const hit = (k: number) => { const [l, t] = spot(sides[k]); return Math.max(0, Math.min(l + bw, x + half) - Math.max(l, x - half)) * Math.max(0, Math.min(t + bh, y - 6) - Math.max(t, y - 64)); };
+      if (hit(side)) side = sides.reduce((best, _, k) => (hit(k) < hit(best) ? k : best), side);
+      base.style.translate = spot(sides[side]).map((v) => `${v}px`).join(' ');
+    };
+    const bind = (a: Stage) => {
+      app = a; if (now >= 0) void show(now);
+      a.onpin = (p) => { const w = field.clientWidth, h = field.clientHeight; [base, town].forEach((el, i) => { const q = p[i]; el.classList.toggle('is-set', !!q); if (q) el.style.transform = `translate3d(${(q[0] * w).toFixed(1)}px,${(q[1] * h).toFixed(1)}px,0)`; }); root.classList.add('has-pins'); if (p[0] && p[1] && now >= 0) dodge((p[1][0] - p[0][0]) * w, (p[1][1] - p[0][1]) * h); };
+      a.onground = ({ x, z }) => { asked = false; const i = shapes ? shapes.findIndex((s) => inside(s, x, z)) : -1; if (i !== point) { point = i; root.classList.toggle('is-hit', i >= 0); if (!timer || i >= 0) { stop(); void show(i >= 0 ? i : picked); } } };
+    };
+    const ask = (e: PointerEvent) => { if (!app || asked || !field.classList.contains('is-live')) return; const r = field.getBoundingClientRect(); asked = true; app.send({ ground: [(e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2] }); };
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      root.addEventListener('pointermove', (e) => { if (!(e.target as Element).closest('.copy')) ask(e); else point = -1; }, { passive: true });
+      root.addEventListener('click', (e) => { if (point >= 0 && !(e.target as Element).closest('.copy, a')) pick(point); });
+    }
+
+    // 3Dが使えないときは、同じ形の平面の地図
+    const draw = async () => {
+      const list = await load().catch(() => undefined); if (!list || flat || signal.aborted) return;
+      flat = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); flat.setAttribute('viewBox', '-78 -46 136 136'); flat.setAttribute('class', 'flat'); flat.setAttribute('aria-hidden', 'true');
+      flat.innerHTML = list.map((s) => `<path d="${s.map((r) => 'M' + r.map((v) => v.toFixed(1)).join(' ') + 'Z').join('')}"/>`).join('') + '<line x1="-.79" y1="1.1" x2="-.79" y2="1.1"/><circle cx="-.79" cy="1.1" r="1.5"/>';
+      flat.addEventListener('click', (e) => { const i = [...flat!.querySelectorAll('path')].indexOf(e.target as SVGPathElement); if (i >= 0) pick(i); });
+      field.append(flat); root.classList.add('is-flat'); if (now >= 0) void show(now);
+    };
+    document.addEventListener('akari:ready', (e) => bind((e as CustomEvent).detail), { signal });
+    document.addEventListener('akari:still', () => { app = undefined; void draw(); }, { signal });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) void draw();
+
+    const eye = new IntersectionObserver((es) => { seen = es.some((e) => e.isIntersecting); if (seen) { void load().catch(() => {}); tour(); } }, { threshold: .25 });
+    eye.observe(field); root.classList.add('is-ready');
+    document.addEventListener('astro:before-swap', () => { off.abort(); eye.disconnect(); stop(); }, { once: true });
+  });
+</script>
+
+<style>
+  .night { background: linear-gradient(#e9f0fa 50%, #fff 50%); }
+  .area { position: relative; isolation: isolate; overflow: clip; color: #fff; background: #07193a; }
+  .field { position: absolute; inset: 0; z-index: -1; }
+  .field .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, #07193af2 12%, #07193ab8 30%, transparent 52%), linear-gradient(0deg, #07193af0 3%, transparent 20%); pointer-events: none; }
+  .container { display: grid; align-items: center; min-height: min(100svh, 900px); padding-block: clamp(60px, 6vw, 90px); }
+  .copy { width: min(100%, 490px); }
+  .en { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; font: 600 12px/1.8 var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: #8fdcff; }
+  .en::before { content: ""; width: 34px; height: 2px; border-radius: 2px; background: #ffb84d; }
+  h2 { font-size: clamp(28px, 3.3vw, 44px); font-weight: 800; letter-spacing: .02em; }
+  .lead { margin: 20px 0 24px; font-size: 15.5px; color: #dbe7f8; }
+  .pick { display: none; }
+  .answer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 18px; min-height: 96px; padding: 14px 18px; border-radius: 14px; background: #12305ce6; box-shadow: inset 0 0 0 1px #ffffff26; }
+  .answer p { margin: 0; }
+  .hint { font-size: 14.5px; color: #cfe0f6; }
+  .far:not([hidden]) + .hint { flex: 1 1 0; min-width: 0; max-width: 15.5em; font-size: 13px; line-height: 1.7; }
+  .far span { display: block; font-size: 13px; color: #cfe0f6; }
+  .far b { margin-right: 2px; font-size: 16px; color: #fff; }
+  .far strong { font: 700 19px/1.3 var(--font-en); color: #ffd08a; }
+  .far em { padding: 0 3px; font-style: normal; font-size: 32px; letter-spacing: -.01em; }
+  .answer .btn { gap: 6px; padding: 12px 18px; background: #ffb84d; color: #2a1a05; font-size: 14.5px; letter-spacing: 0; }
+  .answer .btn:hover { background: #ffc874; transform: translateY(-2px); }
+  .answer [hidden] { display: none; }
+  .list { display: grid; gap: 8px; max-width: 428px; margin: 20px 0 0; }
+  .list div { display: grid; grid-template-columns: 50px 1fr; align-items: baseline; }
+  dt { font-size: 12.5px; font-weight: 700; color: #8fb6e6; }
+  dd { display: flex; flex-wrap: wrap; margin: 0; }
+  dd button { padding: 3px 5px; border: 0; border-radius: 6px; background: none; color: #e9f1fc; font-size: 14px; line-height: 1.6; text-decoration: underline #8fb6e680; text-underline-offset: 5px; transition: background .2s, color .2s; }
+  dd button:hover, dd button.is-on { background: #ffffff1f; }
+  dd button[aria-pressed="true"] { background: #ffb84d; color: #2a1a05; font-weight: 700; text-decoration: none; }
+  .pins { opacity: 0; transition: opacity .6s; }
+  .pins p { position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; font-size: 12px; line-height: 1.5; text-shadow: 0 1px 8px #03102a, 0 0 3px #03102a; }
+  .pins p > :first-child { display: block; }
+  .pins .base { padding: 3px 11px 4px; border-radius: 10px; background: #061537d1; color: #ffd9a3; translate: 12px 8px; transition: translate .4s cubic-bezier(.2, .7, .2, 1); }
+  .base { padding: 10px 0 0 12px; color: #ffe2b4; }
+  .base b { font-size: 14px; }
+  .pins .town { visibility: hidden; }
+  .pins .town:global(.is-on.is-set) { visibility: visible; }
+  .pins .town b { width: max-content; padding: 4px 13px; border-radius: 99px; background: #fff; color: #10233f; font-size: 15px; text-shadow: none; box-shadow: 0 6px 20px #03102a80; translate: -50% -62px; }
+  .pins .town span { position: absolute; top: -29px; left: 0; padding: 0 8px; border-radius: 99px; background: #2a1a05c7; color: #ffd08a; font-weight: 700; translate: -50% 0; }
+  .area:global(.has-pins) .pins { opacity: 1; }
+  .area:global(.is-flat) .pins { display: none; }
+  .area:global(.is-hit) { cursor: pointer; }
+  .credit { position: absolute; right: 92px; bottom: 14px; width: min(47%, 660px); margin: 0; font-size: 11px; line-height: 1.7; color: #a9bfdc; scroll-margin-top: 40vh; }
+  .credit a { text-decoration: underline; text-underline-offset: 3px; }
+  .field :global(.flat) { position: absolute; right: 4%; top: 6%; width: 56%; height: 88%; }
+  .field :global(.flat path) { fill: #16386d; stroke: #5b93d8; stroke-width: .22; stroke-linejoin: round; cursor: pointer; }
+  .field :global(.flat path.is-on) { fill: #ffb84d; stroke: #ffe2b4; }
+  .field :global(.flat line) { stroke: #ffd08a; stroke-width: .7; stroke-linecap: round; }
+  .field :global(.flat circle) { fill: #fff; stroke: #ffb84d; stroke-width: .8; }
+  .area:global(.is-flat) .still { display: none; }
+  @media print, (scripting: none) { .pick, .answer, .pins { display: none; } dd button { cursor: default; } }
+  @media (max-width: 960px) {
+    .area { display: flex; flex-direction: column; padding-block: clamp(54px, 8vw, 80px) 26px; }
+    .container { display: contents; }
+    .copy { display: contents; }
+    .en, h2, .lead, .pick, .answer { margin-inline: clamp(20px, 4vw, 40px); }
+    .en { order: 1; } h2 { order: 2; } .lead { order: 3; margin-block: 14px 0; font-size: 15px; }
+    .field { position: relative; order: 4; z-index: 0; inset: auto; width: 100%; height: min(112vw, 640px); }
+    .shade { background: linear-gradient(180deg, #07193a, transparent 12%, transparent 84%, #07193a); }
+    .pick { display: block; order: 5; margin-top: 2px; }
+    .pick label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; }
+    .pick select { width: 100%; min-height: 54px; padding: 0 44px 0 16px; border: 0; border-radius: 12px; font-size: 17px; font-weight: 700; color: #10233f; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231554d9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center / 20px; appearance: none; }
+    .answer { order: 6; margin-top: 10px; }
+    .answer .btn { width: 100%; }
+    .list { display: none; }
+    .credit { order: 7; position: static; width: auto; margin: 16px clamp(20px, 4vw, 40px) 0; font-size: 10.5px; }
+    .field :global(.flat) { inset: 2% 3%; width: 94%; height: 96%; }
+    @media print, (scripting: none) { .pick { display: none; } .list { display: grid; order: 6; margin: 10px clamp(20px, 4vw, 40px); } }
+  }
+  /* 画面に入るとき、角の丸い窓から画面いっぱいの夜景へ広がる */
+  @supports (animation-timeline: view()) {
+    @media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+      .area { animation: area-open linear both; animation-timeline: view(); animation-range: entry 5% entry 92%; }
+      @keyframes area-open { from { clip-path: inset(0 7vw round 48px); } to { clip-path: inset(0 0 round 0); } }
+    }
+  }
+</style>

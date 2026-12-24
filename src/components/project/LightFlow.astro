@@ -1,0 +1,98 @@
+---
+// 情報が公開されるまでの流れ。約130の公式ページから出た灯りが、AIの手分けと人の確認を通って、1つの画面に届く
+const curve = (a: number[], b: number[], up: boolean) => up
+  ? `M${a[0]} ${a[1]} C${a[0]} ${(a[1] + b[1]) / 2} ${b[0]} ${(a[1] + b[1]) / 2} ${b[0]} ${b[1]}`
+  : `M${a[0]} ${a[1]} C${(a[0] + b[0]) / 2} ${a[1]} ${(a[0] + b[0]) / 2} ${b[1]} ${b[0]} ${b[1]}`;
+const join = (parts: string[]) => parts.map((p, i) => (i ? p.replace(/^M\S+ \S+ /, '') : p)).join(' ');
+function build(up: boolean) {
+  const across = up ? 13 : 10, down = 130 / across, gap = up ? 21 : 17.5, x0 = up ? 54 : 24, y0 = up ? 20 : 92;
+  const dots = Array.from({ length: 130 }, (_, i) => [x0 + (i % across) * gap, y0 + Math.floor(i / across) * (up ? 15 : gap)]);
+  const hub = up ? [180, 236] : [398, 197], check = up ? [180, 416] : [792, 197], man = up ? [180, 508] : [958, 197], end = up ? [180, 622] : [1128, 197];
+  const team = Array.from({ length: 16 }, (_, i) => (up ? [22 + i * 21, 322] : [600, 40 + i * 21]));
+  const mouths = up ? dots.slice(-across).filter((_, i) => i % 2 === 0) : dots.filter((_, i) => i % across === across - 1 && Math.floor(i / across) % 2 === 0);
+  const start = (m: number[]) => (up ? [m[0], m[1] + 9] : [m[0] + 10, m[1]]);
+  const wires = [...mouths.map((m) => curve(start(m), hub, up)), ...team.flatMap((t) => [curve(hub, t, up), curve(t, check, up)]), `M${check} L${man}`, `M${man} L${end}`];
+  const runs = Array.from({ length: 22 }, (_, i) => join([curve(start(mouths[(i * 3) % mouths.length]), hub, up), curve(hub, team[(i * 5) % 16], up), curve(team[(i * 5) % 16], check, up), `M${check} L${man}`, `M${man} L${end}`]));
+  return { up, dots, hub, check, man, end, team, wires, runs, box: up ? '0 0 360 690' : '0 0 1200 400' };
+}
+const views = [build(false), build(true)];
+---
+<div class="flow-light" data-flow data-in role="img" aria-label="情報が公開されるまでの流れ。約130か所の公式ページなどを、司令塔のAIが段取りし、最大16体の調べるAIが手分けして確認し、確かめるAIが出典と1件ずつ照らし、人が最終確認をしてから、出典つきで公開します。">
+  {views.map(({ up, dots, hub, check, man, end, team, wires, runs, box }) => (
+    <svg viewBox={box} class={up ? 'up' : 'wide'} aria-hidden="true">
+      <g class="wires">{wires.map((d) => <path d={d} />)}</g>
+      <g class="dots">{dots.map(([x, y], i) => <circle cx={x} cy={y} r={up ? 3.4 : 3.8} style={`--d:${((i * 37) % 130) * 6}ms`} />)}</g>
+      <g class="runs">{runs.map((d) => <circle r={up ? 3.6 : 4.2}><animateMotion dur="3.1s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".35 .1 .4 1" path={d} /></circle>)}</g>
+      <g class="node" style="--d:.8s"><circle cx={hub[0]} cy={hub[1]} r="27" /><path transform={`translate(${hub[0] - 12} ${hub[1] - 12})`} d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.9 2.9M15.5 15.5l2.9 2.9M18.4 5.6l-2.9 2.9M8.5 15.5l-2.9 2.9" /></g>
+      <g class="team">{team.map(([x, y], i) => <circle cx={x} cy={y} r="7" style={`--d:${1.25 + (i % 5) * .09}s`} />)}</g>
+      <g class="node" style="--d:2.1s"><circle cx={check[0]} cy={check[1]} r="27" /><path transform={`translate(${check[0] - 12} ${check[1] - 12})`} d="M5 12.5l4.7 4.7L19.5 7.5" /></g>
+      <g class="node man" style="--d:2.5s"><circle cx={man[0]} cy={man[1]} r="33" /><path transform={`translate(${man[0] - 14} ${man[1] - 14}) scale(1.17)`} d="M12 12a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4zM4 20.5c.8-4 4-6 8-6s7.2 2 8 6" /></g>
+      <g class="end" style="--d:2.9s"><rect x={end[0] - 27} y={end[1] - 50} width="54" height="100" rx="11" /><path d={`M${end[0] - 15} ${end[1] - 26}h30M${end[0] - 15} ${end[1] - 12}h30M${end[0] - 15} ${end[1] + 2}h20`} /><path class="ok" d={`M${end[0] - 8} ${end[1] + 24}l6 6 11-12`} /></g>
+      {up ? (
+        <g class="words">
+          <text x="180" y="178" class="mid"><tspan class="b">公式ページなど</tspan> 約130か所</text>
+          <text x="222" y="232"><tspan class="b">司令塔のAI</tspan><tspan x="222" dy="20">段取りを決める</tspan></text>
+          <text x="180" y="352" class="mid"><tspan class="b">調べるAI</tspan> 最大16体で手分け</text>
+          <text x="222" y="412"><tspan class="b">確かめるAI</tspan><tspan x="222" dy="20">出典と1件ずつ照らす</tspan></text>
+          <text x="228" y="504"><tspan class="b">人が最終確認</tspan><tspan x="228" dy="20">不確かなら出さない</tspan></text>
+          <text x="222" y="617"><tspan class="b">公開</tspan><tspan x="222" dy="20">出典と日時をつけて</tspan></text>
+        </g>
+      ) : (
+        <g class="words">
+          <text x="103" y="348" class="mid"><tspan class="b">公式ページなど</tspan><tspan x="103" dy="25">約130か所</tspan></text>
+          <text x="398" y="262" class="mid"><tspan class="b">司令塔のAI</tspan><tspan x="398" dy="25">段取りを決める</tspan></text>
+          <text x="600" y="391" class="mid"><tspan class="b">調べるAI</tspan> 最大16体で手分け</text>
+          <text x="792" y="262" class="mid"><tspan class="b">確かめるAI</tspan><tspan x="792" dy="25">出典と1件ずつ照らす</tspan></text>
+          <text x="958" y="140" class="mid"><tspan class="b">人が最終確認</tspan></text>
+          <text x="1128" y="280" class="mid"><tspan class="b">公開</tspan><tspan x="1128" dy="25">出典と日時つき</tspan></text>
+        </g>
+      )}
+    </svg>
+  ))}
+</div>
+
+<script>
+  import { inview } from '../../scripts/inview';
+  // 画面に入ったとき、灯りを一度だけ流す（3秒ほどで終わり、あとは灯ったまま）
+  document.addEventListener('astro:page-load', () => {
+    const el = document.querySelector<HTMLElement>('[data-flow]'); if (!el) return; inview(el.parentElement);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      el.querySelectorAll('svg').forEach((svg) => { if (!svg.getBoundingClientRect().height) return; svg.querySelectorAll('.runs circle').forEach((c, i) => { const wait = .2 + i * .075; (c as SVGElement).style.animationDelay = `${wait}s`; c.classList.add('go'); (c.firstElementChild as SVGAnimationElement).beginElementAt(wait); }); });
+    }, { threshold: .35 });
+    io.observe(el);
+  });
+</script>
+
+<style>
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .up { display: none; }
+  .wires path { fill: none; stroke: #7fb3ff; stroke-opacity: .26; stroke-width: 1.3; }
+  .dots circle { fill: #ffd592; }
+  .team circle { fill: #8fdcff; }
+  .runs circle { fill: #fff; opacity: 0; filter: drop-shadow(0 0 7px #ffc766); }
+  .runs .go { animation: run 3.1s both; }
+  @keyframes run { 0%, 100% { opacity: 0; } 6%, 92% { opacity: 1; } }
+  .node circle { fill: #12366c; stroke: #8fdcff; stroke-width: 2; }
+  .node path, .end path { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .man circle { fill: #ffb84d; stroke: #ffe2a6; }
+  .man path { stroke: #33210a; stroke-width: 2.1; }
+  .end rect { fill: #fff; stroke: #ffb84d; stroke-width: 3; }
+  .end path { stroke: #9fb2cc; stroke-width: 4; }
+  .end .ok { stroke: #0f7a5b; }
+  .words { fill: #c6d6ec; font: 500 16px/1 var(--font-jp); }
+  .words .b { fill: #fff; font-weight: 800; font-size: 18px; }
+  .mid { text-anchor: middle; }
+  :is(.dots, .team) circle, .node, .end { transform-box: fill-box; transform-origin: center; }
+  .flow-light:global(.is-wait):not(:global(.is-in)) :is(.dots circle, .team circle, .node, .end) { opacity: .16; scale: .6; }
+  .flow-light:global(.is-wait):not(:global(.is-in)) .wires { opacity: .2; }
+  .flow-light:global(.is-wait.is-in) :is(.dots circle, .team circle, .node, .end) { transition: opacity .5s var(--d), scale .7s var(--d) cubic-bezier(.2, 1.5, .4, 1); }
+  .flow-light:global(.is-wait.is-in) .wires { transition: opacity 1.4s .3s; }
+  @media (max-width: 760px) {
+    .wide { display: none; }
+    .up { display: block; width: min(100%, 400px); margin-inline: auto; }
+    .words { font-size: 14px; }
+    .words .b { font-size: 16px; }
+  }
+</style>

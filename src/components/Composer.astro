@@ -1,0 +1,138 @@
+---
+// 3つ選ぶだけで相談文ができる欄。ひとつ選ぶたびに、県内のどこかから事務所へ灯りが届く。
+// 選んだ項目の番号だけを、同じタブの中でお問い合わせフォームへ渡す（URLには出さない）
+import ActionIcon from './ActionIcon.astro';
+import { FILMS, PLACES, SIZES, TIMES, WORKS } from '../scripts/draft';
+interface Props { from: string; type?: string; /** はじめから選んでおく仕事 */ work?: string; position?: string }
+const { from, type, work, position = 'composer' } = Astro.props;
+// 狭い画面で折り返すときの、切れてよい所
+const parts = (t: string) => t.split(/(?<=・|まだ|わせ|だけ|まずは)/);
+const film = type === 'video';
+const asks: { key: string; q: string; list: [string | number, string][] }[] = [
+  film ? { key: 'film', q: 'つくりたい動画は？', list: FILMS.map((f, i) => [i, f.label]) } : { key: 'work', q: '軽くしたい仕事は？', list: WORKS.map((w) => [w.id, w.label]) },
+  film ? { key: 'place', q: '使う場所は？', list: PLACES.map((p, i) => [i, p.label]) } : { key: 'size', q: '社員の人数は？', list: SIZES.map((s, i) => [i, s]) },
+  { key: 'time', q: 'いつごろ始めたいですか？', list: TIMES.map((t, i) => [i, t.label]) },
+];
+// 県内の3か所から事務所（296, 94）へ届く灯り。質問の順に1本ずつ
+const arcs: [string, number, number][] = [['M62 98Q168 28 296 94', 62, 98], ['M382 96Q344 44 296 94', 382, 96], ['M168 106Q226 58 296 94', 168, 106]];
+---
+<div class="composer" data-composer data-from={from} data-type={type} data-work={work} hidden>
+  <div class="head">
+    <svg viewBox="0 0 400 116" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <defs><linearGradient id="composer-sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0b1c3f" /><stop offset=".62" stop-color="#243f73" /><stop offset="1" stop-color="#9a6452" /></linearGradient><radialGradient id="composer-lamp"><stop stop-color="#ffe9b8" /><stop offset=".28" stop-color="#ffc667" stop-opacity=".72" /><stop offset="1" stop-color="#ff9f3c" stop-opacity="0" /></radialGradient></defs>
+      <rect width="400" height="116" fill="url(#composer-sky)" />
+      <path d="M0 86 32 76 54 82 88 66 112 78 146 70 178 81 214 72 244 82 280 62 306 74 338 58 366 72 400 64V116H0Z" fill="#132c58" />
+      <path d="M0 98 60 91 138 97 222 90 300 97 400 89V116H0Z" fill="#0a1b3b" />
+      <g fill="none" stroke-linecap="round">
+        {arcs.map(([d], i) => <path data-arc={asks[i].key} d={d} pathLength="1" />)}
+      </g>
+      {arcs.map(([, x, y], i) => <circle data-arc={asks[i].key} cx={x} cy={y} r="2.6" />)}
+      <g class="office"><circle class="ring" cx="296" cy="94" r="9" /><circle class="glow" cx="296" cy="94" r="40" /><circle cx="296" cy="94" r="3.6" /></g>
+    </svg>
+    <h3>3つ選ぶと、相談文ができます。</h3>
+  </div>
+  <div class="body">
+    {asks.map((a, n) => (
+      <fieldset data-ask={a.key}>
+        <legend><i>{n + 1}</i>{a.q}</legend>
+        <div>{a.list.map(([v, label]) => <label><input type="radio" name={`ask-${a.key}`} value={v} autocomplete="off" /><span><b>{parts(label).map((p, i) => <Fragment>{i > 0 && <wbr />}{p}</Fragment>)}</b></span></label>)}</div>
+      </fieldset>
+    ))}
+    <div class="paper"><p class="label">相談文</p><p class="text" aria-live="polite">{film ? '動画・場所・時期' : '仕事・人数・時期'}を選んでください。</p></div>
+    <a class="btn btn--primary" href={`/contact/?from=${from}`} data-cta={position} data-go>この内容で相談する<ActionIcon name="arrow" /></a>
+    <p class="after">文章は次の画面で書き換えられます。</p>
+  </div>
+</div>
+
+<script>
+  import { compose, readDraft, saveDraft, topicOf, type Draft } from '../scripts/draft';
+  type Sky = { send(s: object): void };
+  let sky: Sky | undefined, cards: (() => void)[] = [];
+  function setup(card: HTMLElement) {
+    const $ = <T extends HTMLElement>(q: string) => card.querySelector<T>(q)!, text = $('.text'), go = $<HTMLAnchorElement>('[data-go]'), title = $('h3'), first = text.textContent!, ask = title.textContent!;
+    const film = card.dataset.type === 'video', keys = film ? (['film', 'place', 'time'] as const) : (['work', 'size', 'time'] as const);
+    card.hidden = false;
+    const pick = (key: string) => card.querySelector<HTMLInputElement>(`[name="ask-${key}"]:checked`)?.value;
+    const read = (): Draft => { const n = (k: string) => { const v = pick(k); return v === undefined ? undefined : Number(v); }; const { town, load } = readDraft(); return film ? { town, film: n('film'), place: n('place'), time: n('time') } : { town, load, work: pick('work'), size: n('size'), time: n('time') }; };
+    const draw = () => {
+      const d = read(), out = compose(d), done: string[] = keys.filter((k) => d[k] !== undefined), old = [...text.children].map((n) => n.textContent);
+      // 新しくできた行だけ、書いていくように現す
+      text.replaceChildren(...(out || first).split('\n').map((line) => Object.assign(document.createElement('span'), { textContent: line, className: out && !old.includes(line) ? 'new' : '' })));
+      keys.forEach((k) => card.querySelectorAll(`[data-arc="${k}"]`).forEach((n) => n.classList.toggle('on', done.includes(k))));
+      card.classList.toggle('is-made', !!out); card.classList.toggle('is-full', done.length === 3); card.style.setProperty('--n', String(done.length));
+      title.textContent = done.length === 3 ? '相談文ができました。' : done.length ? `あと${3 - done.length}つで、相談文ができます。` : ask;
+      const topic = topicOf(d), type = topic !== 'general' ? topic : card.dataset.type || '';
+      go.href = '/contact/?' + new URLSearchParams({ ...(type && { type }), from: card.dataset.from! }); go.dataset.ctaKind = type || 'general';
+      return done;
+    };
+    const old = readDraft(), begin: Draft = { ...old, work: old.work ?? card.dataset.work };
+    for (const k of keys) { const el = begin[k] !== undefined && card.querySelector<HTMLInputElement>(`[name="ask-${k}"][value="${begin[k]}"]`); if (el) el.checked = true; }
+    draw();
+    card.addEventListener('change', (e) => { const n = keys.findIndex((k) => (e.target as HTMLInputElement).name === `ask-${k}`), done = draw(); if (n >= 0) sky?.send({ call: { n, all: done.length === 3 } }); });
+    go.addEventListener('click', () => saveDraft(read()));
+    // 前に選んだ分の灯りは、3Dの準備ができたら入れておく
+    cards.push(() => keys.forEach((k, n) => { if (pick(k) !== undefined) sky?.send({ call: { n, all: false } }); }));
+  }
+  document.addEventListener('astro:page-load', () => { cards = []; document.querySelectorAll<HTMLElement>('[data-composer]').forEach(setup); });
+  document.addEventListener('akari:ready', (e) => { sky = (e as CustomEvent<Sky>).detail; cards.forEach((f) => f()); });
+  document.addEventListener('astro:before-swap', () => { sky = undefined; });
+</script>
+
+<style>
+  .composer { overflow: hidden; border-radius: 24px; background: #fff; color: var(--ink); box-shadow: 0 30px 90px #04102ab3; }
+  .composer[hidden] { display: none; }
+  .head { position: relative; isolation: isolate; min-height: 112px; padding: clamp(18px, 1.9vw, 26px) clamp(17px, 2.3vw, 32px) 0; overflow: hidden; color: #fff; }
+  .head svg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+  h3 { font-size: clamp(19px, 1.7vw, 23px); font-weight: 800; text-shadow: 0 1px 12px #0a1734; }
+  path[data-arc] { stroke: #ffcb70; stroke-width: 2.2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 1s cubic-bezier(.4, 0, .3, 1), opacity .2s; }
+  path[data-arc].on { stroke-dashoffset: 0; opacity: 1; }
+  circle[data-arc] { fill: #7e93bb; transition: fill .3s; }
+  circle[data-arc].on { fill: #ffe0a0; }
+  .office circle { fill: #ffd78a; transform-box: fill-box; transform-origin: center; }
+  .office .glow { fill: url(#composer-lamp); opacity: calc(.34 + var(--n, 0) * .22); scale: calc(.4 + var(--n, 0) * .3); transition: opacity .5s 1s, scale .5s 1s; }
+  .office .ring { fill: none; stroke: #ffd78a; stroke-width: 1.4; opacity: 0; }
+  .body { padding: clamp(17px, 1.8vw, 24px) clamp(17px, 2.3vw, 32px) clamp(18px, 2vw, 28px); }
+  fieldset { min-width: 0; margin: 0 0 14px; padding: 0; border: 0; }
+  legend { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; padding: 0; font-size: 14.5px; font-weight: 700; }
+  legend i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #0c2549; color: #fff; font: 700 12px/1 var(--font-en); }
+  fieldset div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  :is([data-ask="size"], [data-ask="place"]) div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  fieldset label { position: relative; display: grid; cursor: pointer; }
+  fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  fieldset span { display: grid; place-items: center; min-height: 46px; padding: 4px 3px; border-radius: 11px; text-align: center; letter-spacing: 0; background: #eef4fd; color: #14376f; font-size: clamp(12.5px, 3.3vw, 14px); font-weight: 700; line-height: 1.35; word-break: keep-all; transition: background .2s, color .2s, box-shadow .2s, scale .2s; }
+  fieldset b { font-weight: inherit; }
+  fieldset label:hover span { background: #dfeafb; }
+  fieldset input:checked + span { background: #0c2549; color: #fff; box-shadow: inset 0 -3px #ffb84d; }
+  fieldset input:active + span { scale: .96; }
+  fieldset input:focus-visible + span { outline: 2.5px solid var(--blue-500); outline-offset: 2px; }
+  .paper { min-height: 146px; margin: 4px 0 14px; padding: 13px 17px; border-radius: 12px; background: #fbf7ee; box-shadow: inset 0 0 0 1px #eadfc8; }
+  .paper p { margin: 0; }
+  .label { font-size: 12px; font-weight: 700; color: #7a6640; }
+  .text { font-size: 14.5px; line-height: 1.8; color: #6d6351; word-break: normal; word-break: auto-phrase; line-break: strict; }
+  .text :global(span) { display: block; }
+  .is-made .text { color: #2b2417; }
+  .btn { position: relative; overflow: hidden; width: 100%; min-height: 56px; font-size: 16px; }
+  .after { margin: 9px 0 0; text-align: center; font-size: 12.5px; color: #51647f; }
+  @media (prefers-reduced-motion: no-preference) {
+    .text :global(.new) { animation: write .7s cubic-bezier(.3, 0, .3, 1) backwards; }
+    .is-full .ring { animation: ripple 1.9s 1s ease-out 2; }
+    .is-full .btn::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, #ffffff8c 50%, transparent 65%); translate: -100%; animation: slip-gleam 1.1s 1.1s ease-out; }
+    @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+    @keyframes ripple { from { opacity: 1; scale: .4; } to { opacity: 0; scale: 4.6; } }
+    @keyframes slip-gleam { to { translate: 100%; } }
+  }
+  @media (max-width: 960px) { .composer { border-radius: 20px; } }
+  /* ノートパソコンなど、背の低い画面。欄の全体が1画面に入るようにつめる */
+  @media (min-width: 961px) and (max-height: 900px) {
+    .head { min-height: 80px; padding-top: 15px; }
+    .body { padding-block: 15px 16px; }
+    fieldset { margin-bottom: 11px; }
+    legend { margin-bottom: 6px; }
+    fieldset span { min-height: 42px; }
+    .paper { min-height: 118px; margin: 2px 0 11px; padding: 9px 15px; }
+    .text { font-size: 14px; line-height: 1.7; }
+    .btn { min-height: 52px; }
+    .after { margin-top: 6px; }
+  }
+  @media (max-width: 380px) { fieldset div { gap: 6px; } fieldset span { padding-inline: 1px; font-size: 12px; letter-spacing: -.03em; } }
+</style>

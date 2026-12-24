@@ -1,0 +1,130 @@
+---
+// 事例。数字は個別の成果で、掲載ロゴとは対応付けない。時間の表は1マス＝1時間として数字の大きさを見せるもの。
+import ActionIcon from '../ActionIcon.astro';
+
+// 1日1マス、20日で20時間。まとめると右端の2日半（8+8+4マス）になる。
+const HOUR = [2, 5, 1, 6, 3, 0, 4, 7, 2, 5, 3, 6, 1, 4, 0, 5, 2, 7, 3, 6];
+const cells = HOUR.map((r, c) => ({ c, r, tc: c < 4 ? 17 : c < 12 ? 18 : 19, tr: c < 4 ? c + 4 : (c - 4) % 8, i: c }));
+const people = Array.from({ length: 40 }, (_, i) => i);
+const lessons = Array.from({ length: 72 }, (_, i) => i);
+---
+<section class="cases" id="cases">
+  <div class="container">
+    <header class="head">
+      <div><p class="en" lang="en">Case studies</p><h2>現場でのAI活用事例</h2></div>
+      <a class="more" href="/works/#cases">導入実績をもっと見る<ActionIcon name="arrow" /></a>
+    </header>
+    <div class="bento">
+      <article class="big" data-in>
+        <img src="/gen/case-housemaker.webp" srcset="/gen/case-housemaker-s.webp 760w, /gen/case-housemaker.webp 1200w" sizes="(max-width: 900px) 92vw, 660px" alt="" loading="lazy" decoding="async" />
+        <div class="body">
+          <p class="tag">ハウスメーカー<span>AI導入支援</span></p>
+          <h3><span>一人あたり月</span><b>20</b>時間以上を削減</h3>
+          <p>繰り返しの作業をAIエージェントに任せ、空いた時間をお客様への対応や提案に充てています。</p>
+          <figure>
+            <svg viewBox="0 0 200 80" role="img" aria-label="20日×8時間の表。毎日1マスずつの20時間が、2日半分のかたまりにまとまる">
+              <defs><pattern id="hours" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="8.3" height="8.3" rx="1.5" fill="#cfe2ff" fill-opacity=".13" /></pattern></defs>
+              <rect width="199" height="79" fill="url(#hours)" />
+              {cells.map((k) => <rect class="hour" width="8.3" height="8.3" rx="1.5" style={`--c:${k.c}px;--r:${k.r}px;--tc:${k.tc}px;--tr:${k.tr}px;--i:${k.i}`} />)}
+            </svg>
+            <figcaption><b>20時間は、1日8時間なら2日半分。</b>1マスが1時間、横に20日分です。</figcaption>
+          </figure>
+        </div>
+      </article>
+      <article class="small" data-in>
+        <img src="/gen/case-realestate.webp" srcset="/gen/case-realestate-s.webp 760w, /gen/case-realestate.webp 1200w" sizes="(max-width: 900px) 88vw, 560px" alt="" loading="lazy" decoding="async" />
+        <div class="body">
+          <p class="tag">不動産<span>AI研修</span></p>
+          <h3><b>約40名</b>で受講し、翌年も継続</h3>
+          <p>全社員でGeminiの使い方を学び、文書の作成や情報共有にかかる時間を短縮しました。</p>
+          <svg class="people" viewBox="0 0 200 24" aria-hidden="true">{people.map((i) => <path style={`--i:${i}`} transform={`translate(${(i % 20) * 10} ${Math.floor(i / 20) * 13.4})`} d="M4 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM.4 9.4C.4 6.6 1.9 5 4 5s3.6 1.6 3.6 4.4Z" />)}</svg>
+        </div>
+      </article>
+      <article class="small" data-in>
+        <img class="worker" src="/gen/case-electric.webp" srcset="/gen/case-electric-s.webp 760w, /gen/case-electric.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="" loading="lazy" decoding="async" />
+        <div class="body">
+          <p class="tag">電気設備工事<span>AI研修</span></p>
+          <h3>現場を支える<b>12名</b>を集中育成</h3>
+          <p>全6回・計12時間の実習で、現場部門の中核メンバーがGeminiを使った仕事の進め方を学びました。</p>
+          <svg class="lessons" viewBox="0 0 200 36" aria-hidden="true">{lessons.map((i) => <circle style={`--i:${i}`} cx={3 + (i % 12) * 10} cy={3 + Math.floor(i / 12) * 6} r="1.9" />)}<text x="128" y="14">12名</text><text x="128" y="28">× 全6回</text></svg>
+        </div>
+      </article>
+    </div>
+    <p class="note">※掲載した成果は個別の事例です。画像はイメージです。</p>
+  </div>
+</section>
+
+<script>
+  import { inview } from '../../scripts/inview';
+  document.addEventListener('astro:page-load', () => inview(document.querySelector('.cases')));
+</script>
+
+<style>
+  .cases { padding-block: clamp(64px, 7.5vw, 110px); background: linear-gradient(#f3f7fd, #e9f0fa); }
+  .head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 8px 30px; margin-bottom: clamp(24px, 3vw, 42px); }
+  .en { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; font: 600 12px/1.8 var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--blue-500); }
+  .en::before { content: ""; width: 34px; height: 2px; border-radius: 2px; background: #ffb84d; }
+  h2 { font-size: clamp(27px, 3.7vw, 48px); font-weight: 800; letter-spacing: .02em; line-height: 1.36; }
+  .more { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--blue-500); font-size: 15.5px; font-weight: 700; }
+  .more :global(svg) { transition: translate .3s; }
+  .more:hover :global(svg) { translate: 5px; }
+  .bento { display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr); gap: 20px; }
+  article { position: relative; isolation: isolate; display: flex; align-items: end; overflow: hidden; border-radius: 26px; background: #07193a; color: #fff; }
+  article img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .big { --top: clamp(250px, 16.6vw, 400px); grid-row: span 2; }
+  .big img { height: 58%; object-position: center 0; mask-image: linear-gradient(#000 45%, transparent); }
+  /* 小さな札と数字の後ろだけを、やわらかく暗くする */
+  .big::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 66% 200px at 12% calc(var(--top) + 62px), #07193af2 24%, #07193a00); }
+  .small::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #07193a 26%, #07193ad9 50%, #07193a1f 86%), linear-gradient(0deg, #07193acc, transparent 66%); }
+  .small img { left: auto; right: 0; width: 74%; }
+  .small .worker { object-position: 12% center; }
+  .body { width: 100%; padding: clamp(20px, 2.5vw, 36px); }
+  .big .body { padding-top: var(--top); }
+  .tag { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 14.5px; font-weight: 700; }
+  .tag span { padding: 2px 11px; border-radius: 99px; background: #243b61; color: #dcebff; font-size: 12.5px; }
+  h3 { margin: 10px 0 10px; font-weight: 800; line-height: 1.4; }
+  h3 b { color: #ffc766; font-weight: 800; }
+  .big h3 { font-size: clamp(23px, 2.6vw, 37px); line-height: 1.1; white-space: nowrap; }
+  .big h3 span { display: block; margin-bottom: 2px; font-size: .78em; }
+  .big h3 b { margin: 0 .06em 0 -.04em; font: 800 clamp(92px, 10.6vw, 152px)/.92 var(--font-en); letter-spacing: -.05em; vertical-align: -.06em; }
+  .small h3 { font-size: clamp(20px, 1.75vw, 25px); }
+  .small h3 b { font-size: 1.28em; }
+  .body > p:not(.tag) { margin: 0; font-size: 15px; line-height: 1.8; color: #d5e2f4; }
+  .small .body > p:not(.tag) { max-width: 25em; }
+  figure { margin: 24px 0 0; }
+  svg { display: block; width: 100%; overflow: visible; }
+  figcaption { margin-top: 12px; font-size: 13.5px; line-height: 1.7; color: #b9cbe4; }
+  figcaption b { display: block; font-size: 16px; color: #fff; }
+  .hour { fill: #ffbe57; transform: translate(calc(var(--tc) * 10), calc(var(--tr) * 10)); filter: drop-shadow(0 0 2px #ffab3380); }
+  .people, .lessons { margin-top: 18px; fill: #ffc766; }
+  .people { max-width: 380px; }
+  .lessons { max-width: 330px; }
+  .lessons text { fill: #cfe0f5; font: 700 9px/1 var(--font-sans, sans-serif); }
+  .note { margin: 18px 0 0; font-size: 13px; color: #51647f; }
+
+  :global(.is-wait) .hour { animation: gather 3.6s cubic-bezier(.6, 0, .15, 1) both paused; animation-delay: calc(var(--i) * 46ms); }
+  :global(.is-wait) .people path, :global(.is-wait) .lessons circle { animation: case-lamp .7s both paused; animation-delay: calc(var(--i) * 34ms); }
+  :global(.is-wait) .lessons circle { animation-delay: calc(var(--i) * 20ms); }
+  :global(.is-wait.is-in) :is(.hour, .people path, .lessons circle) { animation-play-state: running; }
+  article img { transition: scale 1.8s cubic-bezier(.2, .7, .2, 1); }
+  article:global(.is-wait) img { scale: 1.1; }
+  article:global(.is-wait.is-in) img { scale: 1; }
+  @keyframes gather {
+    0% { opacity: 0; transform: translate(calc(var(--c) * 10), calc(var(--r) * 10)); }
+    12%, 55% { opacity: 1; transform: translate(calc(var(--c) * 10), calc(var(--r) * 10)); }
+    100% { opacity: 1; transform: translate(calc(var(--tc) * 10), calc(var(--tr) * 10)); }
+  }
+  @keyframes case-lamp { from { fill: #ffffff24; } 60% { fill: #fff2d6; } to { fill: #ffc766; } }
+  @media (max-width: 900px) {
+    .bento { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    article { border-radius: 22px; }
+    .cases { padding-block: 52px 48px; }
+    .big img { height: 40%; }
+    .big { --top: 138px; }
+    .big::before { background: radial-gradient(ellipse 82% 150px at 10% calc(var(--top) + 52px), #07193ae6 20%, #07193a00); }
+    figure { margin-top: 18px; }
+    .small::before { background: linear-gradient(90deg, #07193a 26%, #07193ad9 62%, #07193a80); }
+    .big h3 { font-size: min(6.1vw, 34px); }
+    .big h3 b { font-size: min(29vw, 150px); }
+  }
+</style>

@@ -1,6 +1,9 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import ActionIcon from '../../components/ActionIcon.astro';
+import SkyField from '../../components/SkyField.astro';
+import SkySpot from '../../components/SkySpot.astro';
 import { SITE } from '../../data/site';
 
 // 問い合わせの種類は、表示名を変えても従来の受信メールで分類できるようにする。
@@ -21,21 +24,28 @@ const topics = [
 const sources = [
   'home', 'service', 'works', 'about', 'media', 'blog', 'header', 'footer', 'projects', 'guide',
   'kumamoto-ai-training', 'kumamoto-ai-agent', 'ai-video', 'training', 'agent', 'web', 'video', 'subsidy', 'cta',
+  'dx', 'thanks', '404', 'privacy', 'security-policy',
   ...(await getCollection('blog')).map((post: CollectionEntry<'blog'>) => post.id),
 ];
 const telHref = `tel:${SITE.tel.replaceAll('-', '')}`;
 const mailHref = `mailto:${SITE.email}`;
+const next = [['2営業日以内にご返信', '内容を確認し、メールでご返信します。'], ['面談', '対面かオンラインで、お困りごととご希望を伺います。'], ['お見積もり', 'ご相談の内容をもとに作成します。']];
 ---
 
 <Base
-  fullTitle="お問い合わせ・お見積り｜熊本の生成AI研修・AI導入支援｜WizTry株式会社"
+  fullTitle="お問い合わせ・お見積もり｜熊本の生成AI研修・AI導入支援｜WizTry株式会社"
   description="熊本のWizTry株式会社へのお問い合わせ窓口です。生成AI研修の内容・費用や、AI導入による業務の自動化など、検討中のご質問も承ります。フォームからのご相談には2営業日以内にメールで返信します。"
-  onDark={false}
+  ogImage="/og/contact.jpg"
 >
   <section class="contact-page" aria-labelledby="contact-title">
+    {/* 夜の熊本。広い画面では、記入しているあいだも後ろに残る。項目がひとつ埋まるたびに、事務所へ灯りが届く */}
+    <div class="view" data-night>
+      <SkyField view="contact" shade="form" full />
+      <div class="container spot"><SkySpot place="熊本市の上空から阿蘇をのぞむ" /></div>
+    </div>
     <div class="container contact-layout">
-      <header class="intro">
-        <p class="en-label" lang="en">Contact</p>
+      <header class="intro" data-words>
+        <p class="en" lang="en">Contact</p>
         <h1 id="contact-title">お問い合わせ</h1>
         <p class="lead">「この仕事、AIに任せられますか？」<br />ひと言からご相談いただけます。</p>
         <p class="reply"><strong>2営業日以内</strong>にメールでご返信します。</p>
@@ -75,7 +85,7 @@ const mailHref = `mailto:${SITE.email}`;
 
         <div class="form-heading">
           <h2 id="form-title">ご相談フォーム</h2>
-          <span>必須は4項目</span>
+          <p class="left"><span class="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="form-left" aria-live="polite">必須は4項目</span></p>
         </div>
 
         <div class="field">
@@ -91,6 +101,10 @@ const mailHref = `mailto:${SITE.email}`;
           <div class="message-heading">
             <label for="message">ご相談内容<span class="req">必須</span></label>
             <button type="button" id="use-example" aria-controls="message" hidden>例文を使う</button>
+          </div>
+          <div id="draft-note" class="draft-note" hidden>
+            <p></p>
+            <button type="button" id="draft-clear">消して自分で書く</button>
           </div>
           <textarea
             id="message" name="message" rows="4" required
@@ -162,23 +176,23 @@ const mailHref = `mailto:${SITE.email}`;
         </div>
       </form>
 
-      <div class="guide">
-        <a href="/downloads/wiztry-ai-guide.pdf" download data-cta="contact" data-astro-reload data-astro-prefetch="false">
-          <span class="guide-text">
-            <strong>AI研修・AI導入支援の選び方</strong>
-            <span>資料をダウンロード（PDF・2ページ）</span>
-          </span>
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
-          </svg>
+      <div class="after" data-night>
+        <h2>送信したあとの流れ</h2>
+        <ol>{next.map(([t, d]) => <li><b>{t}</b><span>{d}</span></li>)}</ol>
+        <a class="guide" href="/downloads/wiztry-ai-guide.pdf" download data-cta="contact" data-astro-reload data-astro-prefetch="false">
+          <ActionIcon name="download" />
+          <span><strong>AI研修・AI導入支援の選び方</strong><small>まだ迷っている方へ。社内検討用の記入シート付き（PDF・2ページ・登録不要）</small></span>
         </a>
-        <p>社内検討用の記入シート付き。登録は不要です。</p>
       </div>
     </div>
   </section>
 </Base>
 
 <script>
+  import { navigate } from 'astro:transitions/client';
+  import { clearDraft, compose, readDraft, topicOf } from '../../scripts/draft';
+  type Sky = { send(s: object): void };
+  let sky: Sky | undefined, light = () => {};
   // ClientRouterで画面が入れ替わるため、フォームごとに一度だけ初期化する。
   function initContactForm() {
     const form = document.querySelector<HTMLFormElement>('#contact-form');
@@ -207,6 +221,27 @@ const mailHref = `mailto:${SITE.email}`;
     const topic = params.get('type') || (guide ? 'guide' : '');
     const preset = Array.from(category.options).find(option => option.dataset.topic === topic);
     if (preset && !category.value) category.value = preset.value;
+
+    // トップページで選んだ項目から、決まった言葉だけで相談文を用意する（選んだ項目はこのタブの中にだけ残る）。
+    // ほかの種類のご相談として開いたときは、前に選んだ内容を持ち込まない。
+    const draft = readDraft(), about = topicOf(draft), ready = topic && about !== 'general' && about !== topic ? '' : compose(draft);
+    const draftNote = form.querySelector<HTMLElement>('#draft-note')!;
+    if (ready && !message.value) {
+      const full = !!draft.work || !!draft.load || draft.film !== undefined;
+      message.value = ready + (full ? '' : '\n');
+      message.rows = 6;
+      draftNote.querySelector('p')!.textContent = full ? (draft.load && !draft.work ? '計算した作業時間から相談文を用意しました。どんな作業かを書き足してください。' : '選んだ内容から相談文を用意しました。自由に書き換えてください。') : '選んだ市町村を入れました。続けてご相談内容をお書きください。';
+      draftNote.hidden = false;
+      const kind = !topic && Array.from(category.options).find(option => option.dataset.topic === about);
+      if (kind) category.value = kind.value;
+    }
+    form.querySelector('#draft-clear')!.addEventListener('click', () => {
+      clearDraft();
+      message.value = '';
+      draftNote.hidden = true;
+      message.dispatchEvent(new Event('input', { bubbles: true }));
+      message.focus();
+    });
 
     const known = new Set(form.dataset.sources?.split(' '));
     form.querySelector<HTMLInputElement>('#f-cta-from')!.value = known.has(source) ? source : guide ? 'guide' : '';
@@ -240,6 +275,26 @@ const mailHref = `mailto:${SITE.email}`;
         field.setCustomValidity(field.value && !field.value.trim() ? '空白以外の文字を入力してください。' : '');
       });
     }
+
+    // 必須の4項目のうち、いくつ埋まったか。ひとつ埋まるたびに、後ろの夜景で事務所へ灯りが飛ぶ。
+    const needed = [message, person, form.querySelector<HTMLInputElement>('#email')!, form.querySelector<HTMLInputElement>('#privacy-agree')!];
+    const lamps = [...form.querySelectorAll('.lamps i')], left = form.querySelector<HTMLElement>('#form-left')!, lit = new Set<number>();
+    const count = () => {
+      const done = needed.map(field => field.validity.valid && (field.type === 'checkbox' || !!field.value.trim())), n = done.filter(Boolean).length;
+      const words = n === 4 ? '送信できます' : n ? `あと${4 - n}項目` : '必須は4項目';
+      if (left.textContent !== words) left.textContent = words;
+      lamps.forEach((lamp, i) => lamp.classList.toggle('on', i < n));
+      form.classList.toggle('is-ready', n === 4);
+      done.forEach((ok, i) => {
+        if (ok && !lit.has(i)) { lit.add(i); sky?.send({ call: { n: i, all: n === 4 } }); }
+        else if (!ok && lit.delete(i)) sky?.send({ call: { all: false } });
+      });
+    };
+    form.addEventListener('input', count);
+    form.addEventListener('change', count);
+    count();
+    // 先に用意した相談文の分は、3Dの準備ができたら灯す
+    light = () => lit.forEach(n => sky?.send({ call: { n, all: lit.size === 4 } }));
 
     const showError = (automatic: boolean) => {
       problem.hidden = automatic;
@@ -315,77 +370,64 @@ const mailHref = `mailto:${SITE.email}`;
           }
         } catch { /* 計測できない環境でも受付完了へ */ }
       }
+      clearDraft();
       if (form.isConnected) {
         form.reset();
         refreshExample();
         window.addEventListener('pagehide', unlock, { once: true });
-        window.location.href = '/contact/thanks/';
+        // 夜景を途切れさせずに、受付完了の画面へ移る。できない環境では通常のページ移動になる。
+        navigate('/contact/thanks/');
       }
     });
   }
   document.addEventListener('astro:page-load', initContactForm);
+  document.addEventListener('akari:ready', event => { sky = (event as CustomEvent<Sky>).detail; light(); });
+  document.addEventListener('astro:before-swap', () => { sky = undefined; light = () => {}; });
 </script>
 
 <style>
-  .contact-page {
-    --contact-blue: #1851d8;
-    padding: calc(var(--header-h) + clamp(36px, 4.5vw, 72px)) 0 clamp(56px, 7vw, 96px);
-    background: linear-gradient(165deg, #fff 3%, #edf4ff 43%, var(--bg-alt) 80%);
-  }
+  /* 夜景と記入欄を同じ枠に重ねる。負の余白で重ねると、夜景がこの枠を越えて下のフッターまで隠してしまう */
+  .contact-page { --contact-blue: #1851d8; position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); background: #07162f; color: #fff; }
+  .view { grid-area: 1 / 1; align-self: start; position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; isolation: isolate; }
+  .spot { position: absolute; inset: auto 0 18px; }
+  .spot > :global(.spot) { width: calc((100% - clamp(32px, 5vw, 80px)) * .4); }
+  .spot :global(p) { padding: 5px 14px 5px 10px; border-radius: 99px; background: #07162fb3; }
+  .spot :global(p span) { display: none; }
   .contact-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.72fr);
-    grid-template-rows: auto 1fr;
-    gap: 36px clamp(32px, 5vw, 72px);
-    align-items: start;
+    grid-area: 1 / 1; width: 100%; position: relative; display: grid; align-items: start;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto auto;
+    gap: 22px clamp(32px, 5vw, 80px); min-height: 100svh;
+    padding-block: calc(var(--header-h) + clamp(26px, 4vh, 52px)) clamp(56px, 7vw, 96px);
   }
-  .intro { padding-top: 12px; }
-  .intro .en-label {
-    display: flex; align-items: center; gap: 12px;
-    margin: 0 0 12px; color: var(--contact-blue);
-  }
-  .intro .en-label::before { content: ''; width: 32px; height: 2px; background: var(--contact-blue); }
-  h1 { font-size: clamp(34px, 4vw, 48px); letter-spacing: .03em; color: var(--navy-900); }
-  .lead { margin: 24px 0 8px; font-size: clamp(16px, 1.35vw, 18px); line-height: 1.85; }
-  .reply { margin: 0; color: var(--ink-soft); font-size: 15px; }
-  .reply strong { color: var(--contact-blue); }
-  .direct {
-    border-top: 1px solid #c8d6ec;
-    margin-top: 26px; padding-top: 18px;
-    display: grid; justify-items: start;
-  }
+  .intro { position: sticky; top: calc(var(--header-h) + clamp(30px, 6vh, 76px)); padding-top: 14px; }
+  .en { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; font: 600 13px/1.6 var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: #a5e4ff; }
+  .en::before { content: ""; width: 34px; height: 2px; border-radius: 2px; background: var(--gold); }
+  h1 { font-size: clamp(36px, 4.4vw, 60px); font-weight: 800; letter-spacing: .02em; line-height: 1.32; text-shadow: 0 2px 28px #04102ab3; }
+  .lead { margin: 20px 0 10px; font-size: clamp(16px, 1.35vw, 18.5px); line-height: 1.9; text-shadow: 0 1px 14px #04102a; }
+  .reply { margin: 0; color: #e3edfb; font-size: 15.5px; text-shadow: 0 1px 14px #04102a; }
+  .reply strong { color: #ffd592; }
+  .direct { display: grid; justify-items: start; margin-top: 20px; }
   .direct a {
     display: flex; gap: 14px; align-items: center; min-height: 48px;
-    font: 500 clamp(19px, 1.65vw, 22px)/1.4 var(--font-en); letter-spacing: .015em;
-    color: var(--navy-800); overflow-wrap: anywhere;
+    font: 500 clamp(19px, 1.65vw, 22px)/1.4 var(--font-en); letter-spacing: .015em; color: #fff; overflow-wrap: anywhere; text-shadow: 0 1px 14px #04102a;
   }
-  .direct a:hover { color: var(--contact-blue); }
-  .direct a:hover span, .guide a:hover .guide-text > span { text-decoration: underline; text-underline-offset: 4px; }
-  .contact-page svg {
-    flex: none; width: 22px; height: 22px;
-    stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; fill: none;
-  }
-  .direct svg { color: var(--contact-blue); }
-  .guide a {
-    position: relative; isolation: isolate;
-    display: flex; align-items: end; justify-content: space-between; gap: 12px;
-    min-height: 204px; padding: 22px; overflow: hidden;
-    background: var(--navy-900); border-radius: var(--radius); color: #fff;
-  }
-  .guide a::before {
-    content: ''; position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(to top, #051533 0%, rgba(5, 21, 51, .88) 28%, rgba(5, 21, 51, .1) 77%),
-      url('/photos/hero-seminar-sm.webp') center 63% / cover;
-  }
-  .guide-text { font-size: 13px; line-height: 1.75; }
-  .guide-text strong { display: block; margin-bottom: 3px; font-size: 17px; text-wrap: balance; }
-  .guide svg { margin-bottom: 4px; }
-  .guide p { margin: 10px 0 0; color: var(--ink-soft); font-size: 13px; }
+  .direct a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+  .direct svg { flex: none; width: 22px; height: 22px; stroke: #ffd08a; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  .after { grid-column: 2; padding: clamp(20px, 2.4vw, 32px) clamp(20px, 3vw, 40px); border-radius: 22px; background: #0a1c3ce0; box-shadow: inset 0 0 0 1px #ffffff24; }
+  .after h2 { font-size: 18px; font-weight: 800; }
+  .after ol { counter-reset: after; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 16px 0 22px; padding: 0; list-style: none; }
+  .after li { counter-increment: after; position: relative; display: grid; align-content: start; gap: 4px; padding-top: 14px; border-top: 2px solid #ffb84d; }
+  .after li b { font-size: 15.5px; }
+  .after li span { color: #d5e1f3; font-size: 13.5px; line-height: 1.75; }
+  .guide { display: flex; align-items: center; gap: 16px; padding: 15px 18px; border-radius: 14px; background: #ffffff14; color: #fff; transition: background .2s; }
+  .guide:hover { background: #ffffff26; }
+  .guide > :global(svg) { flex: none; width: 24px; height: 24px; color: #ffd08a; }
+  .guide strong { display: block; font-size: 15.5px; }
+  .guide small { display: block; margin-top: 2px; color: #d5e1f3; font-size: 13px; line-height: 1.65; }
   .form-grid {
-    grid-column: 2; grid-row: 1/3;
+    grid-column: 2; position: relative; color: var(--ink);
     gap: 18px; padding: clamp(24px, 3vw, 40px);
-    background: #fff; border: 1px solid var(--line); border-radius: 22px;
-    box-shadow: 0 14px 44px rgba(23, 59, 126, .075);
+    background: #fff; border-radius: 22px; box-shadow: 0 30px 90px #020a1cb3;
     scroll-margin-top: calc(var(--header-h) + 16px);
   }
   .form-grid *, .contact-layout > * { min-width: 0; }
@@ -394,7 +436,10 @@ const mailHref = `mailto:${SITE.email}`;
   }
   .form-heading { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
   .form-heading h2 { font-size: 22px; }
-  .form-heading span { font-size: 13px; color: var(--ink-soft); }
+  .left { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 14px; font-weight: 700; color: #35486a; }
+  .lamps { display: flex; gap: 7px; }
+  .lamps i { width: 11px; height: 11px; border-radius: 50%; background: #dbe4f1; transition: background .3s, box-shadow .3s; }
+  .lamps i.on { background: #ffb226; box-shadow: 0 0 0 3px #ffc34a47, 0 0 14px 3px #ffb22680; }
   .field label, .optional summary, .consent-field { font-size: 15px; line-height: 1.6; }
   .field label { margin-bottom: 7px; }
   .form-grid .req {
@@ -409,6 +454,10 @@ const mailHref = `mailto:${SITE.email}`;
     font-size: 16px; color: var(--ink); line-height: 1.6;
     scroll-margin-top: calc(var(--header-h) + 44px);
   }
+  .field select {
+    appearance: none; padding-right: 44px; cursor: pointer;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231851d8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center / 20px;
+  }
   .field :is(input, select, textarea):focus {
     border-color: var(--contact-blue); outline: 2px solid var(--contact-blue); outline-offset: 1px;
   }
@@ -417,7 +466,14 @@ const mailHref = `mailto:${SITE.email}`;
   .field textarea::placeholder { color: #586a84; opacity: 1; }
   .message-heading { margin-block: -6px 3px; min-height: 36px; }
   .message-heading label { margin-bottom: 0; }
-  #use-example, .form-error button {
+  .draft-note {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 14px;
+    margin-bottom: 8px; padding: 4px 13px; border-radius: 9px; background: #fff5e0; color: #5c3c05; font-size: 13.5px;
+  }
+  .draft-note[hidden] { display: none; }
+  .draft-note p { margin: 6px 0; line-height: 1.6; }
+  #draft-clear { min-height: 40px; }
+  #use-example, #draft-clear, .form-error button {
     appearance: none; border: none; background: none; padding: 0;
     color: var(--contact-blue); font-weight: 700; font-size: 14px;
     text-decoration: underline; text-underline-offset: 3px;
@@ -458,37 +514,42 @@ const mailHref = `mailto:${SITE.email}`;
     border-radius: 10px; font-size: 14px; scroll-margin-top: calc(var(--header-h) + 12px);
   }
   .form-error p { margin: 0; }
-  @media (min-width: 891px) and (max-width: 1000px), (max-width: 350px) {
-    .guide a { padding: 16px; gap: 8px; }
-    .guide-text strong { font-size: 16px; }
-    .guide p, #message-note { text-wrap: balance; }
+  /* 4項目がそろうと、送信ボタンに一度だけ光が走る */
+  #contact-submit { position: relative; overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .is-ready #contact-submit::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, #ffffff8c 50%, transparent 65%); translate: -100%; animation: contact-gleam 1.1s .9s ease-out; }
+    @keyframes contact-gleam { to { translate: 100%; } }
+    .intro > * { animation: contact-rise .95s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .intro > h1 { animation-delay: .07s; }
+    .intro > .lead { animation-delay: .14s; }
+    .intro > .reply, .intro > .direct { animation-delay: .2s; }
+    @keyframes contact-rise { from { transform: translateY(26px); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(-12% -6%); } }
   }
+  @media (min-width: 891px) and (max-height: 700px) { .intro { position: static; } }
   @media (max-width: 890px) {
-    .contact-page { padding-top: calc(var(--header-h) + 30px); }
-    .contact-layout { grid-template-columns: 1fr; grid-template-rows: auto; max-width: 720px; row-gap: 26px; }
-    .intro { padding-top: 0; }
-    .intro .en-label { margin-bottom: 6px; }
-    .lead { margin: 12px 0 5px; font-size: 16px; line-height: 1.65; }
-    .reply { font-size: 14px; }
-    .direct { display: flex; gap: 12px 20px; flex-wrap: wrap; border: 0; margin-top: 8px; padding: 0; }
-    .direct a { gap: 7px; font-size: 16px; min-height: 44px; letter-spacing: normal; }
+    .contact-page { --pad: max(20px, (100vw - 640px) / 2); }
+    .contact-layout { display: contents; }
+    .view { position: relative; align-self: stretch; height: auto; }
+    .spot { inset: auto 0 38px; padding-inline: var(--pad); max-width: none; }
+    .spot > :global(.spot) { width: auto; }
+    .intro { position: relative; top: 0; grid-area: 1 / 1; padding: calc(var(--header-h) + 26px) var(--pad) 178px; }
+    .en { margin-bottom: 6px; font-size: 12px; }
+    h1 { font-size: clamp(33px, 9.4vw, 46px); }
+    .lead { margin: 10px 0 6px; font-size: 16px; line-height: 1.75; }
+    .reply { font-size: 14.5px; }
+    .direct { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 6px; }
+    .direct a { gap: 8px; min-height: 44px; font-size: clamp(14px, 4.1vw, 17px); letter-spacing: normal; }
     .direct svg { width: 18px; height: 18px; }
-    .form-grid { grid-column: auto; grid-row: auto; }
-    .guide a { min-height: 180px; }
+    .form-grid { grid-area: 2 / 1; margin-top: -26px; padding: 24px var(--pad) 34px; border-radius: 26px 26px 0 0; box-shadow: 0 -14px 40px #020a1c80; }
+    .after { grid-area: 3 / 1; padding: 28px var(--pad) 34px; border-radius: 0; background: #0a1c3c; box-shadow: none; }
   }
   @media (max-width: 580px) {
-    .contact-layout { row-gap: 14px; }
-    .form-grid {
-      margin-inline: calc(-1 * clamp(20px, 4vw, 40px)); padding: 24px clamp(20px, 4vw, 40px);
-      border-inline: 0; border-radius: 0; box-shadow: none; gap: 16px;
-    }
+    .form-grid { gap: 16px; }
     .form-heading { padding-bottom: 14px; }
     .form-heading h2 { font-size: 20px; }
     .contact-pair, .optional .contact-pair { grid-template-columns: 1fr; gap: 16px; }
-    .guide { margin-top: 14px; }
-    .guide a { padding: 18px; }
-    .direct { gap: 0 16px; }
-    .direct a { font-size: clamp(13px, 4vw, 16px); }
+    .after ol { grid-template-columns: 1fr; gap: 14px; }
+    .after li { gap: 0; padding: 0 0 0 16px; border: 0; border-left: 2px solid #ffb84d; }
     .consent-field label, .optional summary { font-size: 14px; }
   }
   @media (max-width: 350px) {

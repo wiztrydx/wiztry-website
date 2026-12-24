@@ -1,0 +1,63 @@
+---
+// ページの目次。広い画面では上の帯の下に固定し、いま読んでいる章を示す
+import ActionIcon from './ActionIcon.astro';
+interface Props {
+  /** [見出しのid, 目次の文字] */
+  items: [string, string][];
+  /** 狭い画面では出さない（同じ役目の案内がすぐ上にあるとき） */
+  wideOnly?: boolean;
+  /** 目次の上も下も夜の場面のとき。帯が通る間も、上の帯を夜の色のままにする */
+  night?: boolean;
+}
+const { items, wideOnly = false, night = false } = Astro.props;
+---
+<nav class:list={['topics', { 'wide-only': wideOnly, night }]} data-night={night || undefined} aria-label="このページの目次" style={`--n:${items.length}`}>
+  <div class="container">
+    {items.map(([id, label]) => <a href={'#' + id}>{label}<ActionIcon name="chevron" /></a>)}
+  </div>
+</nav>
+
+<script>
+  let stop = () => {};
+  document.addEventListener('astro:page-load', () => {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.topics a')]; if (!links.length) return;
+    // 章の境目では2つの章が同時に入るので、あとの章だけを「いまここ」にする
+    const here = new Set<string>();
+    const spy = new IntersectionObserver((es) => {
+      es.forEach((e) => (e.isIntersecting ? here.add('#' + e.target.id) : here.delete('#' + e.target.id)));
+      const now = links.filter((l) => here.has(l.hash)).pop();
+      links.forEach((l) => (l === now ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+    }, { rootMargin: '-40% 0px -59% 0px' });
+    links.forEach((a) => { const el = document.getElementById(a.hash.slice(1)); if (el) spy.observe(el); });
+    stop = () => spy.disconnect();
+  });
+  document.addEventListener('astro:before-swap', () => { stop(); stop = () => {}; });
+</script>
+
+<style>
+  .topics { position: relative; z-index: 20; background: #fffffffa; border-bottom: 1px solid var(--line); color: var(--ink); }
+  .container { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  a { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; font-size: clamp(13px, 1.1vw, 15.5px); font-weight: 700; transition: color .2s; }
+  a::after { content: ""; position: absolute; inset: auto 14% -1px; height: 3px; border-radius: 3px 3px 0 0; background: #ffb84d; scale: 0 1; transition: scale .35s cubic-bezier(.3, .8, .2, 1); }
+  a:hover, [aria-current] { color: var(--blue-500); }
+  [aria-current]::after { scale: 1; }
+  a :global(svg) { color: var(--blue-500); width: 14px; }
+  /* 上の帯が夜の色の間は、目次も同じ色にそろえる */
+  .topics { --deep: #0a1c3e; transition: background-color .3s, color .3s, border-color .3s; }
+  .topics.night { --deep: #0e1424; }
+  @media (scripting: enabled) {
+    :global(.site-header.is-night ~ main) .topics { border-color: #ffffff1f; background: var(--deep); color: #fff; }
+    :global(.site-header.is-night ~ main) .topics :is(a:hover, [aria-current]) { color: #ffd592; }
+    :global(.site-header.is-night ~ main) .topics :global(svg) { color: #ffd592; }
+  }
+  @media (min-width: 761px) { .topics { position: sticky; top: var(--header-h); } }
+  @media (max-width: 1040px) { a { gap: 5px; } }
+  @media (max-width: 900px) and (min-width: 761px) { a :global(svg) { display: none; } }
+  @media (max-width: 760px) {
+    .wide-only { display: none; }
+    .container { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 5px; }
+    a { min-height: 46px; gap: 3px; font-size: min(3.4vw, 14.5px); }
+    a::after { display: none; }
+    a :global(svg) { width: 12px; }
+  }
+</style>

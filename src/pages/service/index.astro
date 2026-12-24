@@ -4,6 +4,11 @@ import SectionHead from '../../components/SectionHead.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import TrainingFunding from '../../components/TrainingFunding.astro';
 import PageHero from '../../components/PageHero.astro';
+import ActionIcon from '../../components/ActionIcon.astro';
+import Doors from '../../components/service/Doors.astro';
+import EditDesk from '../../components/EditDesk.astro';
+import LiveShot from '../../components/LiveShot.astro';
+import Topics from '../../components/Topics.astro';
 import { visibleVideoWorks, videoFile } from '../../data/videoWorks';
 
 const trainingThemes = [
@@ -22,12 +27,16 @@ const trainingThemes = [
 const roleCourses = [
   {
     label: '職種別',
+    img: 'lesson-4',
+    alt: '写真とグラフの紙を机に並べ、企画を組み立てる手元（イメージ）',
     name: 'マーケティング職のためのAIエージェント活用講座',
     target: 'マーケティング・販売促進を担当する方',
     learn: '市場・顧客の調査、販促文や企画書の作成、広告・販売データの集計など、マーケティング業務の工程ごとに、生成AI・AIエージェントへの依頼方法と結果の確認方法を学びます。',
   },
   {
     label: '役割別',
+    img: 'lesson-1',
+    alt: 'パソコンに向かう手元と、仕事の流れを描いたノート（イメージ）',
     name: 'DX推進者のためのAIエージェント習得プログラム',
     target: '社内のDX・業務改善を推進する役割の方',
     learn: '業務を工程に分けてAIに任せる範囲と人が確認する範囲を見極め、AIエージェントを使った業務改善の手順を設計し、社内に展開する方法を学びます。',
@@ -38,7 +47,7 @@ const roleCourses = [
 const nameParts = (name: string) => name.split(/(?<=のための)/);
 
 const trainingPoints = [
-  '基本のAIリテラシー・プロンプトの書き方から、発展的な実務活用（資料作成・文書処理・データ集計・業務自動化）までを段階設計',
+  'AIの得意・不得意（AIリテラシー）と指示文（プロンプト）の書き方から、実務での活用（資料作成・文書処理・データ集計・業務自動化）まで、段階を踏んで学ぶ',
   '累計100社を超える支援実績（2026年11月時点）をもとに、業種別の活用事例を整理した共通教材で学ぶ',
   '全4〜10回・1回2時間程度が中心。対面を基本にオンライン併用も可',
   '受講後のご相談にも対応。ご希望に応じて、次年度以降のプログラムも別途ご提案',
@@ -47,59 +56,59 @@ const trainingPoints = [
 
 const trainingFaq = [
   {
-    q: 'パソコンが苦手な社員が多くても大丈夫?',
-    a: '大丈夫です。講師がすぐ隣でサポートするハンズオン形式なので、ITに不慣れな方でも置いていかれることがありません。実際に幅広い年代・職種の方に受講いただいています。',
+    q: 'パソコンが苦手な社員が多くても大丈夫？',
+    a: '大丈夫です。講師がすぐ隣でサポートするハンズオン形式（自分の手で動かす実習）です。ITに不慣れな方の進み具合も見ながら進めます。実際に幅広い年代・職種の方に受講いただいています。',
   },
   {
-    q: 'どんな業種でも対応できますか?',
+    q: 'どんな業種でも対応できますか？',
     a: '不動産・建設・製造・物流・メディア・医療・介護・士業など、幅広い業種で実績があります。各業種の支援で集積した活用事例をもとに、明日から使える形でお伝えします。',
   },
   {
-    q: 'オンラインでの受講は可能ですか?',
+    q: 'オンラインでの受講は可能ですか？',
     a: '可能です。対面を基本とし、オンラインは併用という形をおすすめしています。',
   },
   {
-    q: '研修の費用はどのくらいですか?',
-    a: '受講人数、コース、回数、開催方法を伺ってお見積りします。人数や時期が未定でもご相談いただけます。',
+    q: '研修の費用はどのくらいですか？',
+    a: '受講人数、コース、回数、開催方法を伺ってお見積もりします。人数や時期が未定でもご相談いただけます。',
   },
 ];
 
-const agentTasks = [
+const agentTasks: { title: string; desc: string; img: string; alt: string }[] = [
   {
     title: '問い合わせ対応',
     desc: 'メール・チャットの一次対応や社内FAQボット',
-    img: '/gen/uc-inquiry.webp',
-    alt: '問い合わせ対応を自動化するAIチャットのイメージ',
+    img: '/gen/use-mail.webp',
+    alt: 'スマホに届いた、納期と設置についての問い合わせメール（イメージ）',
   },
   {
     title: '資料・文書作成',
-    desc: '提案書・報告書・議事録のドラフト自動生成',
-    img: '/gen/uc-docs.webp',
-    alt: '提案書や報告書のドラフトをAIが自動生成するイメージ',
+    desc: '提案書・報告書・議事録の下書きを自動で作成',
+    img: '/gen/use-docs.webp',
+    alt: '写真とグラフの入った資料を、机の明かりの下で読む手元（イメージ）',
   },
   {
     title: 'データ集計・レポート',
     desc: '売上や勤怠などの定型集計を自動化',
-    img: '/gen/uc-data.webp',
-    alt: '売上や勤怠データの集計・レポートを自動化するイメージ',
+    img: '/gen/lesson-5-s.webp',
+    alt: '数字の並んだ表を、電卓で確かめる手元（イメージ）',
   },
   {
     title: '日報・進捗管理',
     desc: '記録の自動整理とチームへの自動共有',
-    img: '/gen/uc-report.webp',
-    alt: '日報や進捗記録を自動整理してチームに共有するイメージ',
+    img: '/gen/use-nippo.webp',
+    alt: '机に広げた手書きの作業日報（イメージ）',
   },
   {
     title: '業務管理基盤',
     desc: 'スプレッドシート・既存システムとAIの連携',
-    img: '/gen/uc-integration.webp',
-    alt: 'スプレッドシートや既存システムとAIを連携させる業務管理基盤のイメージ',
+    img: '/gen/use-board.webp',
+    alt: '予定を書き込んだホワイトボードと、机の上のパソコン（イメージ）',
   },
   {
     title: '社内ナレッジ活用',
     desc: '許可された社内文書を検索し、出典を示すAIアシスタント',
-    img: '/gen/uc-knowledge.webp',
-    alt: '許可された社内文書を検索し、出典を示すAIアシスタントが回答するイメージ',
+    img: '/gen/use-binders.webp',
+    alt: '棚に並んだ資料のファイルから、1冊を取り出す手（イメージ）',
   },
 ];
 
@@ -130,13 +139,27 @@ const webFlow = [
 ];
 
 // AI動画制作（#video）。くわしくは /ai-video/。強みの4語は本人指定
-const videoPoints = [
-  { title: '撮影なし', icon: '/gen/icon-no-camera.webp' },
-  { title: '最短1週間', icon: '/gen/icon-fast.webp' },
-  { title: '低価格', icon: '/gen/icon-cost.webp' },
-  { title: '高品質', icon: '/gen/icon-quality.webp' },
-];
+const videoPoints = ['撮影なし', '最短1週間', '低価格', '高品質'];
 const videoPicks = visibleVideoWorks().slice(0, 3);
+
+const topics: [string, string][] = [['training', 'AI研修'], ['agent', 'AI導入支援'], ['web', 'ホームページ制作'], ['video', 'AI動画制作']];
+const courses = [
+  {
+    img: 'after-meeting', alt: '会議室の机。ノートパソコンに文書が映っている（イメージ）', name: 'Gemini for Google Workspace研修',
+    lead: 'Gmail・ドキュメント・スプレッドシートなど、毎日使うGoogle Workspaceの中でAIを使いこなす研修。',
+    points: ['使い慣れたGoogle Workspaceで学べて、翌日から使える', 'メール・資料作成・データ整理を早く終えるやり方を、全員で体験', 'Google Workspace導入企業の全社展開に最適'],
+  },
+  {
+    img: 'lesson-6', alt: '画面を指しながら説明する講師と、席で聞く受講者の後ろ姿（イメージ）', name: '生成AI実践マスター講座【2026年版】',
+    lead: 'ChatGPT・Gemini・Claudeなど主要な生成AIを、基礎から実務活用まで体系的に身につける定番講座の最新版。',
+    points: ['AIがはじめての方でも安心の段階式カリキュラム', '最新モデル・最新機能を反映した2026年版', '業種別の活用事例を題材に、自分の手で動かす実習が中心'],
+  },
+  {
+    img: 'lead', alt: 'ホワイトボードに仕事の流れを並べて話し合う3人の後ろ姿（イメージ）', name: '生成AIエキスパート育成プログラム',
+    lead: '社内のAI活用を牽引する「推進役」を育てる発展プログラム。2年目・3年目の継続導入にも選ばれています。',
+    points: ['業務フローの棚卸しからAI活用ポイントを特定', 'GAS（Googleの自動化機能）やAIエージェントを使った、業務の自動化まで踏み込む'],
+  },
+];
 
 // SEO: FAQのリッチリザルト用構造化データ
 const faqLd = {
@@ -149,260 +172,151 @@ const faqLd = {
   })),
 };
 ---
-
 <Base
   fullTitle="法人向けサービス一覧｜AI研修・導入支援・Web・動画制作｜WizTry株式会社"
   description="熊本の企業向け生成AI研修、AIエージェント導入支援、ホームページ制作、撮影なしのAI動画制作。対面ハンズオン研修で基礎から実務活用まで、Claude Code・Codexでの業務自動化、AIを使ったWebと動画の制作まで一貫支援します。"
   onDark={true}
+  ogImage="/og/service.jpg"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqLd)} />
   <PageHero
     en="SERVICE"
     jp="法人向けサービス一覧"
     desc="社員の育成、日々の業務の自動化、Webや動画を使った情報発信。目的からサービスをお選びください。"
-    bg="/gen/ph-service.webp"
+    view="service"
   />
 
-  <!-- 2-2 4本柱の概要 -->
-  <section class="section section--tight">
-    <div class="container">
-      <div class="grid grid--2 service-jumps">
-        <a href="#training" class="card num-card tilt reveal anchor-card">
-          <span class="num">01</span>
-          <h2>生成AI導入研修</h2>
-          <p>
-            議事録の要約や集計、AIの答えの確かめ方を対面で練習。基礎から社内の活用を広げる担当者向けまで、役割に応じたコースがあります。
-          </p>
-          <span class="card-link">くわしく見る <span class="arrow">→</span></span>
-        </a>
-        <a href="#agent" class="card num-card tilt reveal reveal-d1 anchor-card">
-          <span class="num">02</span>
-          <h2>AIエージェント導入支援</h2>
-          <p>
-            毎週のレポート作成や転記など、繰り返しの仕事を自動化。まず一つの業務で試し、効果を確認しながら運用を支援します。
-          </p>
-          <span class="card-link">くわしく見る <span class="arrow">→</span></span>
-        </a>
-        <a href="#web" class="card num-card tilt reveal reveal-d1 anchor-card">
-          <span class="num">03</span>
-          <h2>ホームページ制作</h2>
-          <p>
-            会社やサービスの魅力を伝えるサイトを、原稿づくりから公開後の更新まで支援します。スマホの見やすさや表示速度、検索対策にも配慮します。
-          </p>
-          <span class="card-link">くわしく見る <span class="arrow">→</span></span>
-        </a>
-        <a href="#video" class="card num-card tilt reveal reveal-d2 anchor-card">
-          <span class="num">04</span>
-          <h2>AI動画制作</h2>
-          <p>
-            写真や資料から、会社紹介や商品PR、SNS向け動画を制作。AIで作った映像や音声を人の手で仕上げます。
-          </p>
-          <span class="card-link">くわしく見る <span class="arrow">→</span></span>
-        </a>
-      </div>
-    </div>
-  </section>
+  <!-- 4本柱の入口 -->
+  <Doors />
+  <Topics items={topics} wideOnly />
 
-  <!-- 2-3 生成AI導入研修 -->
+  <!-- 生成AI導入研修 -->
   <section class="section section--alt" id="training">
     <div class="container">
-      <SectionHead
-        en="AI TRAINING"
-        title="生成AI導入研修"
-        lead="講師がそばで操作を支えます。業種別の事例教材で、AIへの指示と回答の確かめ方を練習します。"
-      />
-
-      <div class="grid grid--2 training-split">
-        <ul class="training-list reveal">
-          {trainingPoints.map((point) => <li>{point}</li>)}
-        </ul>
-        <div class="training-figure tilt reveal reveal-d1">
-          <div class="zoom-media">
-            <img
-              src="/gen/scene-training.webp"
-              alt="講師が隣で伴走する対面ハンズオン形式の生成AI研修"
-              loading="lazy" decoding="async"
-            />
-          </div>
+      <div class="duo">
+        <div>
+          <SectionHead
+            en="AI TRAINING"
+            title="生成AI導入研修"
+            lead="講師がそばで操作を支えます。業種別の事例教材で、AIへの指示と回答の確かめ方を練習します。"
+          />
+          <ul class="ticks">
+            {trainingPoints.map((point) => <li><ActionIcon name="check" /><span>{point}</span></li>)}
+          </ul>
+          <h3 class="label">対応テーマ例</h3>
+          <ul class="chips">
+            {trainingThemes.map((theme) => <li>{theme}</li>)}
+          </ul>
         </div>
+        <figure class="pair" data-in>
+          <div class="big" data-veil><img src="/photos/ai-seminar-full.webp" data-small="880" sizes="(max-width: 760px) 431px, 668px" width="1200" height="738" alt="生成AIセミナーの会場。大勢の参加者が、前に立つ講師の話を聞いている" loading="lazy" decoding="async" /></div>
+          <img class="small" src="/gen/training-side.webp" data-small="600" sizes="(max-width: 760px) 197px, 282px" width="1200" height="800" alt="講師が受講者のとなりで、パソコンの画面を指さして教えている（イメージ）" loading="lazy" decoding="async" />
+          <figcaption>大きな写真は、生成AIセミナーの会場です</figcaption>
+        </figure>
       </div>
 
-      <h3 class="block-title reveal mt-64">対応テーマ例</h3>
-      <div class="tag-row reveal">
-        {trainingThemes.map((theme) => <span class="tag">{theme}</span>)}
+      <div class="sub">
+        <h3>代表的なコース</h3>
+        <p>実際にご提供している研修コースの一例をご紹介します。回数・受講人数などの詳細は、お気軽にお問い合わせください。</p>
+      </div>
+      <div class="courses" tabindex="0" role="group" aria-label="代表的なコース">
+        {courses.map((c, i) => (
+          <article class="course" data-in style={`--i:${i}`}>
+            <div class="shot"><img src={`/gen/${c.img}-s.webp`} srcset={`/gen/${c.img}-s.webp 760w, /gen/${c.img}.webp 1200w`} sizes="(max-width: 900px) 84vw, 380px" width="1200" height="800" alt={c.alt} loading="lazy" decoding="async" /></div>
+            <div class="text">
+              <span class="mono" lang="en">COURSE 0{i + 1}</span>
+              <h4>{c.name}</h4>
+              <p>{c.lead}</p>
+              <ul class="ticks">{c.points.map((p) => <li><ActionIcon name="check" /><span>{p}</span></li>)}</ul>
+            </div>
+          </article>
+        ))}
       </div>
 
-      <h3 class="block-title reveal mt-64">代表的なコース</h3>
-      <p class="curriculum-note reveal">
-        実際にご提供している研修コースの一例をご紹介します。回数・受講人数などの詳細は、お気軽にお問い合わせください。
-      </p>
-      <div class="grid grid--3 curriculum-grid">
-        <div class="card course-card tilt reveal reveal-d1">
-          <div class="zoom-media">
-            <img src="/thumbs/course-gemini-workspace.webp" alt="Gemini for Google Workspace研修" loading="lazy" decoding="async" />
-          </div>
-          <div class="course-body">
-            <span class="curriculum-label">COURSE 01</span>
-            <h4>Gemini for Google Workspace研修</h4>
-            <p class="course-lead">Gmail・ドキュメント・スプレッドシートなど、毎日使うGoogle Workspaceの中でAIを使いこなす研修。</p>
-            <ul class="curriculum-list">
-              <li>使い慣れたGoogle Workspaceで学べて、翌日から使える</li>
-              <li>メール・資料作成・データ整理の時短を全員で実感</li>
-              <li>Google Workspace導入企業の全社展開に最適</li>
-            </ul>
-          </div>
-        </div>
-        <div class="card course-card tilt reveal reveal-d2">
-          <div class="zoom-media">
-            <img src="/thumbs/course-master-2026.webp" alt="生成AI実践マスター講座【2026年版】" loading="lazy" decoding="async" />
-          </div>
-          <div class="course-body">
-            <span class="curriculum-label">COURSE 02</span>
-            <h4>生成AI実践マスター講座【2026年版】</h4>
-            <p class="course-lead">ChatGPT・Gemini・Claudeなど主要な生成AIを、基礎から実務活用まで体系的に身につける定番講座の最新版。</p>
-            <ul class="curriculum-list">
-              <li>AIがはじめての方でも安心の段階式カリキュラム</li>
-              <li>最新モデル・最新機能を反映した2026年版</li>
-              <li>業種別の活用事例を題材にしたハンズオン中心</li>
-            </ul>
-          </div>
-        </div>
-        <div class="card course-card tilt reveal reveal-d3">
-          <div class="zoom-media">
-            <img src="/thumbs/course-expert-program.webp" alt="生成AIエキスパート育成プログラム" loading="lazy" decoding="async" />
-          </div>
-          <div class="course-body">
-            <span class="curriculum-label">COURSE 03</span>
-            <h4>生成AIエキスパート育成プログラム</h4>
-            <p class="course-lead">社内のAI活用を牽引する「推進役」を育てる発展プログラム。2年目・3年目の継続導入にも選ばれています。</p>
-            <ul class="curriculum-list">
-              <li>業務フローの棚卸しからAI活用ポイントを特定</li>
-              <li>GAS・AIエージェントなど業務自動化まで踏み込む</li>
-            </ul>
-          </div>
-        </div>
+      <div class="sub">
+        <h3 id="role-courses">職種・役割別の研修コース</h3>
+        <p>特定の職種・役割の方を対象に、その職務で行う業務に沿って生成AI・AIエージェントの活用を学ぶ研修コースです。</p>
       </div>
-
-      <h3 class="block-title reveal mt-64" id="role-courses">職種・役割別の研修コース</h3>
-      <p class="curriculum-note reveal">
-        特定の職種・役割の方を対象に、その職務で行う業務に沿って生成AI・AIエージェントの活用を学ぶ研修コースです。
-      </p>
-      <div class="grid grid--2 role-course-grid">
-        {
-          roleCourses.map((c, i) => (
-            <article class:list={['card', 'role-course', 'reveal', `reveal-d${i + 1}`]}>
-              <span class="role-course-label">{c.label}</span>
-              <h4 class="role-course-name">
-                {nameParts(c.name).map((part) => <span class="nb">{part}</span>)}
-              </h4>
-              <dl class="role-course-meta">
-                <div>
-                  <dt>対象</dt>
-                  <dd>{c.target}</dd>
-                </div>
-                <div>
-                  <dt>学ぶ内容</dt>
-                  <dd>{c.learn}</dd>
-                </div>
+      <div class="roles" tabindex="0" role="group" aria-label="職種・役割別の研修コース">
+        {roleCourses.map((c, i) => (
+          <article class="role" data-in style={`--i:${i}`}>
+            <div class="shot">
+              <img src={`/gen/${c.img}-s.webp`} srcset={`/gen/${c.img}-s.webp 760w, /gen/${c.img}.webp 1200w`} sizes="(max-width: 760px) 100vw, 580px" width="1200" height="800" alt={c.alt} loading="lazy" decoding="async" />
+              <span class="badge">{c.label}</span>
+            </div>
+            <div class="text">
+              <h4>{nameParts(c.name).map((part) => <span class="nb">{part}</span>)}</h4>
+              <dl>
+                <div><dt>対象</dt><dd>{c.target}</dd></div>
+                <div><dt>学ぶ内容</dt><dd>{c.learn}</dd></div>
               </dl>
-              <p class="role-course-ask">内容・日程・料金はお問い合わせください。</p>
-              <a href="/contact/?type=training&from=service" class="role-course-link">
-                この講座について問い合わせる <span class="arrow">→</span>
-              </a>
-            </article>
-          ))
-        }
+              <p class="ask">内容・日程・料金はお問い合わせください。</p>
+              <a href="/contact/?type=training&from=service" class="go" data-cta="service-role" data-cta-kind="training">この講座について問い合わせる <ActionIcon name="arrow" /></a>
+            </div>
+          </article>
+        ))}
       </div>
 
-      <p class="lp-link reveal">
-        <a href="/kumamoto-ai-training/">熊本のAI研修の事例・カリキュラム・費用を見る <span class="arrow">→</span></a>
-      </p>
+      <div class="acts">
+        <a href="/kumamoto-ai-training/" class="btn btn--primary"><span>熊本のAI研修の<wbr />事例・カリキュラム・<wbr />費用を見る</span> <ActionIcon name="arrow" /></a>
+        <a href="/contact/?type=training&from=service" class="btn btn--outline" data-cta="service-training" data-cta-kind="training"><ActionIcon name="mail" />AI研修について相談する</a>
+      </div>
 
-      <h3 class="block-title reveal mt-64">よくある質問</h3>
-      <div class="grid grid--2 faq-split">
-        <div class="faq reveal">
-          {
-            trainingFaq.map((item) => (
+      <div class="duo ask-duo">
+        <div>
+          <h3>よくある質問</h3>
+          <div class="faq">
+            {trainingFaq.map((item) => (
               <details>
                 <summary>{item.q}</summary>
                 <p>{item.a}</p>
               </details>
-            ))
-          }
-        </div>
-        <div class="faq-figure tilt reveal reveal-d1">
-          <div class="zoom-media">
-            <img
-              src="/gen/scene-training-close.webp"
-              alt="研修中に講師と受講者が資料を確認しているクローズアップ"
-              loading="lazy" decoding="async"
-            />
+            ))}
           </div>
         </div>
+        <img class="side" src="/gen/training-compare.webp" data-small="760" sizes="590px" width="1200" height="800" alt="AIの答えと元の資料を、二人で見比べて確かめている（イメージ）" loading="lazy" decoding="async" />
       </div>
     </div>
   </section>
 
-  <!-- 2-4 AIエージェント導入支援 -->
-  <section class="section section--navy" id="agent">
+  <!-- AIエージェント導入支援 -->
+  <section class="section section--navy night" id="agent" data-night>
     <div class="container">
       <SectionHead
         en="AI AGENT"
         title="AIエージェント導入支援"
         lead="「AIを使える人を増やす」の先へ。業務そのものをAIに任せる仕組みをつくる。"
       />
-      <div class="agent-intro">
-        <p class="section-body reveal">
-          Claude Code・Codexといった最先端のAIエージェント技術を使い、貴社の実務を自動化する仕組みを構築します。普段の業務に組み込み、人が確認する手順まで一緒に整えます。
-        </p>
+      <p class="say">Claude Code・Codexなど、頼んだ作業を自分で進めるAI（AIエージェント）を使い、貴社の実務を自動化する仕組みを構築します。普段の業務に組み込み、人が確認する手順まで一緒に整えます。</p>
+
+      <h3 class="label">自動化できる業務の例</h3>
+      <div class="tasks">
+        {agentTasks.map((t, i) => (
+          <article class="task" data-in style={`--i:${i % 2}`}>
+            <span class="pic"><img src={t.img} alt={t.alt} loading="lazy" decoding="async" /></span>
+            <h4>{t.title}</h4>
+            <p>{t.desc}</p>
+          </article>
+        ))}
       </div>
 
-      <h3 class="block-title reveal mt-64">自動化できる業務の例</h3>
-      <div class="grid grid--3">
-        {
-          agentTasks.map((t, i) => (
-            <div class:list={['card', 'glass', 'mini-card', 'tilt', 'reveal', `reveal-d${(i % 4) + 1}`]}>
-              <div class="zoom-media mini-card-media">
-                <img src={t.img} alt={t.alt} loading="lazy" decoding="async" />
-              </div>
-              <div class="mini-card-body">
-                <h3>{t.title}</h3>
-                <p>{t.desc}</p>
-              </div>
-            </div>
-          ))
-        }
-      </div>
+      <h3 class="label">使う道具の例</h3>
+      <ul class="chips">
+        {agentStack.map((tech) => <li>{tech}</li>)}
+      </ul>
 
-      <h3 class="block-title reveal mt-64">技術スタック</h3>
-      <div class="tag-row reveal">
-        {agentStack.map((tech) => <span class="tag">{tech}</span>)}
+      <h3 class="label">進め方</h3>
+      <ol class="way">
+        {agentFlow.map((f, i) => <li style={`--i:${i}`}><span>{f.step}</span><div><h4>{f.title}</h4><p>{f.desc}</p></div></li>)}
+      </ol>
+      <div class="acts">
+        <a href="/kumamoto-ai-agent/" class="btn white"><span>熊本のAI導入支援の<wbr />事例・費用・<wbr />進め方を見る</span> <ActionIcon name="arrow" /></a>
+        <a href="/contact/?type=agent&from=service" class="btn glass" data-cta="service-agent" data-cta-kind="agent"><ActionIcon name="mail" />AI導入支援について相談する</a>
       </div>
-
-      <h3 class="block-title reveal mt-64">進め方</h3>
-      <div class="flow">
-        {
-          agentFlow.map((f, i) => (
-            <div class:list={['flow-step', 'reveal', `reveal-d${i + 1}`]}>
-              <div class="badge">
-                <small>STEP</small>
-                <span>{f.step}</span>
-              </div>
-              <div>
-                <h3>{f.title}</h3>
-                <p>{f.desc}</p>
-              </div>
-            </div>
-          ))
-        }
-      </div>
-      <p class="to-agent reveal">
-        <a href="/kumamoto-ai-agent/">熊本のAI導入支援の事例・費用・進め方を見る <span class="arrow">→</span></a>
-      </p>
     </div>
   </section>
 
-  <!-- 2-5 ホームページ制作 -->
+  <!-- ホームページ制作 -->
   <section class="section" id="web">
     <div class="container">
       <SectionHead
@@ -410,106 +324,67 @@ const faqLd = {
         title="ホームページ制作"
         lead="会社の顔になるホームページを、AIを使って速くつくり、公開後も育てていく。"
       />
-      <div class="grid grid--2 web-split">
-        <div class="reveal">
-          <p class="section-body web-body">
-            WizTryは、この公式サイト自体を自社でコードから制作し、運用しています。制作にAIを使うため、原稿づくりや画像づくり、公開後の更新までを短い期間で進められます。教育機関のホームページの制作と保守、商品の紹介ページの制作などの実績があり、業種を問わずご相談いただけます。
-          </p>
-          <ul class="web-features">
-            {webFeatures.map((f) => (
-              <li>
-                <strong>{f.title}</strong>
-                <span>{f.desc}</span>
-              </li>
-            ))}
-          </ul>
+      <LiveShot name="site" alt="机の上のパソコンとスマホに、この公式サイトが映っている（机はイメージ）" note="画面の中は、この公式サイトを実際に動かして録画したものです。" />
+      <div class="made">
+        <div>
+          <p>WizTryは、この公式サイト自体を自社でコードから制作し、運用しています。制作にAIを使うため、原稿づくりや画像づくり、公開後の更新までを短い期間で進められます。教育機関のホームページの制作と保守、商品の紹介ページの制作などの実績があり、業種を問わずご相談いただけます。</p>
+          <h3 class="label">制作できるものの例</h3>
+          <ul class="chips">{webKinds.map((k) => <li>{k}</li>)}</ul>
         </div>
-        <div class="web-figure tilt reveal reveal-d1">
-          <div class="zoom-media">
-            <img
-              src="/gen/scene-web-dev.webp"
-              alt="パソコンとスマートフォンで、制作中のホームページの表示を確かめている様子"
-              loading="lazy" decoding="async"
-            />
-          </div>
-        </div>
+        <ul class="feats">
+          {webFeatures.map((f, i) => (
+            <li data-in style={`--i:${i % 2}`}>
+              <strong><ActionIcon name="check" />{f.title}</strong>
+              <span>{f.desc}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <h3 class="block-title block-title--spaced reveal">制作できるものの例</h3>
-      <div class="tag-row reveal">
-        {webKinds.map((k) => <span class="tag">{k}</span>)}
-      </div>
-
-      <h3 class="block-title block-title--spaced reveal">進め方</h3>
-      <ol class="web-flow">
-        {webFlow.map((f, i) => (
-          <li class:list={['card', 'reveal', `reveal-d${i + 1}`]}>
-            <span class="web-flow-step">STEP {f.step}</span>
-            <strong>{f.title}</strong>
-            <span>{f.desc}</span>
-          </li>
-        ))}
+      <h3 class="label">進め方</h3>
+      <ol class="way">
+        {webFlow.map((f, i) => <li style={`--i:${i}`}><span>{f.step}</span><div><h4>{f.title}</h4><p>{f.desc}</p></div></li>)}
       </ol>
-
-      <p class="web-close reveal">
-        <a class="btn btn--primary" data-cta="web-service" data-cta-kind="web" href="/contact/?type=web&from=service">ホームページ制作を相談する <span class="arrow">→</span></a>
-      </p>
-      <p class="web-projects reveal">
-        <a href="/projects/">自社開発のWebアプリの実績を見る <span class="arrow">→</span></a>
-      </p>
+      <div class="acts">
+        <a class="btn btn--primary" data-cta="web-service" data-cta-kind="web" href="/contact/?type=web&from=service"><ActionIcon name="mail" />ホームページ制作を相談する</a>
+        <a class="btn btn--outline" href="/projects/">自社開発のWebアプリの実績を見る <ActionIcon name="arrow" /></a>
+      </div>
     </div>
   </section>
 
-  <!-- 2-6 AI動画制作（くわしくは /ai-video/） -->
-  <section class="section section--navy" id="video">
+  <!-- AI動画制作（くわしくは /ai-video/） -->
+  <section class="section section--navy dark" id="video" data-night>
     <div class="container">
-      <SectionHead
-        en="AI VIDEO"
-        title="AI動画制作"
-        lead="撮影なしで、伝わる動画を。"
-      />
-      <div class="grid grid--2 video-split">
-        <div class="reveal">
-          <p class="section-body">
-            映像生成AIと音声AI、音楽生成AIでつくった素材を、映像制作を本業とする編集者を含むチームが構成と編集で仕上げます。撮影も出演者もいらないため、会社紹介や商品PR、SNS向けの短い動画、解説動画を、お手持ちの写真や資料から最短1週間（尺や内容により異なります）でお届けします。
-          </p>
-          <ul class="video-points">
-            {videoPoints.map((v) => (
-              <li><img src={v.icon} alt="" width="40" height="40" loading="lazy" decoding="async" />{v.title}</li>
-            ))}
+      <div class="duo film-duo">
+        <div>
+          <SectionHead
+            en="AI VIDEO"
+            title="AI動画制作"
+            lead="撮影なしで、伝わる動画を。"
+          />
+          <p class="say">映像生成AIと音声AI、音楽生成AIでつくった素材を、映像制作を本業とする編集者を含むチームが構成と編集で仕上げます。撮影も出演者もいらないため、会社紹介や商品PR、SNS向けの短い動画、解説動画を、お手持ちの写真や資料から最短1週間（尺や内容により異なります）でお届けします。</p>
+          <ul class="four">
+            {videoPoints.map((v) => <li><ActionIcon name="check" /><span>{v}</span></li>)}
           </ul>
-          <a href="/ai-video/" class="btn btn--primary video-more">
-            AI動画制作のくわしい内容と制作した動画を見る <span class="arrow">→</span>
-          </a>
         </div>
-        <div class="video-figure tilt reveal reveal-d1">
-          <div class="zoom-media">
-            <img
-              src="/gen/scene-ai-video.webp"
-              alt="撮影機材を使わず、パソコンの編集画面で動画を仕上げている様子"
-              loading="lazy" decoding="async"
-            />
-          </div>
-        </div>
+        <div class="desk-wrap"><EditDesk alt="夜の編集机。モニターに、制作した動画の見本が流れている（机はイメージ）" /></div>
       </div>
       {videoPicks.length > 0 && (
-        <ul class="video-picks">
+        <ul class="picks">
           {videoPicks.map((w, i) => (
-            <li class:list={['reveal', `reveal-d${i + 1}`]}>
-              <a href={`/ai-video/?v=${w.slug}#works`}>
-                <span class:list={['video-pick-media', { 'video-pick-media--portrait': w.orientation === 'portrait' }]}>
-                  {w.orientation === 'portrait' && (
-                    <img class="video-pick-blur" src={videoFile(w, 'webp')} alt="" loading="lazy" decoding="async" />
-                  )}
-                  <img class="video-pick-img" src={videoFile(w, 'webp')} alt="" loading="lazy" decoding="async" />
-                  <span class="video-pick-play" aria-hidden="true"><i></i></span>
-                </span>
-                <span class="video-pick-title">{w.title}</span>
+            <li data-in style={`--i:${i}`}>
+              <a href={`/ai-video/?v=${w.slug}#works`} data-peek={`/live/w-${w.slug}.mp4`}>
+                <span class="poster" data-peek-in><img src={videoFile(w, 'webp')} data-small="560" sizes="(max-width: 760px) 267px, 361px" alt="" loading="lazy" decoding="async" /><i aria-hidden="true"></i></span>
+                <span class="name">{w.title}</span>
               </a>
             </li>
           ))}
         </ul>
       )}
+      <div class="acts">
+        <a href="/ai-video/" class="btn white"><span>AI動画制作の<wbr />くわしい内容と<wbr />制作した動画を見る</span> <ActionIcon name="arrow" /></a>
+        <a href="/contact/?type=video&from=service" class="btn glass" data-cta="service-video" data-cta-kind="video"><ActionIcon name="mail" />動画制作を相談する</a>
+      </div>
     </div>
   </section>
 
@@ -518,607 +393,210 @@ const faqLd = {
   <CtaBand />
 </Base>
 
+<script>
+  import { inview } from '../../scripts/inview';
+  import { peek } from '../../scripts/live';
+  let stops: (() => void)[] = [];
+  document.addEventListener('astro:page-load', () => {
+    const root = document.getElementById('training')?.parentElement; if (!root || !document.querySelector('.doors')) return;
+    inview(root); stops = [peek(document.querySelector('.picks'))];
+  });
+  document.addEventListener('astro:before-swap', () => { stops.forEach((stop) => stop()); stops = []; });
+</script>
+
 <style>
-  #training,
-  #agent,
-  #web,
-  #video,
-  #subsidy {
-    scroll-margin-top: 90px;
+  #training, #agent, #web, #video { scroll-margin-top: var(--header-h); }
+  /* 4枚の入口がひと目に入るよう、上の景色は低めにする */
+  @media (min-width: 761px) {
+    :global(main) { --view: clamp(326px, 42svh, 470px); }
+    :global(section.page-hero.page-hero) { min-height: var(--view); }
+    #training, #agent, #web, #video { scroll-margin-top: calc(var(--header-h) + 57px); }
   }
+  @media (min-width: 1241px) {
+    :global(section.page-hero.page-hero .desc) { max-width: none; }
+  }
+  @media (min-width: 1241px) and (max-height: 960px) {
+    :global(section.page-hero.page-hero .copy) { padding-block: 18px 8px; }
+    :global(section.page-hero.page-hero .en) { margin-bottom: 10px; }
+    :global(section.page-hero.page-hero .jp) { font-size: clamp(33px, 4vw, 58px); }
+    :global(section.page-hero.page-hero .desc) { margin-top: 12px; }
+    :global(section.page-hero.page-hero .foot) { padding-bottom: 14px; }
+  }
+  #training { overflow-x: clip; }
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  .duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); align-items: center; gap: clamp(30px, 4.6vw, 72px); }
+  .duo :global(.sec-head) { margin-bottom: 26px; }
+  h3 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 800; line-height: 1.45; }
+  .label { margin: clamp(30px, 3vw, 42px) 0 14px; font-size: clamp(17px, 1.4vw, 19px); }
+  .sub { margin: clamp(56px, 6.4vw, 92px) 0 24px; }
+  .sub p { max-width: 50em; margin: 10px 0 0; color: var(--ink-soft); font-size: 15.5px; }
 
-  /* 2-2 anchor cards */
-  .service-jumps a { padding: clamp(21px,2.5vw,32px); }
-  .service-jumps .num { font-size: 26px; }
-  .service-jumps p { margin-bottom: 12px; }
-  .service-jumps h2 { margin: 10px 0; }
-  .anchor-card {
-    display: block;
-  }
-  .card-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 22px;
-    color: var(--blue-500);
-    font-weight: 700;
-    font-size: 14.5px;
-  }
-  .card-link .arrow {
-    display: inline-block;
-    transition: transform 0.25s ease;
-  }
-  .anchor-card:hover .card-link .arrow {
-    transform: translateX(4px);
-  }
+  .ticks { display: grid; gap: 13px; }
+  .ticks li { display: flex; gap: 12px; font-size: 15.5px; line-height: 1.75; }
+  .ticks :global(svg), .four :global(svg), .feats :global(svg) { flex: none; box-sizing: border-box; width: 24px; height: 24px; margin-top: 2px; padding: 5px; border-radius: 50%; background: #ffb84d; color: #33210a; stroke-width: 3; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li { padding: 7px 15px; border-radius: 99px; background: #fff; color: #1d3a6b; font-size: 14px; font-weight: 600; box-shadow: inset 0 0 0 1px #ccd9ec; }
+  .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 14px; margin-top: clamp(34px, 3.6vw, 52px); }
+  .acts .btn { gap: 9px; word-break: keep-all; }
+  .acts .btn :global(svg) { width: 18px; }
 
-  /* Sub-block heading used inside a section (below SectionHead) */
-  .block-title {
-    font-size: 19px;
-    font-weight: 800;
-    margin: 0 0 20px;
-  }
+  /* 研修：本物の会場写真に、となりで教える場面を重ねる */
+  .pair { position: relative; margin: 0; padding-bottom: 92px; }
+  .pair img { display: block; object-fit: cover; border-radius: 24px; }
+  .big { aspect-ratio: 1.32; border-radius: 24px; box-shadow: 0 36px 80px -40px #0b244bb8; }
+  .big img { width: 100%; height: 100%; object-position: 42% 50%; }
+  .small { position: absolute; right: -14px; bottom: 26px; width: 52%; height: auto; aspect-ratio: 1.5; border: 7px solid var(--bg-alt); }
+  .pair figcaption { position: absolute; left: 4px; top: calc(100% - 92px + 14px); width: 42%; color: #5a6a83; font-size: 13px; line-height: 1.6; }
+  .pair:global(.is-wait) .small { opacity: 0; translate: 40px 50px; }
+  .pair:global(.is-wait.is-in) .small { opacity: 1; translate: 0; transition: opacity .8s .45s, translate 1s .45s cubic-bezier(.2, .75, .2, 1); }
 
-  /* 2-3 training intro: list + photo */
-  .training-split {
-    align-items: center;
-    margin-bottom: 8px;
-  }
-  .training-list {
-    display: grid;
-    gap: 18px;
-  }
-  .training-list li {
-    position: relative;
-    padding-left: 28px;
-    color: var(--ink-soft);
-    font-size: 15.5px;
-    line-height: 1.8;
-  }
-  .training-list li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 8px;
-    width: 13px;
-    height: 13px;
-    border-radius: 4px;
-    background: var(--accent-grad);
-  }
-  .training-figure {
-    position: relative;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-    overflow: hidden;
-  }
-  .training-figure img {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    display: block;
-  }
+  .shot { position: relative; overflow: hidden; }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 1.4s cubic-bezier(.2, .7, .2, 1); }
+  .courses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.7vw, 22px); }
+  .course, .role { display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px #dfe8f4, 0 26px 60px -40px #0b244ba3; }
+  .course .shot { aspect-ratio: 1.62; }
+  .text { display: flex; flex: 1; flex-direction: column; padding: clamp(20px, 1.9vw, 28px); }
+  .mono { color: #9c5900; font: 700 12.5px/1 var(--font-mono); letter-spacing: .12em; }
+  h4 { margin: 11px 0 0; font-size: clamp(18px, 1.55vw, 20.5px); font-weight: 800; line-height: 1.5; }
+  .text > p { margin: 10px 0 18px; color: var(--ink-soft); font-size: 15px; line-height: 1.85; }
+  .course .ticks { gap: 9px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); }
+  .course .ticks li { gap: 10px; font-size: 14.5px; line-height: 1.7; }
+  .course .ticks :global(svg) { width: 20px; height: 20px; padding: 4px; background: #e6effd; color: #1554d9; }
+  .roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.7vw, 22px); }
+  .role .shot { aspect-ratio: 2.3; }
+  .badge { position: absolute; left: 20px; bottom: 16px; padding: 5px 15px; border-radius: 99px; background: #ffb84d; color: #2a1a05; font-size: 13.5px; font-weight: 700; }
+  .role h4 { margin: 0; font-size: clamp(18px, 1.7vw, 22px); }
+  .nb { display: inline-block; }
+  dl { display: grid; gap: 12px; margin: 16px 0 0; }
+  dl div { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  dt { color: #41557a; font-size: 14px; font-weight: 700; line-height: 1.9; }
+  dd { margin: 0; font-size: 15px; line-height: 1.8; }
+  .text > .ask { margin: auto 0 0; padding-top: 18px; font-size: 14px; }
+  .go { display: inline-flex; align-items: center; align-self: start; gap: 8px; min-height: 44px; color: var(--blue-500); font-size: 15px; font-weight: 700; }
+  .go :global(svg) { width: 17px; transition: translate .3s; }
+  .go:hover :global(svg) { translate: 5px 0; }
+  .ask-duo { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; margin-top: clamp(56px, 6.4vw, 92px); }
+  .ask-duo h3 { margin-bottom: 16px; }
+  .side { display: block; width: 100%; height: 100%; min-height: 300px; object-fit: cover; border-radius: 22px; }
 
-  /* 2-3 カリキュラム例 */
-  .curriculum-note {
-    color: var(--ink-soft);
-    max-width: 52em;
-    margin-bottom: 26px;
-  }
-  .curriculum-note strong {
-    color: var(--ink);
-  }
-  .curriculum-grid h4 {
-    font-size: 17.5px;
-    line-height: 1.5;
-    margin: 10px 0 10px;
-  }
-  .course-card {
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-  .course-card .zoom-media img {
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    width: 100%;
-  }
-  .course-body {
-    padding: 22px 24px 26px;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-  .course-lead {
-    color: var(--ink-soft);
-    font-size: 13.5px;
-    line-height: 1.75;
-    margin-bottom: 14px;
-  }
-  .course-card .curriculum-list li {
-    font-size: 13.5px;
-    padding-left: 26px;
-  }
-  .course-card .curriculum-list li::before {
-    content: '✓';
-    width: 18px;
-    height: 18px;
-    font-size: 11px;
-    background: var(--accent-grad);
-  }
-  .curriculum-label {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-weight: 800;
-    font-size: 12px;
-    letter-spacing: 0.18em;
-    color: var(--blue-500);
-    background: rgba(47, 107, 255, 0.09);
-    border-radius: 6px;
-    padding: 3px 12px;
-  }
-  .curriculum-list {
-    display: grid;
-    gap: 10px;
-  }
-  .curriculum-list li {
-    position: relative;
-    padding-left: 30px;
-    color: var(--ink-soft);
-    font-size: 15px;
-    line-height: 1.7;
-    counter-increment: cur;
-  }
-  .curriculum-list li::before {
-    content: counter(cur);
-    position: absolute;
-    left: 0;
-    top: 2px;
-    width: 21px;
-    height: 21px;
-    border-radius: 50%;
-    background: var(--navy-900);
-    color: #fff;
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 11.5px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .curriculum-grid .card {
-    counter-reset: cur;
-  }
+  /* 夜の場面 */
+  .night { background: radial-gradient(70% 34% at 84% 2%, #1b4a8f80, transparent 70%), linear-gradient(#07193a, #051228); }
+  .night :global(.sec-head), .film-duo :global(.sec-head) { margin-bottom: 18px; }
+  .say { max-width: 52em; margin: 0; color: #dfe9f7; font-size: 16px; line-height: 2; }
+  .night .chips li { background: #ffffff14; color: #eaf3ff; box-shadow: inset 0 0 0 1px #ffffff38; }
+  .tasks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 16px); }
+  .task { position: relative; isolation: isolate; grid-column: span 6; display: flex; flex-direction: column; justify-content: end; min-height: clamp(270px, 24vw, 330px); padding: 24px 26px; overflow: hidden; border-radius: 22px; background: #050c1b; }
+  .task:is(:nth-child(1), :nth-child(4)) { grid-column: span 7; }
+  .task:is(:nth-child(2), :nth-child(3)) { grid-column: span 5; }
+  .task::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#050c1b00 32%, #050c1bc4 68%, #050c1bf0); box-shadow: inset 0 0 0 1px #ffffff1f; border-radius: inherit; }
+  .task .pic { position: absolute; inset: 0; z-index: -2; }
+  .task img { width: 100%; height: 100%; object-fit: cover; transition: scale 1.4s cubic-bezier(.2, .7, .2, 1); }
+  .task:first-child img { object-position: 50% 30%; }
+  .task h4 { margin: 0; font-size: clamp(19px, 1.7vw, 23px); }
+  .task p { margin: 4px 0 0; color: #dfe8f6; font-size: 15px; line-height: 1.75; }
+  .poster :global(video.peek) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; }
+  a:global(.is-peek) :global(video.peek) { opacity: 1; }
 
-  /* 2-3 職種・役割別の研修コース（講座名を見出しとして読みやすく） */
-  #role-courses {
-    scroll-margin-top: 90px;
-    /* .block-title の margin 指定で .mt-64 が効かないため、この見出しだけ上の余白を明示する */
-    margin-top: 56px;
+  /* 進め方：読み進めるにつれて線が伸び、番号が灯る */
+  .way { --off: #dbe6f5; --rim: #fff; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 32px); margin-top: 22px; }
+  .way::before, .way::after { content: ""; position: absolute; left: 28px; right: calc(25% - 40px); top: 27px; height: 3px; border-radius: 3px; background: var(--off); }
+  .way::after { background: linear-gradient(90deg, #ffd592, #ffb84d); transform-origin: 0 50%; }
+  .way li > span { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #0a1f45; color: #ffd592; font: 800 19px/1 var(--font-en); box-shadow: 0 0 0 6px var(--rim); }
+  .way h4 { margin: 16px 0 4px; font-size: 19px; }
+  .way p { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.8; }
+  .night .way { --off: #ffffff2b; --rim: #06152f; }
+  .night .way li > span { background: #ffb84d; color: #2a1a05; }
+  .night .way p { color: #d3e0f2; }
+
+  .white { background: #fff; color: #0b3a94; box-shadow: 0 10px 36px -8px #ffb84d80; }
+  .glass { background: #ffffff14; color: #fff; box-shadow: inset 0 0 0 1px #ffffff80; }
+  .white:hover, .glass:hover { transform: translateY(-2px); }
+  .glass:hover { background: #ffffff26; }
+
+  /* ホームページ制作 */
+  .made { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(28px, 4.4vw, 68px); margin-top: clamp(30px, 3.4vw, 50px); }
+  .made p { margin: 0; line-height: 2; }
+  .made .label { margin-top: 26px; }
+  #web .chips li { background: #f0f5fc; }
+  .feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px clamp(20px, 2.4vw, 36px); align-content: start; }
+  .feats li { padding-top: 18px; border-top: 2px solid #dbe6f5; }
+  .feats strong { display: flex; gap: 10px; font-size: 17px; line-height: 1.6; }
+  .feats li > span { display: block; margin-top: 8px; color: var(--ink-soft); font-size: 15px; line-height: 1.85; }
+
+  /* 動画 */
+  .dark { background: #0a0c13; }
+  .dark :global(.sec-head .en) { color: #ffd592; }
+  .film-duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  .desk-wrap { overflow: hidden; border-radius: 24px; box-shadow: 0 0 0 1px #ffffff1c, 0 40px 90px -40px #000; }
+  .four { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 22px; }
+  .four li { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 700; }
+  .four :global(svg) { margin: 0; }
+  .picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); margin-top: clamp(30px, 3.4vw, 48px); }
+  .picks a { display: block; color: #fff; }
+  .poster { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 16px; background: #000; box-shadow: 0 0 0 1px #ffffff1f; }
+  .poster img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s cubic-bezier(.2, .7, .2, 1); }
+  .poster i { position: absolute; left: 14px; bottom: 14px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #ffb84d; transition: scale .3s; }
+  .poster i::before { content: ""; margin-left: 3px; border-left: 13px solid #33210a; border-block: 8px solid transparent; }
+  .name { display: block; margin-top: 12px; font-size: 15.5px; font-weight: 700; line-height: 1.6; }
+
+  /* 画面に入った時の現れ方 */
+  :is(.course, .role, .task, .feats li, .picks li):global(.is-wait) { opacity: 0; translate: 0 44px; }
+  :is(.course, .role, .task, .feats li, .picks li):global(.is-wait.is-in) { opacity: 1; translate: 0; transition: opacity .8s calc(var(--i) * .12s), translate .95s calc(var(--i) * .12s) cubic-bezier(.2, .75, .2, 1); }
+  @media (hover: hover) {
+    .course:hover img, .role:hover img, .task:hover img { scale: 1.05; }
+    .picks a:hover img { scale: 1.04; }
+    .picks a:hover i { scale: 1.12; }
   }
-  .role-course {
-    display: flex;
-    flex-direction: column;
-    padding: clamp(24px, 2.8vw, 34px);
-    border-top: 4px solid var(--blue-500);
-  }
-  .role-course-label {
-    align-self: flex-start;
-    font-weight: 700;
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    color: var(--blue-500);
-    background: rgba(47, 107, 255, 0.09);
-    border-radius: 6px;
-    padding: 3px 12px;
-  }
-  .role-course-name {
-    font-size: clamp(18px, 1.9vw, 21px);
-    font-weight: 800;
-    line-height: 1.5;
-    color: var(--navy-900);
-    margin: 12px 0 18px;
-  }
-  .role-course-name .nb {
-    display: inline-block;
-  }
-  .role-course-meta {
-    display: grid;
-    gap: 12px;
-    margin: 0 0 18px;
-  }
-  .role-course-meta > div {
-    display: grid;
-    grid-template-columns: 6.2em minmax(0, 1fr);
-    gap: 12px;
-    align-items: baseline;
-  }
-  .role-course-meta dt {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--navy-700);
-    background: var(--bg-alt);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    text-align: center;
-    padding: 2px 6px;
-  }
-  .role-course-meta dd {
-    margin: 0;
-    color: var(--ink-soft);
-    font-size: 14.5px;
-    line-height: 1.8;
-  }
-  .role-course-ask {
-    margin: auto 0 10px;
-    padding-top: 14px;
-    border-top: 1px dashed var(--line);
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-  .role-course-link {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--blue-500);
-    font-weight: 700;
-    font-size: 14.5px;
-  }
-  .role-course-link .arrow {
-    display: inline-block;
-    transition: transform 0.25s ease;
-  }
-  .role-course-link:hover .arrow {
-    transform: translateX(4px);
-  }
-  @media (max-width: 480px) {
-    .role-course-meta > div {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 6px;
-    }
-    .role-course-meta dt {
-      justify-self: start;
-      padding: 2px 10px;
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .way { view-timeline: --way block; }
+      .way::after { animation: service-stretch linear both; animation-timeline: --way; animation-range: entry 80% cover 52%; }
+      .way li > span { animation: service-lamp linear both; animation-timeline: --way; animation-range: cover calc(24% + var(--i) * 7%) cover calc(31% + var(--i) * 7%); }
+      @keyframes service-stretch { from { transform: scaleX(0); } }
+      @keyframes service-lamp { from { background: #e4edf9; color: #4c6288; } }
     }
   }
-
-  /* 2-3 FAQ + close-up photo */
-  .lp-link {
-    margin-top: 34px;
-    text-align: center;
+  @media (min-width: 1001px) and (max-width: 1240px) {
+    .four { display: grid; grid-template-columns: repeat(2, max-content); gap: 10px 26px; }
   }
-  .lp-link a {
-    font-weight: 700;
-    color: var(--blue-500);
+  @media (max-width: 1000px) {
+    .duo, .film-duo, .ask-duo, .made { grid-template-columns: minmax(0, 1fr); }
+    .pair { max-width: 680px; }
+    .side { height: auto; min-height: 0; aspect-ratio: 2; }
+    /* コースは横に送って見る。次の1枚が右端にのぞく */
+    .courses { grid-template-columns: repeat(3, min(84%, 360px)); }
+    .courses, .roles { gap: 14px; margin-inline: calc(50% - 50vw); padding: 4px max(20px, 50vw - 50%) 26px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(20px, 50vw - 50%); scrollbar-width: none; }
+    .course, .role { scroll-snap-align: start; }
+    .way { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .way::before, .way::after { left: 27px; right: auto; top: 28px; bottom: 90px; width: 3px; height: auto; }
+    .way::after { background: linear-gradient(#ffd592, #ffb84d); transform-origin: 50% 0; }
+    .way li { display: flex; gap: 20px; padding-bottom: 22px; }
+    .way li > span { flex: none; }
+    .way h4 { margin-top: 8px; }
+    @keyframes service-stretch { from { transform: scaleY(0); } }
   }
-  .lp-link a:hover {
-    text-decoration: underline;
-  }
-
-  .faq-split {
-    align-items: stretch;
-  }
-  .faq-figure {
-    position: relative;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-    overflow: hidden;
-  }
-  .faq-figure img {
-    width: 100%;
-    height: 100%;
-    min-height: 220px;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    display: block;
-  }
-  @media (max-width: 900px) {
-    .faq-figure img {
-      aspect-ratio: 16 / 9;
-    }
-  }
-
-  /* Tag rows (対応テーマ例 / 技術スタック): 視認性の高いピル型 */
-  .tag-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .tag-row .tag {
-    display: inline-flex;
-    align-items: center;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1;
-    padding: 10px 18px;
-    border-radius: 999px;
-    background: rgba(47, 107, 255, 0.07);
-    border: 1px solid rgba(47, 107, 255, 0.28);
-    color: var(--navy-700);
-    white-space: nowrap;
-  }
-  .section--navy .tag-row .tag {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.3);
-    color: #fff;
-  }
-  @media (max-width: 480px) {
-    .tag-row { gap: 8px; }
-    .tag-row .tag { font-size: 12px; padding: 9px 14px; }
-  }
-
-  /* 2-4 body copy */
-  .section-body {
-    max-width: 52em;
-    font-size: 15.5px;
-    opacity: 0.86;
-  }
-
-  /* 2-4 mini cards (自動化できる業務の例) */
-  .mini-card {
-    overflow: hidden;
-    padding: 0;
-  }
-  .mini-card-media img {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    display: block;
-  }
-  .mini-card-body {
-    padding: clamp(20px, 2.4vw, 28px);
-  }
-  .mini-card-body h3 {
-    font-size: 18px;
-    margin-bottom: 10px;
-    color: #fff;
-  }
-  .mini-card-body p {
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 14.5px;
-    margin: 0;
-  }
-
-  @media (max-width: 600px) {
-    .training-split {
-      margin-bottom: 0;
-    }
-  }
-
-  /* 進め方の説明文: 共通CSSの --ink-soft のままだと紺背景でほぼ読めないため白系にする */
-  .section--navy .flow-step p {
-    color: rgba(255, 255, 255, 0.78);
-  }
-
-  /* 2-5 ホームページ制作 */
-  /* .block-title の margin 指定で .mt-64 が効かないため、この節の小見出しは上の余白を明示する */
-  .block-title--spaced {
-    margin-top: 56px;
-  }
-  .web-split,
-  .video-split {
-    align-items: center;
-  }
-  .web-body {
-    opacity: 1;
-    color: var(--ink-soft);
-  }
-  .web-features {
-    display: grid;
-    gap: 14px;
-    margin-top: 26px;
-  }
-  .web-features li {
-    position: relative;
-    display: grid;
-    gap: 2px;
-    padding-left: 28px;
-  }
-  .web-features li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 8px;
-    width: 13px;
-    height: 13px;
-    border-radius: 4px;
-    background: var(--accent-grad);
-  }
-  .web-features strong {
-    font-size: 16px;
-  }
-  .web-features span {
-    color: var(--ink-soft);
-    font-size: 14.5px;
-    line-height: 1.75;
-  }
-  .web-figure,
-  .video-figure {
-    position: relative;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-    overflow: hidden;
-  }
-  .web-figure img,
-  .video-figure img {
-    width: 100%;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-    display: block;
-  }
-  .web-flow {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(14px, 1.8vw, 22px);
-  }
-  .web-flow li {
-    display: grid;
-    align-content: start;
-    gap: 6px;
-    padding: 22px 22px 24px;
-    border-top: 4px solid var(--blue-500);
-  }
-  .web-flow-step {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 11.5px;
-    letter-spacing: 0.16em;
-    color: var(--blue-500);
-  }
-  .web-flow strong {
-    font-size: 17px;
-  }
-  .web-flow li > span:last-child {
-    color: var(--ink-soft);
-    font-size: 14px;
-    line-height: 1.75;
-  }
-  @media (max-width: 900px) {
-    .web-flow {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 480px) {
-    .web-flow {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  .web-close {
-    margin: 40px 0 0;
-    text-align: center;
-    font-weight: 700;
-  }
-  .web-projects {
-    margin: 10px 0 0;
-    text-align: center;
-    font-size: 14px;
-  }
-  .web-projects a {
-    color: var(--blue-500);
-    font-weight: 700;
-  }
-  .web-projects a:hover {
-    text-decoration: underline;
-  }
-
-  /* 2-6 AI動画制作 */
-  .video-points {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin: 26px 0 30px;
-  }
-  .video-points li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 16px 10px 10px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.95);
-    color: var(--navy-900);
-    font-weight: 800;
-    font-size: 16px;
-  }
-  .video-points img {
-    width: 40px;
-    height: 40px;
-    mix-blend-mode: multiply;
-  }
-  .video-more {
-    white-space: normal;
-    text-align: center;
-  }
-  .video-picks {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(14px, 2vw, 24px);
-    margin-top: clamp(40px, 5vw, 56px);
-  }
-  .video-picks a {
-    display: grid;
-    gap: 10px;
-  }
-  .video-pick-media {
-    position: relative;
-    display: block;
-    aspect-ratio: 16 / 9;
-    border-radius: 14px;
-    overflow: hidden;
-    background: #000;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  .video-pick-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .video-picks a:hover .video-pick-img {
-    transform: scale(1.05);
-  }
-  /* 縦型の作品は、ぼかした同じ画像を背景に敷いて中央に置く（大きく切り取らない） */
-  .video-pick-media--portrait .video-pick-img {
-    position: relative;
-    width: auto;
-    margin-inline: auto;
-    object-fit: contain;
-  }
-  .video-pick-blur {
-    position: absolute;
-    inset: -10%;
-    width: 120%;
-    height: 120%;
-    object-fit: cover;
-    filter: blur(18px) brightness(0.55);
-  }
-  .video-pick-play {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 52px;
-    height: 52px;
-    margin: -26px 0 0 -26px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.92);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .video-pick-play i {
-    width: 0;
-    height: 0;
-    margin-left: 4px;
-    border-style: solid;
-    border-width: 9px 0 9px 15px;
-    border-color: transparent transparent transparent var(--navy-900);
-  }
-  .video-pick-title {
-    font-weight: 700;
-    font-size: 14.5px;
-    line-height: 1.55;
-  }
-  @media (max-width: 600px) {
-    .video-picks {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .video-points li {
-      font-size: 14.5px;
-    }
-  }
-
-  /* 濃色セクション上の導線なので、白系の文字色にする */
-  .to-agent {
-    margin-top: 48px;
-  }
-
-  .to-agent a {
-    font-weight: 700;
-    color: var(--cyan-400);
-    text-decoration: none;
-  }
-
-  .to-agent a:hover {
-    text-decoration: underline;
+  @media (max-width: 760px) {
+    .pair { padding-bottom: 74px; }
+    .pair img { border-radius: 18px; }
+    .small { right: -6px; bottom: 18px; width: 56%; border-width: 5px; }
+    .pair figcaption { top: calc(100% - 74px + 10px); width: 38%; font-size: 12.5px; }
+    .roles { grid-template-columns: repeat(2, 88%); }
+    .role .shot { aspect-ratio: 2.2; }
+    .sub { margin: 48px 0 16px; }
+    .side { display: none; }
+    .four { display: grid; grid-template-columns: repeat(2, max-content); gap: 10px 26px; }
+    dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .acts .btn { width: 100%; padding-inline: 18px; }
+    .tasks { gap: 10px; }
+    .task, .task:is(:nth-child(2), :nth-child(3)) { grid-column: span 6; min-height: 232px; padding: 15px 14px; border-radius: 18px; }
+    .task:is(:nth-child(1), :nth-child(4)) { grid-column: 1 / -1; min-height: 240px; padding: 18px; }
+    .task:not(:nth-child(1), :nth-child(4)) :is(h4, p) { font-size: 16px; line-height: 1.5; }
+    .task:not(:nth-child(1), :nth-child(4)) p { margin-top: 5px; font-size: 13.5px; line-height: 1.6; }
+    .task::before { background: linear-gradient(#050c1b00 18%, #050c1bcc 58%, #050c1bf2); }
+    .feats { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .feats li { padding-top: 14px; }
+    .picks { grid-template-columns: repeat(3, 76%); margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
+    .picks li { scroll-snap-align: start; }
+    .desk-wrap { border-radius: 18px; }
   }
 </style>

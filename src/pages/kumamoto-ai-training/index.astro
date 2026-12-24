@@ -12,17 +12,17 @@ const description = '熊本県内の中小企業へ講師が伺う対面型の�
 const contact = '/contact/?type=training&from=kumamoto-ai-training';
 const courses = [
   {
-    id: 'course-gemini', who: 'Google Workspaceをお使いの方',
+    id: 'course-gemini', who: 'Google Workspaceをお使いの方', img: '/gen/training-side.webp',
     name: 'Gemini for Google Workspace研修',
     description: 'Gmailの返信案を作り、ドキュメントを要約し、スプレッドシートで集計する流れを練習します。',
   },
   {
-    id: 'course-master', who: '生成AIを基礎から学ぶ方',
+    id: 'course-master', who: '生成AIを基礎から学ぶ方', img: '/photos/ai-seminar-desk.webp',
     name: '生成AI実践マスター講座【2026年版】',
     description: 'ChatGPT・Gemini・Claudeの基本操作から、指示の出し方、資料の作成、回答の確認まで学びます。',
   },
   {
-    id: 'course-expert', who: '社内のAI活用を推進する方',
+    id: 'course-expert', who: '社内のAI活用を推進する方', img: '/gen/training-compare.webp',
     name: '生成AIエキスパート育成プログラム',
     description: 'Google Apps ScriptやAIエージェントを使って定型業務を自動化し、社内で活用を広げる手順を学びます。',
   },
@@ -35,7 +35,7 @@ const courses = [
 const curriculum = [
   {
     num: '第1回',
-    img: '/gen/curr-01-prompt.webp',
+    img: '/gen/lesson-1',
     title: 'AIへの指示の組み立て方と、文書・画像の生成',
     learn:
       '同じAIでも、指示の書き方で出力の質は大きく変わります。役割・前提・材料の渡し方・出力形式という指示の型を身につけ、返信文、資料の要約、案内チラシの初稿までを実際に作ります。',
@@ -43,7 +43,7 @@ const curriculum = [
   },
   {
     num: '第2回',
-    img: '/gen/curr-02-knowledge.webp',
+    img: '/gen/lesson-2',
     title: 'サンプル資料をもとに質問に答えるAIをつくる',
     learn:
       '研修用の資料を読み込ませ、どこを参照したかを示して答えるAIをつくります。資料に書かれていないことを推測で答えさせない設定と、共有範囲の決め方まで扱います。',
@@ -51,7 +51,7 @@ const curriculum = [
   },
   {
     num: '第3回',
-    img: '/gen/curr-03-agent.webp',
+    img: '/gen/lesson-3',
     title: 'ファイルの照合をAIエージェントに任せる',
     learn:
       '文章を書かせる段階から一歩進み、ファイルの突合や一覧の作成といった手作業をAIに実行させます。元のデータを壊さない進め方と、出てきた結果の検品の仕方をセットで学びます。',
@@ -59,7 +59,7 @@ const curriculum = [
   },
   {
     num: '第4回',
-    img: '/gen/curr-04-deck.webp',
+    img: '/gen/lesson-4',
     title: '提案・プレゼン資料をAIでつくる',
     learn:
       '構成の設計、公的データの調査、スライドの叩き台生成までを通しで行います。出典のない数字を使わない、写真の扱いに注意するなど、社外に出す資料で外せない確認工程も含みます。',
@@ -67,7 +67,7 @@ const curriculum = [
   },
   {
     num: '第5回',
-    img: '/gen/curr-05-sheet.webp',
+    img: '/gen/lesson-5',
     title: '表計算・集計業務を効率化する',
     learn:
       '関数やマクロの作成、データの加工と突合、確認メールの下書きまで。AIが出した数字をそのまま信じず、件数と金額を検算して確かめるところまでを一連の作業として身につけます。',
@@ -75,7 +75,7 @@ const curriculum = [
   },
   {
     num: '第6回',
-    img: '/gen/curr-06-integration.webp',
+    img: '/gen/lesson-6',
     title: '実務を想定した総合演習',
     learn:
       '研修用データの照合から、連絡文の作成、対応状況の一覧化、報告資料の作成までを通して練習します。人が確認する箇所を決め、受講者同士で成果を発表します。',
@@ -139,19 +139,19 @@ const speakingRecord = [
 const cases = [
   {
     title: '不動産会社さま（約40名の全社研修）',
-    img: '/gen/case-realestate.webp',
+    img: '/gen/case-realestate',
     alt: '不動産会社での全社向け生成AI研修のイメージ',
     body: 'Gemini for Google Workspaceの全社研修を実施。文書作成や情報共有が速くなり、2期目も継続してご依頼いただきました。',
   },
   {
     title: '電気設備工事会社さま（12名の集中育成）',
-    img: '/gen/case-electric.webp',
+    img: '/gen/case-electric',
     alt: '電気設備工事会社での生成AI研修のイメージ',
     body: '全6回・12時間のマスターハンズオン講座を実施。現場部門の中核メンバーを集中的に育成し、研修後には継続のご依頼をいただきました。',
   },
   {
     title: '歯科医院さま（診療と両立する少人数研修）',
-    img: '/gen/case-dental.webp',
+    img: '/gen/case-dental',
     alt: '歯科医院での少人数の生成AI研修のイメージ',
     body: 'Gemini研修を全6回で実施。診療業務と両立できる回数設計で、書類作成や患者対応文書の効率化を実現。院内の複数スタッフがAIを日常的に使える状態になりました。',
   },
@@ -168,7 +168,7 @@ const faq = [
 
 const serviceLd = {
   '@context': 'https://schema.org',
-  '@type': 'Service',
+  '@type': 'Service', '@id': SITE.domain + '/kumamoto-ai-training/#service',
   name: '熊本の企業向け生成AI研修',
   serviceType: '生成AI研修・ChatGPT研修・Gemini研修',
   provider: {
@@ -246,7 +246,7 @@ const breadcrumbLd = {
 };
 ---
 
-<Base ogImage="/gen/og-ai-training.jpg" fullTitle="熊本のAI研修｜中小企業向けChatGPT・Geminiの対面研修｜WizTry株式会社" description={description} onDark={false}>
+<Base ogImage="/og/training.jpg" fullTitle="熊本のAI研修｜中小企業向けChatGPT・Geminiの対面研修｜WizTry株式会社" description={description}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(serviceLd)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqLd)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(courseLd)} />
@@ -261,7 +261,8 @@ const breadcrumbLd = {
           lead="お使いのツールや受講する方の役割から、コースを選べます。1回約2時間、全4〜10回の構成が中心です。" />
         <div class="grid grid--3">
           {courses.map(c => (
-            <article class="course" id={c.id}>
+            <article class="course" id={c.id} data-in>
+              <div class="pic" data-veil><img src={c.img} data-small="700" sizes="334px" alt="" loading="lazy" decoding="async" /></div>
               <span>{c.who}</span>
               <h3>{c.name}</h3>
               <p>{c.description}</p>
@@ -294,21 +295,27 @@ const breadcrumbLd = {
       <div class="container">
         <SectionHead en="Curriculum" title="全6回・計12時間のカリキュラム例"
           lead="業種別の活用事例を整理した共通教材を使います。演習はすべて、当社が用意するサンプル教材で行います。" />
-        <ol class="curriculum">
-          {curriculum.map(c => (
-            <li>
-              <img src={c.img} alt="" loading="lazy" decoding="async" />
-              <div>
-                <span>{c.num}</span>
-                <h3>{c.title}</h3>
-                <p>{c.learn}</p>
-                <strong><ActionIcon name="check" />{c.output}</strong>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div class="curriculum">
+          <div class="shots" aria-hidden="true">
+            {curriculum.map((c, i) => <img class:list={{ 'is-on': i === 0 }} src={`${c.img}.webp`} alt="" loading="lazy" decoding="async" />)}
+          </div>
+          <ol>
+            {curriculum.map((c, i) => (
+              <li>
+                <details name="lesson" open={i === 0}>
+                  <summary><span>{c.num}</span><h3>{c.title}</h3></summary>
+                  <div class="learn">
+                    <img src={`${c.img}-s.webp`} alt="" loading="lazy" decoding="async" />
+                    <p>{c.learn}</p>
+                    <strong data-ph><ActionIcon name="check" /><span>{c.output}</span></strong>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ol>
+        </div>
         <h3 class="subheading">1回120分の進め方</h3>
-        <ul class="lesson">{lessonFlow.map(([time,label]) => <li><b>{time}</b>{label}</li>)}</ul>
+        <ul class="lesson" data-in>{lessonFlow.map(([time,label], i) => <li style={`--m:${parseInt(time)};--at:${lessonFlow.slice(0, i).reduce((n, l) => n + parseInt(l[0]), 0)}`}><b>{time}</b>{label}</li>)}</ul>
         <p class="footnote">第2回以降の配分例です。パソコン実習と受講者同士のレビューに合わせて75分を充てます。</p>
       </div>
     </section>
@@ -318,9 +325,9 @@ const breadcrumbLd = {
         <SectionHead en="Case studies" title="熊本の企業・医療機関での研修事例" />
         <div class="grid grid--3">
           {cases.map(c => (
-            <article>
-              <img class="case-photo" src={c.img} alt={c.alt} loading="lazy" decoding="async" />
-              <h3>{c.title}</h3><p>{c.body}</p>
+            <article class="case" data-in>
+              <div class="pic" data-veil><img src={`${c.img}.webp`} srcset={`${c.img}-s.webp 760w, ${c.img}.webp 1200w`} sizes="(max-width: 900px) 92vw, 380px" alt={c.alt} loading="lazy" decoding="async" /></div>
+              <h3>{c.title.split('（')[0]}<span>（{c.title.split('（')[1]}</span></h3><p>{c.body}</p>
             </article>
           ))}
         </div>
@@ -336,7 +343,7 @@ const breadcrumbLd = {
       <div class="container">
         <div class="columns">
           <div class="portrait">
-            <img loading="lazy" decoding="async" src="/photos/ceo-sm.webp" alt="研修講師の末松光太郎" />
+            <img loading="lazy" decoding="async" src="/photos/ceo-sm.webp" data-small="240" sizes="104px" alt="研修講師の末松光太郎" />
           </div>
           <div>
             <SectionHead en="Instructor" title="研修講師　末松 光太郎" />
@@ -393,42 +400,118 @@ const breadcrumbLd = {
   <CtaBand type="training" />
 </Base>
 
+<script>
+  import { inview } from '../../scripts/inview';
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector('.curriculum'); if (!root) return;
+    inview(document.querySelector('.service-detail'));
+    // 開いた回の写真を、右の大きな枠に出す
+    const shots = [...root.querySelectorAll('.shots img')];
+    root.querySelectorAll('details').forEach((d, i) => d.addEventListener('toggle', () => {
+      if (!d.open || shots[i].classList.contains('is-on')) return;
+      shots.forEach((s, k) => { s.classList.toggle('was-on', s.classList.contains('is-on') && k !== i); s.classList.toggle('is-on', k === i); });
+    }));
+  });
+</script>
+
 <style>
-  .course { border-top: 3px solid #2f6cdc; background: white; padding: clamp(21px,2vw,30px); border-radius: 2px 2px 13px 13px; }
-  .course span, .curriculum span, .role { font-size: 14px; font-weight: 700; color: #174eb7; }
-  .course h3 { margin-top: 10px; }
-  .curriculum { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 46px; }
-  .curriculum li { border-top: 1px solid #cbd9ef; display: grid; grid-template-columns: 75px 1fr; gap: 20px; padding-block: 25px; }
-  .curriculum img { border-radius: 12px; }
-  .curriculum h3 { margin-top: 4px; font-size: 18px; }
-  .curriculum p { margin: 10px 0; font-size: 15px; }
-  .curriculum strong { color: #174caa; font-size: 14px; display: flex; gap: 6px; }
-  .curriculum :global(svg) { margin-top: 4px; }
-  .subheading { margin: 24px 0 18px; }
-  .lesson { display: grid; grid-template-columns: repeat(5,1fr); background: #fff; border-radius: 12px; padding-block: 20px; text-align: center; }
-  .lesson li { display: grid; gap: 6px; font-size: 14px; font-weight: bold; }
-  .lesson li + li { border-left: 1px solid var(--line); }
-  .lesson b { color: var(--blue-500); font-size: 21px; }
-  .lesson li:nth-child(3) b { color: white; background-color: #1444a9; border-radius: 6px; margin: auto; padding-inline: 24px; }
-  #instructor .columns { align-items: center; grid-template-columns: .68fr 1.32fr; }
-  .portrait img { width: 100%; max-width: 320px; border-radius: var(--radius); margin: auto; }
+  .pic { position: relative; overflow: hidden; border-radius: 16px; }
+  .pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 1.4s cubic-bezier(.2, .7, .2, 1); }
+  article:hover .pic img { scale: 1.045; }
+  .grid > :nth-child(2) .pic { --veil-wait: .12s; }
+  .grid > :nth-child(3) .pic { --veil-wait: .24s; }
+  .course { padding: 12px 12px clamp(22px, 2.2vw, 32px); border-radius: 24px; background: #fff; box-shadow: inset 0 0 0 1px #dfe8f4, 0 14px 44px #14346d12; }
+  .course .pic { aspect-ratio: 1.86; }
+  .course > :not(.pic) { margin-inline: clamp(8px, 1.1vw, 18px); }
+  .course span { display: block; width: fit-content; margin-top: 20px; padding: 3px 13px; border-radius: 99px; background: #fff3dc; color: #8a4f00; font-size: 13.5px; font-weight: 700; }
+  .course h3 { margin-top: 12px; }
+  .role { font-size: 14px; font-weight: 700; color: #174eb7; }
+  .case .pic { aspect-ratio: 1.6; margin-bottom: 20px; }
+  .case h3 span { display: block; margin-left: -.5em; font-size: 15px; color: #174eb7; }
+
+  /* 全6回：左で回を選ぶと、右の写真と「持ち帰るもの」が替わる */
+  .curriculum { position: relative; }
+  .curriculum ol { display: grid; }
+  .curriculum details { border-top: 1px solid #c9d8ec; }
+  .curriculum li:last-child details { border-bottom: 1px solid #c9d8ec; }
+  .curriculum summary { position: relative; display: grid; grid-template-columns: 62px 1fr 26px; align-items: center; gap: 4px 14px; min-height: 66px; padding: 14px 0; cursor: pointer; list-style: none; transition: color .25s; }
+  .curriculum summary::-webkit-details-marker { display: none; }
+  .curriculum summary::after { content: ""; justify-self: end; width: 10px; height: 10px; margin: -5px 5px 0 0; border: solid #49679a; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .3s, margin .3s; }
+  .curriculum [open] > summary::after { rotate: 225deg; margin-top: 5px; }
+  .curriculum summary span { font: 700 15px/1.5 var(--font-jp); color: var(--blue-500); }
+  .curriculum summary h3 { font-size: clamp(16.5px, 1.35vw, 19px); line-height: 1.5; }
+  .curriculum summary:hover { color: var(--blue-500); }
+  .learn { padding: 0 0 22px; }
+  .learn p { margin: 0; font-size: 15px; line-height: 1.95; }
+  .learn strong { display: flex; gap: 8px; margin-top: 12px; font-size: 14.5px; line-height: 1.6; color: #174caa; }
+  .learn :global(svg) { margin-top: 3px; }
+  @media (min-width: 941px) {
+    .curriculum { min-height: 566px; padding-right: calc(50% + 14px); }
+    .shots { position: absolute; inset: 0 0 0 auto; width: calc(50% - 26px); overflow: hidden; border-radius: 26px; background: #10203c; box-shadow: 0 30px 70px -30px #0b244b80; }
+    .shots::after { content: ""; position: absolute; inset: 45% 0 0; z-index: 3; background: linear-gradient(transparent, #050f24d9 74%); }
+    .shots img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.08; transition: opacity .7s, scale 1.8s cubic-bezier(.2, .7, .2, 1); }
+    .shots .was-on { z-index: 1; opacity: 1; scale: 1; transition: opacity .1s .7s; }
+    .shots .is-on { z-index: 2; opacity: 1; scale: 1; }
+    .learn { padding-left: 76px; padding-right: 26px; }
+    .learn img { display: none; }
+    .learn strong { position: absolute; right: 34px; bottom: 30px; z-index: 4; display: block; width: calc(50% - 94px); margin: 0; color: #fff; font-size: clamp(18px, 1.7vw, 24px); font-weight: 800; line-height: 1.5; animation: train-rise .8s .1s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .learn strong::before { content: "この回で持ち帰るもの"; display: block; width: fit-content; margin-bottom: 8px; padding: 2px 13px; border-radius: 99px; background: #ffb84d; color: #2a1a05; font-size: 13px; line-height: 1.8; }
+    .learn strong :global(svg) { display: none; }
+    @keyframes train-rise { from { opacity: 0; translate: 0 16px; } }
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .curriculum details { interpolate-size: allow-keywords; }
+    .curriculum details::details-content { height: 0; overflow: clip; transition: height .45s cubic-bezier(.3, .8, .2, 1), content-visibility .45s allow-discrete; }
+    .curriculum details[open]::details-content { height: auto; }
+  }
+
+  /* 120分の配分を、そのままの比率の長さで見せる */
+  .subheading { margin: clamp(38px, 4.4vw, 62px) 0 18px; }
+  .lesson { display: grid; grid-template-columns: 15fr 20fr 60fr 15fr 10fr; gap: 4px; }
+  .lesson li { position: relative; display: grid; align-content: start; gap: 5px; min-height: 118px; padding: 18px clamp(9px, 1vw, 18px) 14px; overflow: hidden; isolation: isolate; border-radius: 8px; background: #dbe7f8; font-size: 13.5px; font-weight: 700; line-height: 1.5; color: #1c3558; }
+  .lesson li::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(120deg, #c5dafa, #dcebff); transform-origin: 0 0; }
+  .lesson li:first-child { border-radius: 20px 8px 8px 20px; }
+  .lesson li:last-child { border-radius: 8px 20px 20px 8px; }
+  .lesson b { font: 800 clamp(20px, 1.9vw, 27px)/1.1 var(--font-en); color: #124aa8; white-space: nowrap; }
+  .lesson li:nth-child(3) { background: #4a6fb4; color: #fff; font-size: 16px; }
+  .lesson li:nth-child(3)::before { background: linear-gradient(110deg, #0f3f9e, #1b63e0); }
+  .lesson li:nth-child(3) b { font-size: clamp(34px, 3.6vw, 52px); color: #ffd592; }
+  .lesson:global(.is-wait) li::before { animation: train-fill calc(var(--m) * 20ms) calc(var(--at) * 20ms + .1s) linear both paused; }
+  .lesson:global(.is-wait.is-in) li::before { animation-play-state: running; }
+  @keyframes train-fill { from { transform: scaleX(0); } }
+  #instructor .columns { align-items: start; grid-template-columns: 104px minmax(0, 1fr); gap: clamp(18px, 2.6vw, 34px); }
+  .portrait img { width: 104px; aspect-ratio: 1; border-radius: 50%; object-fit: cover; object-position: center 12%; }
   .practice { display: grid; grid-template-columns: .85fr 1.15fr; gap: 6vw; }
   .practice h3 { margin-bottom: 22px; }
   .stack { padding: clamp(22px,2.7vw,40px); background: #f4f8fe; margin: 0; border-radius: 12px; }
   .stack dt { color: var(--navy-700); margin-bottom: 6px; }
   .stack > div + div { border-top: 1px solid #d1ddee; margin-top: 16px; padding-top: 16px; }
   @media (max-width: 940px) {
-    .curriculum, .practice { grid-template-columns: minmax(0,1fr); }
-    .curriculum li { grid-template-columns: 68px 1fr; gap: 15px; }
+    .practice { grid-template-columns: minmax(0, 1fr); }
+    .shots { display: none; }
+    .learn img { width: 100%; aspect-ratio: 1.9; object-fit: cover; border-radius: 14px; margin-bottom: 14px; }
+  }
+  @media (max-width: 900px) {
+    .course { display: grid; grid-template-columns: 34% 1fr; align-content: start; column-gap: 8px; }
+    .course .pic { grid-row: 1 / 5; aspect-ratio: auto; min-height: 150px; }
+    .course span { margin-top: 8px; }
   }
   @media (max-width: 760px) {
     #instructor .columns { grid-template-columns: auto; }
-    .portrait img { width: 188px; }
-    .lesson { grid-template-columns: auto; text-align: left; padding: 8px 23px; }
-    .lesson li { display: flex; gap: 20px; align-items: center; padding: 7px 0; }
-    .lesson li + li { border-left: none; border-top: 1px solid var(--line); }
-    .lesson b, .lesson li:nth-child(3) b { margin: 0; padding-inline: 12px; font-size: 17px; }
-    .curriculum li { display: block; }
-    .curriculum img { width: 54px; float: right; margin: 0 0 10px 13px; }
+    .portrait img { width: 84px; }
+    .course { display: block; padding: 8px 8px 18px; border-radius: 20px; }
+    .course .pic { min-height: 0; aspect-ratio: 2.3; border-radius: 14px; }
+    .course span { margin-top: 14px; }
+    .course h3 { margin-top: 8px; }
+    .curriculum summary { grid-template-columns: 52px 1fr 20px; gap: 4px 8px; min-height: 60px; padding: 12px 0; }
+    .curriculum summary span { font-size: 14px; }
+    /* 縦に並べ、高さで時間の長さを表す */
+    .lesson { grid-template-columns: none; gap: 3px; }
+    .lesson li { display: flex; align-items: center; gap: 14px; min-height: calc(26px + var(--m) * 1.75px); padding: 6px 18px; font-size: 14.5px; }
+    .lesson li:first-child { border-radius: 16px 16px 6px 6px; }
+    .lesson li:last-child { border-radius: 6px 6px 16px 16px; }
+    .lesson b { min-width: 58px; font-size: 19px; }
+    .lesson li:nth-child(3) b { font-size: 36px; }
+    @keyframes train-fill { from { transform: scaleY(0); } }
   }
 </style>

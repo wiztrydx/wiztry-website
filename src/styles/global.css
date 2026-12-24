@@ -21,6 +21,10 @@
   --bg-alt: #f4f7fb;
   --bg-navy-grad: linear-gradient(160deg, #0a1630 0%, #0f2245 55%, #163464 100%);
   --accent-grad: linear-gradient(90deg, #2f6bff, #37c8f0);
+  /* 「熊本の灯り」の色。夜の面と、灯りの金 */
+  --night: #07193a;
+  --night-soft: #0c2549;
+  --gold: #ffb84d;
 
   /* Typography */
   --font-jp: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif;
@@ -28,7 +32,7 @@
   --font-mono: "SFMono-Regular", Menlo, Consolas, var(--font-jp);
 
   /* Rhythm */
-  --container: 1200px;
+  --container: clamp(1200px, 70vw, 1560px); /* 横1715pxより広い画面では、画面に合わせて広げる */
   --radius: 18px;
   --radius-lg: 28px;
   --shadow-sm: 0 2px 10px rgba(10, 22, 48, 0.06);
@@ -53,8 +57,14 @@ body {
 }
 img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-decoration: none; }
-h1, h2, h3, h4 { margin: 0; line-height: 1.35; font-weight: 700; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.35; font-weight: 700; text-wrap: balance; }
 p { margin: 0 0 1em; }
+p, li, dd, td { text-wrap: pretty; }
+/* 文節の区切り（<wbr>）が入った見出しと短い文。言葉の途中では改行しない（tools/phrases） */
+[data-ph] { word-break: keep-all; }
+w-b { white-space: nowrap; }
+/* とても狭い画面では、まとまりの途中でも折り返して、はみ出さないようにする */
+@media (max-width: 340px) { w-b { white-space: normal; } }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 button { font: inherit; cursor: pointer; }
 ::selection { background: rgba(47, 107, 255, 0.18); }
@@ -110,9 +120,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
   gap: 14px;
   margin-bottom: 14px;
 }
-.sec-head .en::before { content: ""; width: 34px; height: 2px; background: var(--accent-grad); border-radius: 2px; }
-.sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); font-weight: 800; letter-spacing: 0.02em; text-wrap: balance; word-break: auto-phrase; }
-.sec-head .lead { margin-top: 18px; color: var(--ink-soft); max-width: 46em; }
+.sec-head .en::before { content: ""; width: 34px; height: 2px; background: var(--gold); border-radius: 2px; }
+.sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); font-weight: 800; letter-spacing: 0.02em; }
+.sec-head .lead { margin-top: 18px; color: var(--ink-soft); max-width: 46em; text-wrap: balance; }
 .section--navy .sec-head .en { color: var(--cyan-400); }
 .section--navy .sec-head .lead { color: rgba(255, 255, 255, 0.78); }
 .sec-head--center { text-align: center; }
@@ -496,20 +506,41 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 
 /* ---------- Page hero (lower pages) ---------- */
-.page-hero {
-  background: var(--bg-navy-grad);
-  color: #fff;
-  padding: calc(var(--header-h) + clamp(56px, 8vw, 96px)) 0 clamp(56px, 8vw, 96px);
-  position: relative;
-  overflow: hidden;
-}
-.page-hero .en { display: flex; gap: 12px; align-items: center; font: 700 13px/1.4 var(--font-en); letter-spacing: .15em; text-transform: uppercase; color: #9ae8ff; margin: 0 0 16px; }
-.page-hero .en::before { content: ""; width: 30px; height: 2px; background: currentColor; }
-.page-hero .jp { font-size: clamp(28px, 3.5vw, 44px); letter-spacing: .02em; word-break: auto-phrase; text-wrap: balance; }
-.page-hero .desc { margin: 18px 0 0; max-width: 42em; color: #f2f8ff; font-size: clamp(15px, 1.5vw, 16.5px); text-shadow: 0 1px 3px #09235377; }
-.page-hero:not(.post-hero) { padding: calc(var(--header-h) + clamp(36px, 4.7vw, 62px)) 0 clamp(36px, 4.7vw, 62px); }
+/* 3Dの画面。どのページでも、置き場所の静止画の上に同じ構図で重なる */
+.akari-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s; }
+.akari-canvas.is-on { opacity: 1; }
 
-/* Breadcrumb *//* Breadcrumb */
+/* 写真の幕。色の面が灯りの線と一緒に下りて、写真が現れる。
+   写真そのものは隠さない（隠している間は遅延読み込みが始まらず、出るのが遅れる）。
+   枠に data-veil。画面に入った印は inview.ts の is-wait / is-in */
+[data-veil] { position: relative; overflow: hidden; }
+:is(.is-wait[data-veil], .is-wait [data-veil])::before { content: ""; position: absolute; z-index: 3; inset: -3px 0 0; border-top: 3px solid #ffc766; background: #dde7f4; pointer-events: none; }
+:is(.is-wait.is-in[data-veil], .is-wait.is-in [data-veil])::before { transform: translateY(101%); transition: transform 1.15s cubic-bezier(.45, 0, .12, 1) var(--veil-wait, 0s); }
+:is(.is-wait.is-in[data-veil], .is-wait.is-in [data-veil]) img { animation: veil-settle 1.9s cubic-bezier(.16, .7, .2, 1) var(--veil-wait, 0s) backwards; }
+@keyframes veil-settle { from { transform: scale(1.14); } }
+
+/* ページの切り替わり。夜景だけは消えずに次のページの枠へ形を変えながら移り、文字はその上で入れ替わる */
+.is-sky { view-transition-name: sky; }
+.is-leaving .is-words { view-transition-name: words-out; }
+.is-arriving .is-words { view-transition-name: words-in; }
+:is(.is-leaving, .is-arriving) .site-header { view-transition-name: header; }
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: .3s ease both turn-out; }
+::view-transition-new(root) { animation: .5s ease both turn-in; }
+::view-transition-group(sky) { animation-duration: 1.05s; animation-timing-function: cubic-bezier(.35, 0, .1, 1); }
+::view-transition-old(sky) { display: none; }
+::view-transition-new(sky) { height: 100%; object-fit: cover; animation: none; }
+::view-transition-old(sky):only-child { display: block; animation: .5s ease both turn-out; }
+::view-transition-new(sky):only-child { animation: .5s ease both turn-in; }
+::view-transition-old(words-out) { animation: .2s ease both turn-out; }
+::view-transition-new(words-in) { animation: none; }
+::view-transition-group(header), ::view-transition-new(header) { animation: none; }
+::view-transition-old(header) { display: none; }
+@keyframes turn-out { to { opacity: 0; } }
+@keyframes turn-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* Breadcrumb */
 .crumbs { font-size: 12.5px; color: var(--muted); padding: 14px 0; letter-spacing: 0.04em; }
 .crumbs a:hover { color: var(--blue-500); }
 .crumbs .sep { margin: 0 8px; opacity: 0.5; }
@@ -578,17 +609,51 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .nav-fallback { font-size: 11px; }
 }
 
+/* 夜の場面の上では帯を暗いガラスに、ページの先頭と冒頭の映像では透明にする。白い場面では白い帯。
+   JSが動かないときは切り替えられないので、いつも白い帯のままにする */
+.logo-light { display: none; }
+@media (scripting: enabled) {
+  .site-header { transition: background-color .3s, box-shadow .3s; }
+  .site-header.is-night:not(.menu-open) { background: #07193ac2; box-shadow: inset 0 -1px #ffffff17; -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
+  /* 夜景の上に直接のるときは、上の端だけうっすら暗くして文字を読みやすくする */
+  .site-header::before { content: ""; position: absolute; inset: 0 0 -28px; z-index: -1; background: linear-gradient(#04102ab8, #04102a5c 52%, #04102a00); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .site-header.is-night.is-clear:not(.menu-open)::before { opacity: 1; }
+  .site-header.is-night.is-clear:not(.menu-open) { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .site-header.is-night:not(.menu-open) .inner { color: #fff; }
+  .site-header.is-night:not(.menu-open) .logo-dark { display: none; }
+  .site-header.is-night:not(.menu-open) .logo-light { display: block; }
+  .site-header.is-night.is-clear:not(.menu-open) .gnav a { text-shadow: 0 1px 10px #020a1ccc; }
+  .site-header.is-night:not(.menu-open) .gnav a:is(:hover, .is-current) { color: #ffd592; }
+  .site-header.is-night:not(.menu-open) .gnav a::after { background: var(--gold); }
+  .site-header.is-night:not(.menu-open) .header-guide { background: #0b1f4280; color: #fff; border-color: #ffffff80; }
+  .site-header.is-night:not(.menu-open) .header-guide:hover { background: #1c3a6c; }
+  .site-header.is-night:not(.menu-open) :focus-visible { outline-color: #ffd592; }
+}
+
 /* ---------- Footer ---------- */
 .site-footer { background: var(--navy-950); color: rgba(255, 255, 255, 0.82); padding: clamp(56px, 7vw, 88px) 0 34px; font-size: 14.5px; }
 .site-footer .top { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; padding-bottom: 44px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
-@media (max-width: 800px) { .site-footer .top { grid-template-columns: 1fr; } }
 .site-footer .brand img { height: 30px; margin-bottom: 18px; }
 .site-footer .addr { font-size: 13.5px; line-height: 2; color: #c7d4e7; }
 .site-footer h2 { font-family: var(--font-en); font-size: 12px; letter-spacing: 0.24em; color: var(--cyan-400); margin-bottom: 16px; font-weight: 700; }
 .site-footer li { margin-bottom: 10px; }
 .site-footer a { transition: color 0.2s; }
 .site-footer a:hover { color: #fff; }
+.site-footer h2 { margin-bottom: 12px; }
+@media (max-width: 800px) {
+  .site-footer { padding: 44px 0 26px; }
+  .site-footer .top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px 20px; padding-bottom: 26px; font-size: 13px; line-height: 1.6; }
+  .site-footer .brand { grid-column: 1 / -1; }
+  .site-footer .brand img { margin-bottom: 12px; }
+  .site-footer .addr { font-size: 13px; line-height: 1.85; }
+  .site-footer li { margin-bottom: 0; }
+  .site-footer li a { display: block; padding: 7px 0; }
+  .site-footer li .guide-link { display: flex; }
+  .site-footer .copy { padding-top: 18px; }
+}
 .site-footer .copy { padding-top: 26px; font-size: 12px; color: #adbcd5; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+/* 右下の「トップへ戻る」が文字に重ならないようにする */
+@media (min-width: 769px) and (max-width: 1290px) { .site-footer .copy { padding-right: 74px; } }
 
 /* ============================================================
    Motion & Tech layer
@@ -596,7 +661,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 /* Scroll progress bar */
 .scroll-progress {
-  position: fixed; top: 0; left: 0; height: 2px; width: 100%; transform: scaleX(0); transform-origin: left;
+  position: fixed; top: 0; left: 0; height: 2px; width: 100%; transform: translateX(-110%);
   background: var(--accent-grad); z-index: 200; border-radius: 0 3px 3px 0;
   box-shadow: 0 0 12px rgba(55, 200, 240, 0.55);
 }

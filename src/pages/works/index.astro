@@ -2,100 +2,118 @@
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import SectionHead from '../../components/SectionHead.astro';
+import ActionIcon from '../../components/ActionIcon.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import LogoWall from '../../components/LogoWall.astro';
-import Stats from '../../components/Stats.astro';
-import { INDUSTRIES } from '../../data/site';
+import Nums from '../../components/Nums.astro';
+import NaviCards from '../../components/NaviCards.astro';
+import { INDUSTRIES, SITE } from '../../data/site';
 
-const caseStudies = [
+// big は、事例の本文にある事実を大きく見せるための抜き書き。本文に無い数字は書かない
+const cases = [
   {
+    id: 'housemaker',
     title: 'ハウスメーカー / AIエージェント導入',
+    big: ['一人あたり月', '20', '時間以上を削減'],
     body: '業務エージェントの導入により、一人あたり月20時間以上の業務時間を削減。空いた時間をお客様対応と提案品質の向上に充て、社内のAI活用が一気に加速。',
     tags: ['AIエージェント', '月20時間以上削減'],
-    img: '/gen/case-housemaker.webp',
     imgAlt: 'ハウスメーカーのAIエージェント導入による業務削減のイメージ',
+    at: '50% 30%',
   },
   {
+    id: 'realestate',
     title: '不動産（従業員数十名規模）/ 全社員研修',
+    big: ['全社研修で約', '40', '名、2期目も継続'],
     body: 'Gemini for Google Workspaceの全社研修を約40名規模で実施。1年目の成果を受けて2期目の研修を継続受注。日常業務の文書作成・情報共有のスピードが大きく向上。',
     tags: ['生成AI研修', '2期目継続'],
-    img: '/gen/case-realestate.webp',
     imgAlt: '不動産会社の全社員向け生成AI研修のイメージ',
+    at: '50% 60%',
   },
   {
+    id: 'electric',
     title: '電気設備工事（12名受講）/ 集中育成',
+    big: ['全6回・12時間で', '12', '名を育成'],
     body: 'Gemini for Google Workspaceのマスターハンズオン講座を全6回・12時間で実施。現場部門の中核メンバーを集中的に育成。研修後には継続のご依頼もいただいた。',
     tags: ['生成AI研修', '全6回・12時間'],
-    img: '/gen/case-electric.webp',
     imgAlt: '電気設備工事会社の現場メンバー向け生成AIハンズオン研修のイメージ',
+    at: '50% 34%',
   },
   {
+    id: 'logistics',
     title: '運輸・物流 / AIエージェント導入',
+    big: ['倉庫業務の', 'DX', '基盤を構築'],
     body: '倉庫業務のDX基盤構築をAIエージェント技術で支援。倉庫業務の手順を整理し、システムの構築から運用までを支援。',
     tags: ['AIエージェント', 'DX基盤'],
-    img: '/gen/case-logistics.webp',
     imgAlt: '運輸・物流企業の倉庫DX基盤構築を支援するAIエージェント導入のイメージ',
+    at: '50% 40%',
   },
   {
+    id: 'dental',
     title: '医療・歯科 / 少人数ハンズオン',
+    big: ['診療と両立できる', '6', '回の研修'],
     body: 'Gemini研修を全6回で実施。診療業務と両立できる回数設計で、書類作成や患者対応文書の効率化を実現。院内の複数スタッフがAIを日常的に使える状態に。',
     tags: ['生成AI研修', '業種特化'],
-    img: '/gen/case-dental.webp',
     imgAlt: '医療・歯科医院のスタッフ向け少人数制生成AIハンズオン研修のイメージ',
+    at: '50% 50%',
   },
-];
+].map((c) => ({ ...c, agent: c.tags.includes('AIエージェント') }));
+
+const casesLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'WizTryの生成AI研修・AIエージェント導入の支援事例',
+  numberOfItems: cases.length,
+  itemListElement: cases.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.title, url: `${SITE.domain}/works/#case-${c.id}`, description: c.body })),
+};
 ---
 
 <Base
   fullTitle="熊本のAI研修・業務自動化の導入事例｜WizTry株式会社"
   description="熊本を中心に累計100社超え（2026年11月時点）。不動産・建設・製造・物流・メディア・医療など幅広い業種の生成AI研修・AIエージェント導入実績をご紹介します。"
   onDark={true}
+  ogImage="/og/works.jpg"
 >
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(casesLd)} />
   <PageHero
     en="WORKS"
     jp="導入実績"
     desc="業種・業界を問わず、熊本を中心に2026年11月までに累計100社を超える企業のAI活用を支援してきました。"
-    bg="/gen/ph-works.webp"
+    view="works"
   />
 
-  <!-- 3-2 数字 -->
-  <section class="section section--tight">
-    <div class="container">
-      <Stats />
-    </div>
-  </section>
+  <Nums />
 
-  <!-- 3-5 事例 -->
+  <!-- 事例。大きなカードが、めくるたびに前の1枚へ重なる -->
   <section class="section section--alt" id="cases">
     <div class="container">
       <SectionHead en="CASE STUDY" title="支援事例" />
-      <div class="grid grid--2">
-        {
-          caseStudies.map((c, i) => (
-            <div class:list={['card', 'tilt', 'case-card', 'reveal', `reveal-d${(i % 4) + 1}`]}>
-              <div class="zoom-media">
-                <img src={c.img} alt={c.imgAlt} loading="lazy" decoding="async" />
-              </div>
-              <div class="case-card-body">
+      <ul class="stack" style={`--n:${cases.length}`}>
+        {cases.map((c, i) => (
+          <li id={`case-${c.id}`} style={`--i:${i}`}>
+            <article class="file">
+              <div class="pic"><img src={`/gen/case-${c.id}.webp`} srcset={`/gen/case-${c.id}-s.webp 760w, /gen/case-${c.id}.webp 1200w`} sizes="(max-width: 1000px) 84vw, 800px" alt={c.imgAlt} style={`object-position:${c.at}`} loading="lazy" decoding="async" /></div>
+              <div class="body">
                 <h3>{c.title}</h3>
+                <p class="big" aria-hidden="true"><span>{c.big[0]}</span><b class:list={{ long: c.big[1].length > 2 }}>{c.big[1]}</b><span>{c.big[2]}</span></p>
                 <p>{c.body}</p>
-                <div class="case-card__tags">
-                  {c.tags.map((tag) => <span class="case-tag">{tag}</span>)}
+                <div class="tags">{c.tags.map((tag) => <span>{tag}</span>)}</div>
+                <div class="go">
+                  {c.agent
+                    ? <a href="/kumamoto-ai-agent/#flow">AI導入支援の進め方を見る<ActionIcon name="arrow" /></a>
+                    : <a href="/kumamoto-ai-training/#courses">研修コースを見る<ActionIcon name="arrow" /></a>}
                 </div>
-                {c.tags.includes('AIエージェント')
-                  ? <a class="case-link" href="/kumamoto-ai-agent/#flow">AI導入支援の進め方を見る →</a>
-                  : <a class="case-link" href="/kumamoto-ai-training/#courses">研修コースを見る →</a>}
               </div>
-            </div>
-          ))
-        }
-      </div>
+            </article>
+          </li>
+        ))}
+      </ul>
       <p class="note text-center mt-40">※画像はイメージです。掲載した成果は個別の事例で、効果は業務内容や利用状況によって変わります。</p>
+      <div class="ask"><p>近い仕事でお困りですか？</p><a href="#start" class="btn btn--primary btn--lg" data-cta="works-cases"><ActionIcon name="mail" />相談文をつくる</a></div>
     </div>
   </section>
 
-  <!-- 3-3 導入企業ロゴ -->
-  <section class="section section--alt" id="clients">
+  <!-- 導入企業ロゴ -->
+  <section class="section" id="clients">
     <div class="container">
       <SectionHead en="CLIENTS" title="研修・導入支援先（一部・敬称略）" />
       <LogoWall mode="grid" />
@@ -103,22 +121,17 @@ const caseStudies = [
     </div>
   </section>
 
-  <!-- 3-4 支援業種 -->
-  <section class="section">
+  <!-- 満足度。本物の会場写真に、数字を重ねる -->
+  <section class="voice" data-night>
+    <div class="hall"><img src="/photos/hero-seminar.webp" srcset="/photos/hero-seminar-sm.webp 900w, /photos/hero-seminar.webp 1800w" sizes="100vw" width="1800" height="1350" alt="対面ハンズオン形式の生成AI研修会場で、受講者と講師が机を囲んで学ぶ様子" loading="lazy" decoding="async" /></div>
     <div class="container">
-      <SectionHead en="INDUSTRIES" title="幅広い業種での支援実績" />
-      <ul class="industry-cloud reveal">
-        {INDUSTRIES.map((industry) => <li class="industry-pill">{industry}</li>)}
-      </ul>
-    </div>
-  </section>
-
-  <!-- 3-6 声・満足度 -->
-  <section class="section section--navy">
-    <div class="container sec-ghost" data-ghost="VOICE">
       <SectionHead en="VOICE" title="満足度4.8の理由" />
-      <div class="voice-grid">
-        <div class="voice-copy reveal reveal-d1">
+      <div class="why">
+        <figure class="score" data-in>
+          <svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="100" /><circle class="fill" cx="110" cy="110" r="100" pathLength="100" /></svg>
+          <figcaption><b data-count>4.8</b><span>（5点満点）</span></figcaption>
+        </figure>
+        <div class="copy">
           <p>
             研修後アンケートでいただく満足度は、平均4.8（5点満点）。数字そのものだけでなく、その先の現場での行動につながっているかどうかを大切にしています。
           </p>
@@ -126,142 +139,141 @@ const caseStudies = [
             2期目の研修へのご継続など、リピートでご発注をいただく企業様が多いことも、大きな特徴です。受講企業の現場で成果が出ることを最優先にした研修設計が、継続のご依頼という結果につながっていると考えています。
           </p>
           <p>
-            満足度の背景にあるのは、講師がすぐ隣で一緒に手を動かす対面ハンズオンです。オンライン教材を見るだけでは変わらない現場も、その場でつまずきを解消しながら進めることで、着実に「使える」状態まで引き上げられます。
+            満足度の背景にあるのは、講師がすぐ隣で支え、受講者が自分の手を動かす対面の実習です。オンライン教材を見るだけでは変わらない現場も、その場でつまずきを解消しながら進めることで、着実に「使える」状態まで引き上げられます。
           </p>
-        </div>
-        <div class="voice-photo glass tilt reveal reveal-d2">
-          <div class="zoom-media">
-            <img
-              src="/photos/hero-seminar.webp"
-              alt="対面ハンズオン形式の生成AI研修会場で、受講者と講師が机を囲んで学ぶ様子"
-              loading="lazy" decoding="async"
-            />
-          </div>
         </div>
       </div>
     </div>
+    <!-- 支援業種。ひとつずつ灯りがともる -->
+    <div class="container fields">
+      <SectionHead en="INDUSTRIES" title="幅広い業種での支援実績" />
+      <ul data-in>
+        {INDUSTRIES.map((industry, i) => <li style={`--i:${i}`}><i aria-hidden="true"></i>{industry}</li>)}
+      </ul>
+    </div>
   </section>
 
-  <!-- 3-5 自社プロジェクト -->
+  <!-- 自社プロジェクト -->
   <section class="section section--alt">
     <div class="container">
-      <SectionHead en="PROJECTS" title="自社プロジェクト（熊本地震の情報支援）" lead="クライアント案件とは別に、当社自身がAIエージェントで運営しているWebアプリです。無人運用の実物として、導入支援のご相談時にそのままお見せしています。" />
-      <div class="grid grid--2">
-        <a href="/projects/kumamoto-shien-navi/" class="card card--pad tilt reveal">
-          <h3>くまもと被災者支援ナビ</h3>
-          <p>発災翌日に公開。県・21市町村・国の公式発表だけを地図と手順に。公開後51日間で累計22万回以上のページ表示（2026年9月17日時点）。八代市・熊本県・防災科研の公式ページからリンク、テレビ2局・ラジオ・時事通信・生活情報メディアで紹介。</p>
-        </a>
-        <a href="/projects/kumamoto-ouen-navi/" class="card card--pad tilt reveal reveal-d1">
-          <h3>くまもと応援ナビ</h3>
-          <p>熊本を応援したい全国の方へ、きょうできる応援を出典つきで。熊本ふっこう応援割の販売開始日に1日6万回、公開26日で累計24万回。宿の直接予約の告知123軒、割引150件。熊本リビング新聞社「リビング熊本」が連携メディア。</p>
-        </a>
-      </div>
-      <div class="text-center mt-40"><a href="/projects/" class="btn btn--ghost">自社プロジェクトの詳細を見る <span class="arrow">→</span></a></div>
+      <SectionHead en="PROJECTS" title="自社プロジェクト（熊本地震の情報支援）" lead="クライアント案件とは別に、当社自身がAIエージェントで運営しているWebアプリです。AIが集め、人が確かめて出す仕組みの実物として、導入支援のご相談時にそのままお見せしています。" />
+      <NaviCards
+        shien={{ title: 'くまもと被災者支援ナビ', text: '発災翌日に公開。県・21市町村・国の公式発表だけを地図と手順に。公開後51日間で累計22万回以上のページ表示（2026年9月17日時点）。八代市・熊本県・防災科研の公式ページからリンク、テレビ2局・ラジオ・時事通信・生活情報メディアで紹介。' }}
+        ouen={{ title: 'くまもと応援ナビ', text: '熊本を応援したい全国の方へ、きょうできる応援を出典つきで。熊本ふっこう応援割の販売開始日に1日6万回、公開26日で累計24万回。宿の直接予約の告知123軒、割引150件。熊本リビング新聞社「リビング熊本」が連携メディア。' }}
+      />
+      <div class="text-center mt-40"><a href="/projects/" class="btn btn--ghost btn--lg">自社プロジェクトの詳細を見る<ActionIcon name="arrow" /></a></div>
     </div>
   </section>
 
   <CtaBand />
 </Base>
 
+<script>
+  import { inview } from '../../scripts/inview';
+  import { countUp } from '../../scripts/countup';
+  document.addEventListener('astro:page-load', () => {
+    const el = document.querySelector<HTMLElement>('.voice');
+    inview(el); countUp(el);
+  });
+</script>
+
 <style>
-  .case-link { display:inline-block; font-weight:700; margin-top:18px; color:#174bb9; font-size:14px; }
-  .case-link:hover { text-decoration:underline; }
-  .industry-cloud {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-  }
-  .industry-pill {
-    background: #fff;
-    border: 1.5px solid var(--line);
-    border-radius: 999px;
-    padding: 12px 26px;
-    font-size: 14.5px;
-    font-weight: 700;
-    color: var(--ink);
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-  }
-  .industry-pill:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-sm);
-    border-color: var(--blue-500);
-    color: var(--blue-500);
+  /* 事例 */
+  .stack { --edge: calc(var(--header-h) + 18px); display: grid; gap: 28px; margin: 0; padding: 0; list-style: none; }
+  .file { position: relative; isolation: isolate; display: grid; align-items: end; overflow: hidden; height: clamp(440px, 100svh - var(--header-h) - 130px, 620px); border-radius: 30px; background: #07162f; color: #fff; box-shadow: 0 -18px 50px -30px #07162f99; }
+  .file::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #07162f 30%, #07162fe8 44%, #07162f33 70%, #07162f00); }
+  .file::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #ffffff1c; pointer-events: none; }
+  .pic { position: absolute; inset: 0 0 0 auto; z-index: -2; width: 70%; overflow: hidden; }
+  .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .body { width: min(54%, 600px); padding: clamp(26px, 3.4vw, 48px); }
+  .body h3 { font-size: clamp(16px, 1.35vw, 19px); font-weight: 700; line-height: 1.6; color: #dfeaff; }
+  .big { margin: 12px 0 16px; font-size: clamp(20px, 2.1vw, 30px); font-weight: 800; line-height: 1.2; white-space: nowrap; }
+  .big span:first-child { display: block; }
+  .big b { margin-right: .05em; color: #ffc766; font: 800 clamp(96px, 11.4vw, 164px)/.92 var(--font-en); letter-spacing: -.055em; }
+  .big b.long { font-size: clamp(78px, 9vw, 130px); font-family: var(--font-en), var(--font-sans, sans-serif); }
+  .body > p:not(.big) { max-width: 33em; margin: 0; font-size: 15.5px; line-height: 1.9; color: #dce7f7; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .tags span { padding: 4px 14px; border-radius: 99px; background: #ffffff21; color: #dcebff; font-size: 13px; font-weight: 700; }
+  .go { margin-top: 16px; }
+  .go a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: #ffd592; font-size: 15.5px; font-weight: 700; }
+  .go a:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .go :global(svg) { width: 18px; transition: translate .3s; }
+  .go a:hover :global(svg) { translate: 5px; }
+  .ask { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px 26px; margin-top: clamp(26px, 3vw, 42px); }
+  .ask p { margin: 0; font-size: 18px; font-weight: 800; }
+  .ask .btn { gap: 10px; }
+  .ask .btn :global(svg) { width: 20px; }
+  @media (min-width: 1001px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+    .stack li { position: sticky; top: calc(var(--edge) + var(--i) * 13px); }
+    @supports (animation-timeline: view()) {
+      .stack { view-timeline: --stack block; }
+      /* 次の1枚がかぶさるにつれて、前の1枚が少し奥へ下がる */
+      .file { transform-origin: 50% 0; animation: back linear forwards; animation-timeline: --stack; animation-range: exit-crossing calc(var(--i) / var(--n) * 100%) exit-crossing calc((var(--i) + 1) / var(--n) * 100%); }
+      .stack li:last-child .file { animation: none; }
+      @keyframes back { to { transform: scale(calc(1 - (var(--n) - 1 - var(--i)) * .022)); filter: brightness(.62); } }
+      .pic img { scale: 1.12; animation: works-drift linear both; animation-timeline: view(); }
+      @keyframes works-drift { from { translate: 0 -4%; } to { translate: 0 4%; } }
+    }
   }
 
-  .case-card {
-    overflow: hidden;
-  }
-  .case-card .zoom-media img {
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    width: 100%;
-  }
-  .case-card-body {
-    padding: clamp(24px, 3vw, 40px);
-  }
-  .case-card h3 {
-    font-size: 18.5px;
-    margin-bottom: 12px;
-  }
-  .case-card p {
-    color: var(--ink-soft);
-    font-size: 15px;
-    margin-bottom: 18px;
-  }
-  .case-card__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .case-tag {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--blue-500);
-    background: rgba(47, 107, 255, 0.09);
-    border-radius: 999px;
-    padding: 5px 14px;
-  }
+  /* 満足度と業種 */
+  .voice { position: relative; isolation: isolate; overflow: hidden; background: #07162f; color: #fff; }
+  .voice h2 { color: #fff; }
+  .voice :global(.en) { color: #a5e4ff; }
+  .hall { position: absolute; inset: 0 0 auto; z-index: -1; height: clamp(420px, 60vw, 960px); overflow: hidden; }
+  .hall img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 92%; }
+  .hall::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#07162fe0 0, #07162f66 30%, #07162f33 52%, #07162fd9 82%, #07162f); }
+  .voice > .container:not(.fields) { padding-top: clamp(64px, 7vw, 108px); }
+  .why { margin-top: clamp(120px, 16vw, 270px); display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: center; gap: clamp(30px, 5vw, 84px); padding: clamp(24px, 3.4vw, 50px); border-radius: 30px; background: #0a1c3ed1; box-shadow: inset 0 0 0 1px #ffffff26; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  .score { position: relative; display: grid; place-items: center; margin: 0; aspect-ratio: 1; }
+  .score svg { position: absolute; inset: 0; rotate: -90deg; }
+  .score circle { fill: none; stroke: #ffffff24; stroke-width: 9; }
+  .score .fill { stroke: #ffb84d; stroke-linecap: round; stroke-dasharray: 96 100; filter: drop-shadow(0 0 7px #ffab33a6); }
+  .score:global(.is-wait) .fill { stroke-dasharray: 0 100; }
+  .score:global(.is-wait.is-in) .fill { stroke-dasharray: 96 100; transition: stroke-dasharray 1.9s cubic-bezier(.3, .1, .1, 1); }
+  .score figcaption { text-align: center; }
+  .score b { display: block; font: 800 clamp(84px, 9vw, 126px)/1 var(--font-en); letter-spacing: -.05em; }
+  .score span { font-size: 15px; font-weight: 700; color: #ffd592; }
+  .copy p { margin: 0; color: #e3ecf9; font-size: 16px; line-height: 2; }
+  .copy p + p { margin-top: 14px; padding-top: 14px; border-top: 1px solid #ffffff21; }
+  .fields { padding-block: clamp(56px, 7vw, 104px); }
+  .fields ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; overflow: hidden; border-radius: 22px; background: #ffffff21; list-style: none; box-shadow: 0 0 0 1px #ffffff21; }
+  .fields li { display: flex; align-items: center; gap: 13px; min-height: 76px; padding: 12px 22px; background: #0a1e44; font-size: 16.5px; font-weight: 700; transition: background .4s; }
+  .fields i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ffc766; box-shadow: 0 0 14px 3px #ffab3399; }
+  .fields ul:global(.is-wait) i { background: #ffffff33; box-shadow: none; }
+  .fields ul:global(.is-wait) li { color: #8fa3c4; }
+  .fields ul:global(.is-wait.is-in) i { background: #ffc766; box-shadow: 0 0 14px 3px #ffab3399; transition: background .5s calc(var(--i) * .11s), box-shadow .5s calc(var(--i) * .11s); }
+  .fields ul:global(.is-wait.is-in) li { color: #fff; transition: color .5s calc(var(--i) * .11s); }
+  .fields li:hover { background: #12305f; }
 
-  .voice-grid {
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: clamp(28px, 4vw, 56px);
-    align-items: center;
+  .btn--ghost { gap: 10px; }
+  .btn--ghost :global(svg) { width: 18px; }
+
+  @media (max-width: 1000px) {
+    .stack { grid-template-columns: repeat(5, min(84%, 400px)); gap: 14px; margin-inline: calc(50% - 50vw); padding: 4px max(20px, 50vw - 50%) 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(20px, 50vw - 50%); scrollbar-width: none; }
+    .stack li { display: grid; scroll-snap-align: start; }
+    .file { grid-template-rows: auto 1fr; align-items: start; height: auto; border-radius: 24px; }
+    .file::before { background: linear-gradient(#07162f00 90px, #07162f 236px); }
+    .pic { inset: 0 0 auto; width: 100%; height: 240px; }
+    .body { width: auto; padding: 158px 22px 20px; }
+    .body h3 { font-size: 15.5px; }
+    .big { margin: 6px 0 12px; font-size: 20px; }
+    .big b { font-size: 88px; }
+    .big b.long { font-size: 74px; }
+    .body > p:not(.big) { font-size: 14.5px; line-height: 1.8; }
+    .go { margin-top: 8px; }
   }
-  .voice-copy {
-    max-width: 680px;
-  }
-  .voice-copy p {
-    color: rgba(255, 255, 255, 0.86);
-    font-size: 16px;
-  }
-  .voice-copy p:last-child {
-    margin-bottom: 0;
-  }
-  .voice-photo {
-    padding: 12px;
-    overflow: hidden;
-  }
-  .voice-photo .zoom-media {
-    border-radius: calc(var(--radius) - 6px);
-    overflow: hidden;
-  }
-  .voice-photo .zoom-media img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-  }
-  @media (max-width: 800px) {
-    .voice-grid {
-      grid-template-columns: 1fr;
-    }
-    .voice-photo {
-      order: -1;
-    }
-    .voice-photo .zoom-media img {
-      aspect-ratio: 16 / 10;
-    }
+  @media (max-width: 760px) {
+    .hall { height: 430px; }
+    .why { margin-top: 128px; }
+    .why { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 22px 20px; border-radius: 24px; }
+    .score { width: 178px; margin-inline: auto; }
+    .score b { font-size: 70px; }
+    .score span { font-size: 13px; }
+    .copy p { font-size: 15px; line-height: 1.9; }
+    .fields ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fields li { min-height: 60px; padding: 8px 14px; gap: 10px; font-size: 14.5px; line-height: 1.5; }
+    .btn--lg { width: 100%; padding-inline: 16px; }
+    .ask { flex-direction: column; }
   }
 </style>

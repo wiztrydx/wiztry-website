@@ -1,0 +1,92 @@
+---
+// 代表のあゆみ。山道のような1本の線を、ページを送るほど金色に灯していく（CSSだけで動く）。
+// 広い画面では左下から右上へ登る道、狭い画面では縦の道。動きを減らす設定・古いブラウザ・印刷では、灯りきった姿で見せる。
+import SectionHead from '../SectionHead.astro';
+const steps = [
+  { year: '1991', title: '福岡県糸島市生まれ', y: 318 },
+  { title: '九州大学大学院 修了', text: '遺伝子工学を専攻。大学院時代には国際学会での発表も経験。', y: 278 },
+  { title: 'KMバイオロジクス<wbr>株式会社 入社', text: 'ワクチン製造に関わる技術職として約6年間従事。', y: 238 },
+  { year: '2021', title: '30歳で独立', text: '映像制作・SNS運用支援の事業を立ち上げ、企画から制作・運用までを一人で担う。', y: 256 },
+  { year: '2023', title: 'WizTry株式会社 設立', text: '生成AIとの出会いを機に事業を転換。企業向けAI研修・AI導入支援事業を開始。', y: 142 },
+  { year: '現在', title: '熊本から、企業のAI活用を支援', text: '2026年11月までに累計100社を超える企業を支援。2025年度の研修・セミナーの登壇は年間300回以上。', y: 34 },
+];
+// 点と点のあいだは、着くところで一度ゆるやかになる道にする。最後は右上の先へ続く
+const at = steps.map((s, i) => [i * 200 + 10, s.y]);
+const path = at.slice(1).reduce((d, [x, y], i) => `${d} C${at[i][0] + 92} ${at[i][1]} ${x - 92} ${y} ${x} ${y}`, `M${at[0].join(' ')}`) + ' C1080 34 1130 6 1200 -34';
+---
+<section class="section trail" id="ceo" data-night>
+  <div class="container">
+    <SectionHead en="PROFILE" title="代表プロフィール" lead="ワクチン製造の現場からキャリアを始め、独立・事業転換を経てWizTryを創業。自らの挑戦の経験が、この会社の原点です。" />
+    <div class="way">
+      {['base', 'lit'].map((c) => <svg class={c} viewBox="0 0 1200 340" preserveAspectRatio="none" aria-hidden="true"><path d={path} /></svg>)}
+      <ol>
+        {steps.map((s, i) => (
+          <li style={`--i:${i};--y:${s.y}px`}>
+            <div>
+              {s.year && <span class="year">{s.year}</span>}
+              <h3 set:html={s.title} />
+              {s.text && <p>{s.text}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .trail { overflow: clip; background: radial-gradient(60% 80% at 92% 0, #ffb04a4d, #ff9a3c1c 42%, #ff9a3c00 72%), linear-gradient(168deg, #07162f, #0c2a5c 58%, #16458a); color: #fff; }
+  .trail :global(.sec-head .en) { color: #ffd592; }
+  .trail :global(.sec-head .lead) { color: #dbe7f8; }
+  .way { position: relative; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { position: relative; }
+  li::before { content: ""; position: absolute; z-index: 1; width: 20px; height: 20px; border-radius: 50%; background: #ffc766; box-shadow: 0 0 0 6px #ffc7663d, 0 0 26px 6px #ffb84d8c; }
+  .year { display: block; font: 800 clamp(24px, 2.3vw, 32px)/1.2 var(--font-en); letter-spacing: -.01em; color: #ffd592; }
+  h3 { font-size: 17px; font-weight: 700; line-height: 1.6; }
+  .year + h3 { margin-top: 4px; }
+  li p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.85; color: #dbe7f8; }
+
+  @media (min-width: 1001px) {
+    /* 見出しは左上に置き、道はその下から右上へ登る */
+    .trail :global(.sec-head) { width: 47%; margin: 0; }
+    .way { margin-top: -186px; }
+    svg { position: absolute; inset: 0 0 auto; width: 100%; height: 340px; overflow: visible; fill: none; }
+    path { vector-effect: non-scaling-stroke; }
+    .base { stroke: #ffffff47; stroke-width: 2px; }
+    .lit { stroke: #ffc766; stroke-width: 3.5px; filter: drop-shadow(0 0 9px #ffb84dd9); }
+    ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    li { padding: calc(var(--y) + 30px) 18px 0 0; }
+    h3 { font-size: clamp(14.5px, 1.18vw, 17px); }
+    li::before { left: 0; top: calc(var(--y) - 10px); }
+    li:last-child::before { width: 26px; height: 26px; margin: -3px; background: #fff3dc; box-shadow: 0 0 0 9px #ffc76652, 0 0 60px 22px #ffb84d80; }
+  }
+  @media (max-width: 1000px) {
+    svg { display: none; }
+    li { padding: 0 0 30px 46px; }
+    li:last-child { padding-bottom: 0; }
+    li::before { left: 0; top: 7px; }
+    li:not(:last-child)::after { content: ""; position: absolute; left: 8.5px; top: 30px; bottom: -4px; width: 3px; border-radius: 3px; background: #ffc766; }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media screen and (min-width: 1001px) and (prefers-reduced-motion: no-preference) {
+      .way { view-timeline: --way block; }
+      .lit { animation: walk linear both; animation-range: cover 16% cover 40%; }
+      li::before, li > div { animation: shine linear both; animation-range: cover calc(15% + var(--i) * 4.1%) cover calc(19.5% + var(--i) * 4.1%); }
+      li > div { animation-name: trail-come; }
+      /* 縮める処理が animation と1行にまとめて壊すため、時間の軸は別の行で指定する */
+      .lit, li::before, li > div { animation-timeline: --way; }
+      @keyframes walk { from { clip-path: inset(-60px 100% -60px -20px); } to { clip-path: inset(-60px -20px -60px -20px); } }
+      @keyframes trail-come { from { opacity: 0; translate: 0 22px; } }
+    }
+    @media screen and (max-width: 1000px) and (prefers-reduced-motion: no-preference) {
+      li { view-timeline: --step block; }
+      li::before { animation: shine linear both; animation-range: entry 40% entry 110%; }
+      li:not(:last-child)::after { transform-origin: top; animation: down linear both; animation-range: entry 90% cover 62%; }
+      li::before, li:not(:last-child)::after { animation-timeline: --step; }
+      @keyframes down { from { scale: 1 0; } }
+    }
+    @keyframes shine { from { background: #1b3f76; box-shadow: 0 0 0 0 #ffc76600, 0 0 0 0 #ffb84d00; scale: .7; } }
+  }
+</style>

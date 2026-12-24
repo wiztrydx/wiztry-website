@@ -1,0 +1,73 @@
+---
+// 掲載・登壇・お知らせの一覧。左から、日付・媒体（または区分）・題名
+import ActionIcon from './ActionIcon.astro';
+import type { NewsItem } from '../data/site';
+interface Props { items: NewsItem[]; /** 媒体名の代わりに区分を出す */ byCategory?: boolean; fallback?: string; /** スマホで最初に見せる件数。残りはボタンで開く */ first?: number }
+const { items, byCategory = false, fallback, first = 99 } = Astro.props;
+const who = (m: NewsItem) => (byCategory ? m.category : m.outlet ?? fallback ?? m.category);
+// 札の列は、いちばん長い札の幅に合わせる
+const wide = Math.max(...items.map((m) => who(m).length)) * 13 + 30;
+const rest = items.length - first;
+---
+<ul class="rows" style={`--who:${wide}px`} data-first={rest > 1 ? first : undefined}>
+  {items.map((m, i) => {
+    const href = m.url ?? m.href, Tag = href ? 'a' : 'div';
+    return (
+      <li class={rest > 1 && i >= first ? 'later' : undefined}>
+        <Tag class="row" href={href} target={m.url ? '_blank' : undefined} rel={m.url ? 'noopener' : undefined}>
+          <time datetime={m.date}>{m.date.replaceAll('-', '.')}</time>
+          <span class="who">{who(m)}</span>
+          <span class="what" data-ph>{m.title}</span>
+          {href && <ActionIcon name={m.url ? 'external' : 'arrow'} />}
+        </Tag>
+      </li>
+    );
+  })}
+</ul>
+{rest > 1 && <button type="button" class="more" hidden>残り{rest}件を見る<ActionIcon name="chevron" /></button>}
+
+<script>
+  // スマホでは新しいものだけを先に見せ、残りはその場で開く。JavaScriptが無いときは初めから全部を出す
+  document.addEventListener('astro:page-load', () => {
+    if (!matchMedia('(max-width: 760px)').matches) return;
+    document.querySelectorAll<HTMLElement>('.rows[data-first]').forEach((list) => {
+      const more = list.nextElementSibling as HTMLButtonElement | null;
+      if (!more || !more.hidden || list.classList.contains('is-open')) return;
+      list.classList.add('is-short'); more.hidden = false;
+      more.addEventListener('click', () => {
+        const next = list.querySelector<HTMLElement>('.later');
+        list.classList.replace('is-short', 'is-open'); more.hidden = true;
+        const to = next?.querySelector<HTMLElement>('.row'); if (to) { to.tabIndex = to.tabIndex < 0 ? -1 : to.tabIndex; to.focus({ preventScroll: true }); }
+      }, { once: true });
+    });
+  });
+</script>
+
+<style>
+  .rows { margin: 0; padding: 0; border-bottom: 1px solid #d5dfec; list-style: none; }
+  .row { position: relative; display: grid; grid-template-columns: 92px minmax(0, var(--who)) minmax(0, 1fr) 20px; align-items: center; gap: 22px; padding: 17px 16px; border-top: 1px solid #d5dfec; color: var(--ink); transition: background .25s; }
+  .row::before { content: ""; position: absolute; inset: 12px auto 12px 0; width: 4px; border-radius: 4px; background: #ffb84d; scale: 1 0; transition: scale .3s cubic-bezier(.2, .8, .2, 1); }
+  time { font: 600 14px/1.6 var(--font-en); color: #51647f; }
+  .who { justify-self: start; padding: 4px 13px; border-radius: 99px; background: #e4edfb; color: #123f8f; font-size: 12.5px; font-weight: 700; line-height: 1.5; }
+  .what { font-size: 15.5px; font-weight: 600; line-height: 1.75; }
+  .row :global(svg) { width: 18px; color: var(--blue-500); transition: translate .3s; }
+  .rows:global(.is-short) .later { display: none; }
+  .rows:global(.is-open) .later { animation: rows-in .5s both cubic-bezier(.2, .75, .2, 1); }
+  @keyframes rows-in { from { opacity: 0; translate: 0 18px; } }
+  .more:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; margin-top: 14px; border: 1.5px solid #b9c9e0; border-radius: 14px; background: #fff; color: #123f8f; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .more :global(svg) { width: 17px; }
+  @media (prefers-reduced-motion: reduce) { .rows:global(.is-open) .later { animation: none; } }
+  @media (hover: hover) {
+    a.row:hover { background: #eef4fd; }
+    a.row:hover::before { scale: 1; }
+    a.row:hover .what { color: var(--blue-500); }
+    a.row:hover :global(svg) { translate: 3px; }
+  }
+  @media (max-width: 760px) {
+    .row { grid-template-columns: auto minmax(0, 1fr) 18px; gap: 6px 12px; padding: 14px 2px; }
+    .what { grid-column: 1 / 3; font-size: 15px; line-height: 1.7; }
+    .row :global(svg) { grid-area: 2 / 3; align-self: center; width: 17px; }
+    time { font-size: 13.5px; }
+    .who { font-size: 12px; padding: 3px 11px; }
+  }
+</style>

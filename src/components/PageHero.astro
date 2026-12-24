@@ -1,23 +1,51 @@
 ---
-
-
+// 下層ページの見出し。どのページも同じ熊本の夜景の中にあり、ページごとに見晴らし場所が変わる
+import SkyField from './SkyField.astro';
+import SkySpot from './SkySpot.astro';
+const SPOTS = {
+  about: '有明海の上空から見た熊本市', service: '阿蘇の上空から見た熊本市と雲仙', works: '八代海の上空から見た熊本市', media: '阿蘇の夜明け',
+  blog: '天草の上空から見た熊本', projects: '上空から見た熊本県と九州新幹線', city: '熊本市の上空', north: '有明海の上空から見た熊本市と阿蘇',
+};
 interface Props {
   en: string;
   jp: string;
   desc?: string;
-  /** /gen/ph-*.webp などの背景画像パス */
-  bg?: string;
+  view?: keyof typeof SPOTS;
 }
-const { en, jp, desc, bg } = Astro.props;
-const bgStyle = bg
-  ? `background: linear-gradient(100deg, rgba(5,13,30,0.92) 0%, rgba(10,22,48,0.8) 52%, rgba(10,22,48,0.38) 100%), url('${bg}') center / cover no-repeat, var(--bg-navy-grad);`
-  : '';
+const { en, jp, desc, view = 'about' } = Astro.props;
 ---
 
-<section class="page-hero" style={bgStyle}>
-  <div class="container">
+<section class="page-hero" data-night>
+  <SkyField view={view} />
+  <div class="container copy" data-words>
     <p class="en">{en}</p>
     <h1 class="jp">{jp}</h1>
     {desc && <p class="desc">{desc}</p>}
   </div>
+  <div class="container foot"><SkySpot place={SPOTS[view]} /></div>
 </section>
+
+<style>
+  .page-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: clamp(430px, 62svh, 620px); overflow: hidden; padding-top: var(--header-h); background: #07162f; color: #fff; }
+  .copy, .foot { width: 100%; }
+  .copy { margin-block: auto; padding-block: 34px 20px; }
+  .en { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; font: 600 13px/1.6 var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: #a5e4ff; }
+  .en::before { content: ""; width: 34px; height: 2px; border-radius: 2px; background: var(--gold); }
+  .jp { font-size: clamp(33px, 4.7vw, 64px); font-weight: 800; letter-spacing: .02em; line-height: 1.32; text-shadow: 0 2px 28px #04102ab3; }
+  .desc { max-width: 35em; margin: 20px 0 0; color: #f0f6ff; font-size: clamp(15px, 1.25vw, 17.5px); line-height: 1.95; text-shadow: 0 1px 14px #04102a; }
+  .foot { padding-bottom: 20px; }
+  /* ページを開いたとき、見出しが下から順に現れる */
+  @media (prefers-reduced-motion: no-preference) {
+    .copy > * { animation: head-rise .95s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .copy > .jp { animation-delay: .07s; }
+    .copy > .desc { animation-delay: .16s; }
+    @keyframes head-rise { from { transform: translateY(26px); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(-12% -6%); } }
+  }
+  @media (max-width: 600px) {
+    .page-hero { min-height: clamp(430px, 64svh, 560px); }
+    .copy { margin-block: 0 auto; padding-block: 34px 70px; }
+    .en { margin-bottom: 10px; font-size: 12px; }
+    .desc { margin-top: 14px; font-size: 15px; line-height: 1.85; }
+    .foot { padding-bottom: 14px; }
+  }
+</style>

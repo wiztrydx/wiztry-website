@@ -1,0 +1,120 @@
+---
+// 夜の編集机。モニターの中で、掲載許可済みの作品をつないだ見本（21.2秒・無音）が流れる。
+// 画面を消した机の写真の上に、同じ位置・同じ大きさで本物の映像を重ねている。画面の光は、流れている映像の色に合わせて机と壁へ広がる。
+import Hold from './Hold.astro';
+interface Props {
+  alt: string;
+  /** モニターに、素材の一覧と時間軸のある編集画面を出す（広い画面だけ） */
+  ui?: boolean;
+  /** ページのいちばん上に置くとき。写真を先に読み込む */
+  first?: boolean;
+  /** 止めるボタンを机の外に置くとき（外側に data-desk-root と Hold を置く） */
+  bare?: boolean;
+}
+const { alt, ui = false, first = false, bare = false } = Astro.props;
+const DUR = 21.2, CUTS = [0, 3.2, 6.6, 9.2, 10.8, 12.8, 14.3, 16.2, 18.6, 19.9];
+const clips = CUTS.map((at, i) => [at, (CUTS[i + 1] ?? DUR) - at].map((v) => (v / DUR * 100).toFixed(2)));
+const BIN = [0, 1, 3, 4, 5, 7]; // 素材の一覧の6枚が、何番目の場面か
+// 声と音楽の波形（飾り）。決まった式から作るので、いつ組み立てても同じ形になる
+const wave = (n: number, f: (i: number) => number) => Array.from({ length: n }, (_, i) => { const h = Math.max(.5, f(i)); return `M${(i + .5) * 1000 / n} ${(20 - h * 18).toFixed(1)}V${(20 + h * 18).toFixed(1)}`; }).join('');
+const noise = (i: number) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
+const voice = wave(150, (i) => Math.sin(i * .19) + Math.sin(i * .071 + 1) * .7 > -.15 ? .22 + noise(i) * .72 : .02);
+const music = wave(150, (i) => .24 + .2 * Math.abs(Math.sin(i * .392)) + .26 * noise(i + 400) + .16 * Math.sin(i * .035));
+---
+<div class:list={['desk', { ui }]}>
+  <picture>
+    <source media="(max-width: 760px)" srcset="/live/desk-m.webp" width="960" height="960" />
+    <img src="/live/desk.webp" width="2048" height="1152" alt={alt} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding="async" />
+  </picture>
+  <i class="light" aria-hidden="true"></i>
+  <div class="monitor">
+    <div class="preview" data-live data-src="/live/reel.mp4" data-src-m="/live/reel-m.mp4">
+      <img src="/live/reel.webp" data-small="680" sizes="(max-width: 760px) 331px, 471px" width="960" height="540" alt="" loading={first ? 'eager' : 'lazy'} decoding="async" />
+      <video muted playsinline loop disablepictureinpicture disableRemotePlayback preload="none" aria-hidden="true" tabindex="-1"></video>
+    </div>
+    {ui && (
+      <div class="panel" aria-hidden="true">
+        <p class="bar"><i></i><i></i><i></i><span>作品見本</span><b class="code">00:00:00</b></p>
+        <div class="bin">{BIN.map((clip, i) => <i data-clip={clip} style={`background-position:${i % 2 * 100}% ${Math.floor(i / 2) * 50}%`}></i>)}</div>
+        <div class="tracks">
+          <small>映像</small><div class="clips">{clips.map(([left, width]) => <i style={`left:${left}%;width:${width}%`}></i>)}</div>
+          <small>声</small><svg class="voice" viewBox="0 0 1000 40" preserveAspectRatio="none"><path d={voice} /></svg>
+          <small>音楽</small><svg class="music" viewBox="0 0 1000 40" preserveAspectRatio="none"><path d={music} /></svg>
+          <div class="rail"><i></i></div>
+        </div>
+      </div>
+    )}
+  </div>
+  {!bare && <Hold />}
+</div>
+
+<script>
+  import { playLive, settled } from '../scripts/live';
+  const CUTS = [0, 3.2, 6.6, 9.2, 10.8, 12.8, 14.3, 16.2, 18.6, 19.9];
+  const two = (n: number) => String(Math.floor(n)).padStart(2, '0');
+  let stops: (() => void)[] = [];
+  document.addEventListener('astro:page-load', () => {
+    stops = [...document.querySelectorAll<HTMLElement>('.desk')].map((desk) => {
+      const light = desk.querySelector<HTMLElement>('.light')!, panel = desk.querySelector<HTMLElement>('.panel'), code = desk.querySelector('.code'), bins = [...desk.querySelectorAll<HTMLElement>('[data-clip]')];
+      const canvas = document.createElement('canvas'); canvas.width = 6; canvas.height = 4;
+      const cx = canvas.getContext('2d', { willReadFrequently: true });
+      let lit = 0, clip = -1;
+      return playLive(desk.closest('[data-desk-root]') ?? desk, {
+        ready: settled(),
+        onTime(t, video) {
+          const n = CUTS.findLastIndex((at) => at <= t + .02), ms = performance.now();
+          if (n !== clip) { clip = n; bins.forEach((b) => b.classList.toggle('on', Number(b.dataset.clip) === n)); desk.dispatchEvent(new CustomEvent('desk:clip', { detail: n, bubbles: true })); }
+          if (panel) { panel.style.setProperty('--t', (t / (video.duration || 21.2)).toFixed(4)); if (code) code.textContent = `00:${two(t)}:${two(t % 1 * 30)}`; }
+          // 画面の光：いまのコマの平均の色を、1秒に4回だけ机と壁へ渡す
+          if (cx && ms - lit > 250) {
+            lit = ms; cx.drawImage(video, 0, 0, 6, 4); const d = cx.getImageData(0, 0, 6, 4).data, sum = [0, 0, 0];
+            for (let i = 0; i < d.length; i += 4) { sum[0] += d[i]; sum[1] += d[i + 1]; sum[2] += d[i + 2]; }
+            light.style.backgroundColor = `rgb(${sum.map((v) => Math.round(v / 24)).join(' ')})`;
+          }
+        },
+      });
+    });
+  });
+  document.addEventListener('astro:before-swap', () => { stops.forEach((stop) => stop()); stops = []; });
+</script>
+
+<style>
+  /* 写真の中の画面の位置（写真に対する割合） */
+  .desk { --x: 44.73%; --y: 25.09%; --w: 44.53%; --h: 46.44%; position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #120d0b; }
+  picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .light { position: absolute; left: calc(var(--x) - 15%); top: calc(var(--y) - 17%); width: calc(var(--w) + 30%); height: calc(var(--h) + 50%); background: #565a66; mix-blend-mode: screen; opacity: .3; mask: radial-gradient(50% 50%, #000 34%, transparent); transition: background-color .45s linear; }
+  .monitor { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); overflow: hidden; background: #0b0d12; container-type: size; }
+  .preview { position: absolute; inset: 0; overflow: hidden; background: #0b0d12; }
+  .preview :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .preview video { opacity: 0; }
+  .preview:global(.is-live) video { opacity: 1; }
+  /* 画面のガラスの、ごく淡い映り込み */
+  .monitor::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, #ffffff0f, #ffffff05 26%, transparent 27%); pointer-events: none; }
+  .panel { display: none; }
+
+  @media (min-width: 1100px) and (min-aspect-ratio: 14/10) {
+    .ui .monitor { background: #15171d; }
+    .ui .preview { left: 32.4cqw; top: 7.4cqh; right: auto; bottom: auto; width: 66cqw; height: 37.125cqw; border-radius: .5cqw; box-shadow: 0 0 0 1px #000, 0 0 0 2px #ffffff14; }
+    .ui .panel { display: block; color: #aab4c4; font: 500 1.65cqw/1 var(--font-jp); }
+    .bar { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: .75cqw; height: 5.6cqh; margin: 0; padding: 0 1.6cqw; background: #1e2129; }
+    .bar i { width: .95cqw; height: .95cqw; border-radius: 50%; background: #4a5160; }
+    .bar span { margin-left: 1cqw; font-size: 1.55cqw; }
+    .code { margin-left: auto; font: 600 1.8cqw/1 var(--font-mono); letter-spacing: .06em; color: #ffc766; font-variant-numeric: tabular-nums; }
+    .bin { position: absolute; left: 1.6cqw; top: 7.4cqh; display: grid; grid-template-columns: 1fr 1fr; gap: 1cqw; width: 29.2cqw; }
+    .bin i { aspect-ratio: 16 / 9; border-radius: .45cqw; background: #222 url("/live/bin.webp") 0 0 / 200% 300%; opacity: .62; transition: opacity .3s, box-shadow .3s; }
+    .bin i:global(.on) { opacity: 1; box-shadow: 0 0 0 .32cqw #ffb84d; }
+    .tracks { position: absolute; inset: 73.5cqh 1.6cqw 2.6cqh; display: grid; grid-template-columns: 5cqw 1fr; grid-template-rows: 11cqh 1fr 1fr; gap: .9cqh 1cqw; align-items: center; }
+    .tracks small { font-size: 1.5cqw; line-height: 1; white-space: nowrap; }
+    .clips { position: relative; height: 100%; border-radius: .4cqw; background: #2b313d url("/live/timeline.webp") 0 0 / 100% 100%; }
+    .clips i { position: absolute; inset-block: 0; border-left: .28cqw solid #15171d; }
+    .clips i:first-child { border: 0; }
+    .tracks svg { width: 100%; height: 100%; border-radius: .4cqw; background: #14304a; }
+    .tracks path { fill: none; stroke: #69c3f5; stroke-width: 3.2; }
+    .tracks .music { background: #17372f; }
+    .tracks .music path { stroke: #62d3a4; }
+    .rail { position: absolute; inset: -1.8cqh 0 -.8cqh 6cqw; container-type: inline-size; }
+    .rail i { position: absolute; inset-block: 0; left: -1px; width: 2px; background: #ffb84d; translate: calc(var(--t, 0) * 100cqw) 0; box-shadow: 0 0 10px #ffb84d; }
+    .rail i::before { content: ""; position: absolute; left: 50%; top: -2px; width: 11px; height: 9px; translate: -50% 0; background: #ffb84d; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  }
+  @media (max-width: 760px) { .desk { --x: 6.25%; --y: 22.95%; --w: 81.43%; --h: 47.77%; aspect-ratio: 1; } }
+</style>

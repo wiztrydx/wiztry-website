@@ -1,0 +1,44 @@
+---
+// 見出しの夜景からひと続きに見せる、数字の帯。画面に入ると0から数え上がる
+import { STATS } from '../data/site';
+interface Item { value: number; unit: string; label: string; note: string; decimals?: number }
+interface Props { items?: Item[]; label?: string }
+const { items = STATS as Item[], label = '数字で見る実績' } = Astro.props;
+---
+<section class="nums" data-night aria-label={label}>
+  <dl class="container" style={`--n:${items.length}`}>
+    {items.map((s, i) => (
+      <div data-in style={`--i:${i}`}>
+        <dt>{s.label}</dt>
+        <dd><b data-count>{s.decimals ? s.value.toFixed(s.decimals) : s.value}</b>{s.unit}</dd>
+        <dd class="when">{s.note}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<script>
+  import { inview } from '../scripts/inview';
+  import { countUp } from '../scripts/countup';
+  document.addEventListener('astro:page-load', () => { const el = document.querySelector<HTMLElement>('.nums'); if (el) { inview(el); countUp(el); } });
+</script>
+
+<style>
+  .nums { position: relative; z-index: 1; background: linear-gradient(#07162f, #0a2048); color: #fff; }
+  dl { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-block: 0; padding-block: clamp(26px, 3.4vw, 50px) clamp(44px, 5vw, 76px); }
+  dl > div { display: flex; flex-direction: column; padding: 4px clamp(14px, 2vw, 30px); border-left: 1px solid #ffffff2e; }
+  dt { order: 1; margin-top: 10px; font-size: 15.5px; font-weight: 700; }
+  dd { margin: 0; font-size: clamp(15px, 1.5vw, 20px); font-weight: 700; color: #ffd592; white-space: nowrap; }
+  b { display: inline-block; margin-right: 3px; font: 800 clamp(50px, 6.4vw, 92px)/1 var(--font-en); letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: #fff; }
+  .when { order: 2; margin-top: 4px; font-size: 13px; font-weight: 500; line-height: 1.6; color: #b9cbe4; white-space: normal; }
+  dl > div:global(.is-wait) { opacity: 0; translate: 0 34px; }
+  dl > div:global(.is-wait.is-in) { opacity: 1; translate: 0; transition: opacity .8s calc(var(--i) * .1s), translate .9s calc(var(--i) * .1s) cubic-bezier(.2, .75, .2, 1); }
+  @media (max-width: 760px) {
+    dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 0; padding-block: 22px 40px; }
+    dl > div { padding: 2px 12px 2px 16px; }
+    dl > div:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+    b { font-size: 54px; }
+    dt { font-size: 14px; }
+    .when { font-size: 12px; }
+  }
+</style>

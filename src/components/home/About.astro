@@ -1,0 +1,149 @@
+---
+// 会社の顔。「300」の数字が窓になり、送ると中の会場へ入っていく（src/scripts/through.ts）。続けて、会社の基本の事実を一覧で示す。
+import ActionIcon from '../ActionIcon.astro';
+import { SITE } from '../../data/site';
+
+/** 300 の輪郭。Montserrat Black（SIL Open Font License 1.1）から描き起こし */
+const digits = 'M596 492Q596 555 562 610Q527 664 455 698Q383 732 276 732Q202 732 128 716Q55 700 0 669L80 495Q123 520 172 533Q222 546 268 546Q309 546 334 532Q359 518 359 492Q359 444 276 444H183V299L286 194H36V16H558V161L428 293Q509 313 552 366Q596 418 596 492ZM622 366Q622 252 662 170Q703 87 774 44Q846 0 939 0Q1032 0 1104 44Q1175 87 1216 170Q1256 252 1256 366Q1256 480 1216 562Q1175 645 1104 688Q1032 732 939 732Q846 732 774 688Q703 645 662 562Q622 480 622 366ZM1019 366Q1019 189 939 189Q859 189 859 366Q859 543 939 543Q1019 543 1019 366ZM1282 366Q1282 252 1322 170Q1363 87 1434 44Q1506 0 1599 0Q1692 0 1764 44Q1835 87 1876 170Q1916 252 1916 366Q1916 480 1876 562Q1835 645 1764 688Q1692 732 1599 732Q1506 732 1434 688Q1363 645 1322 562Q1282 480 1282 366ZM1679 366Q1679 189 1599 189Q1519 189 1519 366Q1519 543 1599 543Q1679 543 1679 366Z';
+const facts = [
+  ['会社名', SITE.name],
+  ['代表', `代表取締役　${SITE.ceo}`],
+  ['設立', SITE.founded],
+  ['対応地域', '熊本県内全域へ訪問。県外はオンラインにも対応'],
+  ['所在地', '熊本市西区春日1丁目14番1号 くまもと森都心プラザ2階 XOSS POINT. Room4（熊本駅前）'],
+  ['事業内容', '企業向け生成AI研修、AI導入支援・業務自動化、ホームページ制作、AI動画制作'],
+];
+---
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="scene" data-through>
+    <div class="pin" data-pin>
+      <picture class="hall">
+        <source media="(max-aspect-ratio: 1/1)" srcset="/photos/hall-t.webp" width="1080" height="2069" />
+        <img src="/photos/hall-w.webp" data-small="1440" sizes="100vw" width="2400" height="1392" alt="多くの参加者が集まった、WizTryの生成AIセミナーの会場" loading="lazy" decoding="async" />
+      </picture>
+      <i class="dim" aria-hidden="true"></i>
+      <svg class="sheet" data-sheet aria-hidden="true" focusable="false"><path fill="#fff" fill-rule="evenodd" d={`M-9e4-9e4H9e4V9e4H-9e4Z${digits}`} /></svg>
+      <p class="count"><span class="pre">年間</span><b data-digits>300</b><span class="post">回以上の研修・セミナーに登壇</span><small>（2025年度・代表 末松）</small></p>
+      <i class="dusk" data-night></i>
+    </div>
+    <div class="over">
+      <div class="container">
+        <div class="say">
+          <p class="en" lang="en">About WizTry</p>
+          <h2 id="about-title">熊本で、<br />顔の見えるAI支援を。</h2>
+          <p>WizTryは熊本駅前に拠点を置く会社です。代表の末松が講師として、県内各地の企業や団体で生成AIの使い方を伝えています。</p>
+          <p>私たちも毎日、メールの下書きや請求書の作成にAIを使っています。どこまでAIに任せるか、どの段階で人が確かめるか。自社で試した手順を、研修や導入支援でお伝えします。</p>
+          <p class="who"><img src="/photos/ceo-sm.webp" data-small="240" sizes="56px" alt="WizTry株式会社 代表取締役 末松光太郎" width="56" height="56" loading="lazy" decoding="async" /><span>代表取締役<strong>{SITE.ceo}</strong></span></p>
+          <p class="links">
+            <a href="/about/#ceo">代表の経歴と会社案内<ActionIcon name="arrow" /></a>
+            <a href="/projects/">自社で運営する2つのナビ<ActionIcon name="arrow" /></a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="container"><dl class="facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+</section>
+
+<script>
+  import { through } from '../../scripts/through';
+  let stop = () => {};
+  document.addEventListener('astro:page-load', () => { stop(); stop = through(document.querySelector<HTMLElement>('.about [data-through]')); });
+</script>
+
+<style>
+  .about { background: #fff; }
+  /* 重ね方：写真は画面に留まり、文章があとから上を通る */
+  .scene { --travel: .92; --in: .2; --down: 0%; display: grid; grid-template-columns: minmax(0, 1fr); background: #07162f; }
+  .pin, .over { grid-area: 1 / 1; }
+  .pin { position: sticky; top: 0; align-self: start; height: 100vh; height: 100lvh; overflow: clip; background: #07162f; }
+  .hall, .hall img, .dim, .sheet { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hall img { object-fit: cover; object-position: 32% 50%; }
+  .dim { background: linear-gradient(270deg, #06142df2 8%, #06142dd9 42%, #06142d00 73%), linear-gradient(#06142d66, #06142d00 22%); }
+  .dusk { position: absolute; inset: 0; pointer-events: none; }
+  .sheet { display: none; overflow: hidden; }
+  .count { position: absolute; inset: auto 0 0; z-index: 1; margin: 0; padding: 110px max(40px, calc(50% - var(--container) / 2 + 40px)) 44px; background: linear-gradient(#06142d00, #06142dbf 62%, #06142de6); color: #fff; font-size: clamp(15px, 1.4vw, 19px); font-weight: 700; line-height: 1.5; text-shadow: 0 1px 14px #020a1c, 0 0 3px #020a1c; }
+  .count b { margin: 0 4px; color: #ffd08a; font: 800 2.5em/1 var(--font-en); letter-spacing: -.02em; }
+  .count small { display: block; font-size: 13px; font-weight: 500; }
+
+  .over { position: relative; display: grid; align-items: center; min-height: 100svh; padding-block: calc(var(--header-h) + 24px) 56px; }
+  .over > .container { width: 100%; }
+  .say { width: min(600px, 50%); margin-left: auto; color: #e8effb; }
+  .en { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; font: 600 12px/1.8 var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: #ffd592; }
+  .en::before { content: ""; width: 34px; height: 2px; border-radius: 2px; background: #ffb84d; }
+  h2 { margin-bottom: 26px; font-size: clamp(28px, 3.7vw, 52px); font-weight: 800; letter-spacing: .02em; line-height: 1.36; color: #fff; }
+  .say > p:not(.en, .links, .who) { max-width: 36em; margin: 0 0 1.1em; font-size: clamp(15px, 1.2vw, 17px); }
+  .who { display: flex; align-items: center; gap: 14px; margin: 24px 0 0; }
+  .who img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: center 12%; }
+  .who span { font-size: 12.5px; line-height: 1.5; color: #c3d2ea; }
+  .who strong { display: block; font-size: 17px; letter-spacing: .08em; color: #fff; }
+  .links { display: flex; flex-wrap: wrap; gap: 2px 34px; margin: 12px 0 0; }
+  .links a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #ffd592; font-size: 15.5px; font-weight: 700; }
+  .links :global(svg) { transition: translate .3s; }
+  .links a:hover :global(svg) { translate: 5px; }
+
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 3.4vw, 52px); margin: 0; padding-block: clamp(44px, 5vw, 72px) clamp(56px, 7vw, 104px); }
+  .facts div { padding: 17px 0 19px; border-top: 1px solid #d3deec; }
+  .facts dt { font-size: 13px; font-weight: 700; color: var(--blue-500); }
+  .facts dd { margin: 3px 0 0; font-size: 15.5px; line-height: 1.75; }
+
+  /* 動かせるとき：数字の窓から入る。長さはJavaScriptを待たずに決めておき、下の部分がずれないようにする */
+  @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .over { margin-top: calc(100lvh * (1 + var(--travel) * .84)); }
+    .scene:global(.is-ready) {
+      & .pin { background: #fff; }
+      & .sheet { display: block; will-change: transform; }
+      & .pin:global(.is-through) .sheet { visibility: hidden; }
+      & .hall img { scale: calc(1 + var(--in) * (1 - var(--p))); translate: 0 calc(var(--down) * (1 - var(--p))); will-change: scale, translate; }
+      /* はじめは紺を重ねて数字をはっきり見せ、入るにつれて会場の明かりがつく */
+      & .dim { opacity: clamp(0, var(--p) * 5 - 4, 1); }
+      & .hall::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0b2a5ee6, #0b2a5e80 48%, #0b2a5e52); opacity: clamp(0, 1 - var(--p) * 1.7, 1); }
+      & .count {
+        --w: min(82vw, 152svh, 1500px);
+        inset: var(--header-h) 0 0; padding: 0; background: none; display: grid; grid-template-columns: auto auto; place-content: center; gap: clamp(12px, 2.4svh, 26px) 0; width: var(--w); height: calc(100svh - var(--header-h)); margin-inline: auto; color: var(--ink);
+        font-size: clamp(17px, 2.35vw, 34px); font-weight: 800; text-shadow: none; opacity: clamp(0, 1 - var(--p) * 7, 1);
+      }
+      & .pre, & b { grid-column: 1 / -1; }
+      & .pre { justify-self: start; font-size: 1.12em; line-height: 1; }
+      & b { width: var(--w); height: calc(var(--w) * 732 / 1916); margin: 0; overflow: hidden; color: transparent; font-size: calc(var(--w) * .4); line-height: .95; }
+      & .post { justify-self: start; }
+      & .count small { align-self: center; justify-self: end; font-size: .5em; font-weight: 600; color: #51647f; }
+    }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .scene { --travel: .66; --in: .34; --down: 15%; }
+    .hall img { object-position: 50% 40%; }
+    .dim { background: linear-gradient(#06142dd9 12%, #06142d00 40%); }
+    .over { align-self: end; min-height: 0; padding-top: 24px; isolation: isolate; }
+    /* 文章の後ろの暗さは、文章と一緒に上がる */
+    .over::before { content: ""; position: absolute; inset: calc(var(--rise, 70px) * -1) 0 0; z-index: -1; background: linear-gradient(#06142d00, #06142dc7 calc(var(--rise, 70px) + 20px), #06142df2 56%, #06142d); opacity: clamp(0, var(--p, 1) * 6 - 5, 1); }
+    .say { width: auto; max-width: 640px; margin-inline: 0; }
+    .count { inset: calc(var(--header-h) + 18px) 20px auto; padding: 0; background: none; }
+  }
+  @media screen and (max-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .over { --rise: 200px; margin-top: calc(100lvh * (1 + var(--travel) * .98)); }
+    .dim { background: linear-gradient(#06142d73, #06142d00 17%); }
+    .scene:global(.is-ready) .count {
+      --w: min(88vw, 720px);
+      grid-template-columns: 1fr; font-size: clamp(20px, 5.3vw, 40px);
+      color: #fff;
+      & .post { white-space: nowrap; }
+      & small { justify-self: start; margin-top: -8px; font-size: max(.6em, 13px); color: #c3d2ea; }
+    }
+    /* スマホは紺の紙に、灯りの色の数字。地図から会場の写真まで、夜がひと続きになる */
+    .scene:global(.is-ready) {
+      & .pin { background: #07193a; }
+      & .sheet path { fill: #07193a; }
+      & .hall::after { background: linear-gradient(#ffe2b0f0, #ffb84dc7); }
+    }
+  }
+  @media (max-width: 760px) {
+    .over { padding-bottom: 30px; }
+    h2 { margin-bottom: 16px; }
+    .who { margin-top: 18px; }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; padding-block: 30px 34px; }
+    .facts div { padding: 10px 0 11px; }
+    .facts div:nth-child(n+5) { grid-column: 1 / -1; }
+    .facts dd { font-size: 14px; line-height: 1.6; }
+  }
+</style>

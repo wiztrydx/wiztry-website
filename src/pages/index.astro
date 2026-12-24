@@ -1,336 +1,49 @@
 ---
 import Base from '../layouts/Base.astro';
-import SectionHead from '../components/SectionHead.astro';
-import CtaBand from '../components/CtaBand.astro';
-import ActionIcon from '../components/ActionIcon.astro';
-import GuideLink from '../components/GuideLink.astro';
 import LogoWall from '../components/LogoWall.astro';
-import { NEWS, SITE, STATS, YOUTUBE_CHANNELS } from '../data/site';
-import { getCollection } from 'astro:content';
+import AkariStage from '../components/home/AkariStage.astro';
+import WorkDemo from '../components/home/WorkDemo.astro';
+import Services from '../components/home/Services.astro';
+import Cases from '../components/home/Cases.astro';
+import Area from '../components/home/Area.astro';
+import About from '../components/home/About.astro';
+import Flow from '../components/home/Flow.astro';
+import Reading from '../components/home/Reading.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { SITE } from '../data/site';
 
-const posts = (await getCollection('blog'))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
-const news = [...NEWS].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
-
-// 事例は /works/ と共通。個別の成果と掲載許可済みロゴを対応付けない。
-const examples = [
-  { area: '不動産', type: 'AI研修', title: '約40名で受講し、翌年も継続',
-    text: '全社員でGeminiの使い方を学び、文書の作成や情報共有にかかる時間を短縮しました。', image: 'realestate' },
-  { area: 'ハウスメーカー', type: 'AI導入支援', title: '一人あたり月20時間以上を削減',
-    text: '繰り返しの作業をAIエージェントに任せ、空いた時間をお客様への対応や提案に充てています。', image: 'housemaker' },
-  { area: '電気設備工事', type: 'AI研修', title: '現場を支える12名を集中育成',
-    text: '全6回・計12時間の実習で、現場部門の中核メンバーがGeminiを使った仕事の進め方を学びました。', image: 'electric' },
-];
 const questions = [
   { q: '熊本市以外の事業所にも来てもらえますか？', a: 'はい。熊本市を拠点に、熊本県内全域へ伺います。県外での開催や、オンラインでの打ち合わせもご相談いただけます。' },
   { q: '研修と導入支援、どちらを選ぶか決まっていません。', a: '同じ議事録の作成でも、担当者がAIに指示を出して要点をまとめる方法を学ぶなら研修、会議後に自動で下書きを用意して確認者に回す仕組みを作るなら導入支援です。今のお困りごとから一緒に整理します。' },
   { q: '社員の多くがAIを初めて使います。研修で何を学べますか？', a: '基本操作から始め、サンプル教材でメールの下書きや資料の要約を練習します。入力してよい情報の判断、回答の確かめ方も扱います。講師が会場で操作をお手伝いします。' },
-  { q: '相談から見積もりまではどう進みますか？', a: 'お問い合わせから2営業日以内にご返信します。面談でご希望を伺い、研修はコース・人数・回数、導入支援は対象の業務や連携するシステム、運用範囲をもとにお見積もりします。' },
+  { q: '費用はどのように決まりますか？', a: '研修はコース・人数・回数、導入支援は対象の業務や連携するシステム、運用範囲をもとにお見積もりします。お問い合わせから2営業日以内にご返信し、面談でご希望を伺ってから金額をご案内します。' },
   { q: '研修に補助金や助成金を利用できますか？', a: '研修が対象となる場合があります。制度ごとに要件と審査があり、受講前に手続きが必要な場合もあります。当社は制度の概要と研修内容・日程をご案内します。申請は受講企業または制度に応じた資格を持つ専門家が行います。', link: '/service/#subsidy' },
 ];
 const faqLd = {
   '@context': 'https://schema.org', '@type': 'FAQPage',
   mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
 };
+const title = '熊本のAI研修・AI導入支援｜WizTry株式会社', cover = '/akari/og.jpg';
 const siteLd = {
-  '@context': 'https://schema.org', '@type': 'WebSite', url: SITE.domain + '/', name: SITE.name,
+  '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE.domain + '/#website', url: SITE.domain + '/', name: SITE.name,
   alternateName: 'WizTry', inLanguage: 'ja', publisher: { '@id': SITE.domain + '/#organization' },
 };
+const pageLd = {
+  '@context': 'https://schema.org', '@type': 'WebPage', '@id': SITE.domain + '/#webpage', url: SITE.domain + '/', name: title,
+  description: SITE.description, inLanguage: 'ja', isPartOf: { '@id': SITE.domain + '/#website' }, about: { '@id': SITE.domain + '/#organization' },
+  primaryImageOfPage: { '@type': 'ImageObject', url: SITE.domain + cover, width: 1200, height: 630 },
+};
 ---
-<Base ogImage="/gen/og-home.jpg" onDark={false} fullTitle="熊本のAI研修・AI導入支援｜WizTry株式会社">
-  <script type="application/ld+json" slot="head" set:html={JSON.stringify([siteLd, faqLd])} />
-  <section class="hero">
-    <div class="container hero-inner">
-      <h1>
-        <span class="kicker">中小企業向け AI研修・AI導入支援 </span>
-        熊本の企業に、<br /><em>仕事で使えるAI</em>を。
-      </h1>
-      <p>社員が自分の手で学ぶ、対面の生成AI研修。<br />毎日の集計や転記を自動化する、AI導入支援。<br />熊本市のWizTryが、県内全域へ伺います。</p>
-      <div class="hero-actions">
-        <div>
-          <a href="/contact/?from=home" class="btn btn--primary" data-cta="home-hero"><ActionIcon name="mail" />お問い合わせはこちら</a>
-          <small>2営業日以内に返信</small>
-        </div>
-        <div>
-          <GuideLink class="btn btn--outline" position="home-hero" />
-          <small>登録不要・PDF 2ページ</small>
-        </div>
-      </div>
-    </div>
-    <img class="town" src="/gen/kumamoto-work.webp"
-      srcset="/gen/kumamoto-work-sm.webp 800w, /gen/kumamoto-work.webp 1536w"
-      sizes="(max-width: 760px) 100vw, 62vw" width="1536" height="1024" fetchpriority="high"
-      alt="熊本城と市電のある街並みから、AIを活用するオフィスへ続く青い光のイメージ" />
-  </section>
-
-  <section class="results" aria-label="数字で見るWizTry">
-    <div class="container">
-      {STATS.slice(0, 3).map((s, i) => (
-        <div class="metric">
-          <span>{i === 1 ? '研修満足度' : i === 2 ? '研修・セミナー登壇' : s.label}</span>
-          <strong>{s.value}<span>{s.unit || ' / 5'}</span></strong>
-          <small>{i === 2 ? '2025年度・代表 末松' : s.note.replace('※', '')}</small>
-        </div>
-      ))}
-    </div>
-  </section>
+<Base ogImage={cover} onDark={true} fullTitle={title}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify([siteLd, pageLd, faqLd])} />
+  <AkariStage />
   <LogoWall mode="marquee" />
-
-  <section class="section services" id="services">
-    <div class="container">
-      <SectionHead en="Services" title="研修と導入支援、どちらが合う？" />
-      <div class="paths">
-        <a href="/kumamoto-ai-training/" data-cta="home-services" data-cta-kind="training">
-          <div class="zoom-media"><img src="/photos/training-handson-sm.webp" alt="講師と受講者がパソコンを操作する対面研修の様子（お顔は加工済み）" loading="lazy" /></div>
-          <div class="path-copy">
-            <span>社員が自分でAIを使えるようにしたい</span>
-            <h3>生成AI研修</h3>
-            <p>ChatGPT・Gemini・Claudeの使い方を、講師と一緒にパソコンで実習。サンプル教材で議事録の要約や提案書の作成を学びます。</p>
-            <span class="more">研修コース・日程の目安を見る<ActionIcon name="arrow" /></span>
-          </div>
-        </a>
-        <a href="/kumamoto-ai-agent/" data-cta="home-services" data-cta-kind="agent">
-          <div class="zoom-media"><img src="/gen/scene-agent-dev.webp" alt="業務システムとAIをつなぐ開発作業のイメージ" loading="lazy" /></div>
-          <div class="path-copy">
-            <span>繰り返しの作業にかかる時間を減らしたい</span>
-            <h3>AI導入支援・業務自動化</h3>
-            <p>問い合わせの返信案や月次レポートを作るAIエージェントを構築。まず一つの業務で試し、人が確認する手順まで決めます。</p>
-            <span class="more">導入事例・進め方を見る<ActionIcon name="arrow" /></span>
-          </div>
-        </a>
-      </div>
-      <div class="other">
-        <a href="/service/#web">ホームページ制作<ActionIcon name="arrow" /></a>
-        <a href="/ai-video/">AI動画制作<ActionIcon name="arrow" /></a>
-        <a href="/service/">サービス一覧<ActionIcon name="arrow" /></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section cases" id="cases">
-    <div class="container">
-      <div class="heading-row">
-        <SectionHead en="Case studies" title="現場での活用事例" />
-        <a class="more" href="/works/#cases">導入実績をもっと見る<ActionIcon name="arrow" /></a>
-      </div>
-      <div class="grid grid--3">
-        {examples.map(c => (
-          <article>
-            <img src={'/gen/case-' + c.image + '.webp'} alt="" loading="lazy" />
-            <span>{c.area}　/　{c.type}</span>
-            <h3>{c.title}</h3>
-            <p>{c.text}</p>
-          </article>
-        ))}
-      </div>
-      <p class="note">※掲載した成果は個別の事例です。画像はイメージです。</p>
-    </div>
-  </section>
-
-  <section class="section local">
-    <div class="container">
-      <div class="photo"><img src="/photos/seminar-podium-sm.webp" alt="セミナーで生成AIの活用法を解説するWizTry代表の末松" loading="lazy" /></div>
-      <div>
-        <SectionHead en="About WizTry" title="熊本で、顔の見えるAI支援を。" />
-        <p>WizTryは熊本駅前に拠点を置く会社です。代表の末松が講師として、県内各地の企業や団体で生成AIの使い方を伝えています。</p>
-        <p>私たちも毎日、メールの下書きや請求書の作成にAIを使っています。どこまでAIに任せるか、どの段階で人が確かめるか。自社で試した手順を、研修や導入支援でお伝えします。</p>
-        <div class="founder">
-          <img src="/photos/ceo-sm.webp" loading="lazy" alt="" width="60" height="60" />
-          <span>WizTry株式会社　代表取締役<strong>{SITE.ceo}</strong></span>
-          <a class="more" href="/about/#ceo">会社案内<ActionIcon name="arrow" /></a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section questions" id="faq">
-    <div class="container">
-      <div>
-        <SectionHead en="FAQ" title="よくあるご質問" />
-        <a class="more" data-cta="home-faq" href="/contact/?from=home">質問を送る<ActionIcon name="arrow" /></a>
-      </div>
-      <div class="faq">
-        {questions.map(({q,a,link}) => (
-          <details><summary>{q}</summary><p>{a}{link && <a class="more" href={link}>制度の要件と注意点を見る<ActionIcon name="arrow" /></a>}</p></details>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section insights">
-    <div class="container">
-      <div class="heading-row">
-        <SectionHead en="Blog" title="AI活用ブログ" />
-        <a class="more" href="/blog/">記事一覧へ<ActionIcon name="arrow" /></a>
-      </div>
-      <div class="grid grid--3">
-        {posts.map(post => (
-          <a href={'/blog/' + post.id + '/'} class="post-card card">
-            <div class="zoom-media"><img class="thumb" src={post.data.thumb} alt="" loading="lazy" decoding="async" /></div>
-            <div class="body">
-              <span class="tag">{post.data.tag}</span>
-              <h3>{post.data.title}</h3>
-              <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toISOString().slice(0, 10).replaceAll('-', '.')}</time>
-            </div>
-          </a>
-        ))}
-      </div>
-      <div class="channels">
-        <strong>YouTubeで学ぶ</strong>
-        {YOUTUBE_CHANNELS.map(c => <a href={c.url} target="_blank" rel="noopener" class="more">{c.name}<ActionIcon name="external" /></a>)}
-      </div>
-    </div>
-  </section>
-  <section class="section news">
-    <div class="container">
-      <div>
-        <SectionHead en="News" title="お知らせ" />
-        <a class="more" href="/media/">掲載・登壇実績を見る<ActionIcon name="arrow" /></a>
-      </div>
-      <ul>
-        {news.map(n => (
-          <li>
-            <div><time datetime={n.date}>{n.date.replaceAll('-', '.')}</time><span>{n.outlet || n.category}</span></div>
-            {n.url || n.href ? <a href={n.url || n.href} target={n.url ? '_blank' : undefined} rel={n.url ? 'noopener' : undefined}>{n.title}<ActionIcon name={n.url ? 'external' : 'arrow'} /></a> : n.title}
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
+  <WorkDemo />
+  <Services />
+  <Cases />
+  <Area />
+  <About />
+  <Flow questions={questions} />
+  <Reading />
   <CtaBand />
 </Base>
-
-<style>
-  .hero { position: relative; isolation: isolate; overflow: hidden; margin-top: 0; padding-top: var(--header-h); background: linear-gradient(116deg,#fff 24%,#f6faff 55%,#dce9fd); color: #0b244b; }
-  .hero-inner { max-width: 1430px; min-height: clamp(480px,min(41.5vw,61vh),668px); padding: clamp(36px,min(4.5vw,5vh),72px) clamp(32px,6.5vw,105px); display: flex; align-items: flex-start; justify-content: center; flex-direction: column; }
-  .town { position: absolute; top: var(--header-h); right: 0; height: calc(100% - var(--header-h)); width: 62%; z-index: -1; object-fit: cover; object-position: 49% 12%; mask-image: linear-gradient(90deg,transparent,black 26%); }
-  h1 { font: 800 clamp(42px,4.48vw,71px)/1.34 var(--font-jp); letter-spacing: -.028em; }
-  .kicker { letter-spacing: .05em; display: flex; align-items: center; gap: .75em; color: #154fc6; font-size: clamp(15px,1.3vw,19px); font-weight: 700; margin-bottom: 22px; }
-  .kicker::before { content: ""; width: 34px; height: 3px; background: var(--blue-500); border-radius: 2px; }
-  em { color: var(--blue-500); font-style: normal; }
-  .hero p { font-size: clamp(16px,1.34vw,19px); font-weight: 500; margin: 22px 0 31px; color: #243c5b; line-height: 1.95; }
-  .hero-actions { display: flex; align-items: flex-start; gap: 14px; }
-  .hero-actions :global(.btn) { font-size: clamp(14px,1.15vw,17px); padding-inline: clamp(15px,1.7vw,26px); letter-spacing: .015em; white-space: nowrap; }
-  .hero-actions small { display: block; text-align: center; margin-top: 9px; font-size: 12.5px; color: #4c617f; font-weight: 500; }
-  .results { position: relative; color: #fff; background: linear-gradient(109deg,#092145,#133d7a 57%,#0a2a5b); }
-  .results .container { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding-block: clamp(20px, 2.7vh, 32px); max-width: 1260px; }
-  .metric { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 3px 18px; line-height: 1.5; }
-  .metric + .metric { border-left: 1px solid #ffffff47; }
-  .metric > span { font-size: clamp(13px,1.15vw,17px); font-weight: 700; align-self: end; }
-  .metric small { color: #ceddf6; font-size: 12px; align-self: start; }
-  .metric strong { font: 700 clamp(38px,3.7vw,54px)/1.1 var(--font-en); grid-area: 1/1/3; }
-  .metric strong span { font: 700 .36em/1 var(--font-jp); margin-left: .21em; }
-  .more, .other a { display: inline-flex; align-items: center; gap: 10px; color: var(--blue-500); font-weight: 700; font-size: 15px; }
-  .more :global(svg), .other :global(svg) { transition: transform .2s; color: var(--blue-500); }
-  a.more:hover :global(svg), .paths a:hover .more :global(svg), .other a:hover :global(svg) { transform: translateX(4px); }
-  a.more:hover, .news li a:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .heading-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
-  .heading-row :global(.sec-head) { margin: 0; }
-  .services, .questions, .news { background: #f3f7fd; }
-  .paths { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(20px,2.5vw,34px); }
-  .paths a { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius); background: #fff; box-shadow: 0 6px 28px #14346d0c; }
-  .paths a:hover { box-shadow: 0 7px 30px #14346d20; }
-  .paths img { width: 100%; aspect-ratio: 2.33; object-fit: cover; }
-  .paths a:first-child img { object-position: center 60%; }
-  .path-copy { display: flex; flex-direction: column; flex: 1; align-items: flex-start; padding: clamp(21px,2.6vw,36px); }
-  .path-copy > span:first-child, .cases article span { font-weight: 700; color: #1850b6; font-size: clamp(13px,1.15vw,16px); }
-  .path-copy h3 { margin: 9px 0 16px; font-size: clamp(21px,2.1vw,29px); }
-  .path-copy p { color: var(--ink-soft); margin-bottom: 22px; }
-  .path-copy .more { margin-top: auto; }
-  .other { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 30px; gap: 3vw; }
-  .other a { justify-content: space-between; padding: 12px 4px; color: #152744; border-bottom: 1px solid #bdcce0; }
-  .other a:hover { color: var(--blue-500); }
-  .cases article img { width: 100%; aspect-ratio: 1.78; object-fit: cover; border-radius: 12px; margin-bottom: 17px; }
-  .cases article span { font-size: 13px; }
-  .cases h3 { font-size: clamp(18px,1.45vw,21px); margin: 7px 0 12px; text-wrap: balance; }
-  .cases p:not(.note) { font-size: 15px; color: var(--ink-soft); margin-bottom: 0; }
-  .cases .note { margin: 24px 0 0; font-size: 13px; }
-  .local { color: white; background: #0c254a; }
-  .local .container { display: grid; grid-template-columns: .94fr 1fr; gap: clamp(30px,5vw,72px); align-items: center; }
-  .local :global(.sec-head) { margin-bottom: 23px; }
-  .local :global(.sec-head .en) { color: #9ae8ff; }
-  .local :global(h2) { font-size: clamp(24px,2.35vw,32px); }
-  .local p { color: #e7f0fc; }
-  .photo img { width: 100%; object-fit: cover; aspect-ratio: 1.24; border-radius: var(--radius); }
-  .founder { display: flex; align-items: center; margin-top: 26px; gap: 16px; }
-  .founder img { border-radius: 50%; }
-  .founder span { font-size: 12px; }
-  .founder strong { display: block; font-size: 19px; letter-spacing: .06em; }
-  .founder a { margin-left: auto; }
-  .founder a, .founder :global(svg) { color: #a4e6ff; }
-  .questions .container, .news .container { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; }
-  .faq .more { display: flex; width: fit-content; margin-top: 12px; }
-  .channels { margin-top: 32px; display: flex; gap: 10px 28px; align-items: center; flex-wrap: wrap; font-size: 15px; }
-  .news li { padding: 18px 0; font-size: 15px; border-top: 1px solid #cfdbeb; }
-  .news li:last-child { border-bottom: 1px solid #cfdbeb; }
-  .news li div { margin-bottom: 6px; color: #516782; font: 500 14px/1.6 var(--font-en); }
-  .news li span { margin-left: 18px; color: #164eae; font-size: 13px; font-weight: 700; }
-  .news li a { display: flex; align-items: center; gap: 30px; justify-content: space-between; }
-  .news :global(svg) { color: var(--blue-500); }
-  @media(min-width: 1600px) { .town { width: calc(50% + 190px); object-position: center 15%; } }
-  @media (min-width: 1101px) and (max-height: 840px) {
-    .hero-inner { min-height: 0; padding-block: clamp(32px, 4.6vh, 39px); }
-    h1 { font-size: clamp(46px, 4.3vw, 59px); line-height: 1.29; }
-    .kicker { font-size: 16px; margin-bottom: 16px; }
-    .hero p { font-size: 17px; margin: 17px 0 24px; line-height: 1.8; }
-  }
-  @media(max-width: 1100px) {
-    .hero-inner { padding-inline: 4.4vw; min-height: 480px; }
-    .hero-actions { gap: 10px; }
-    .town { width: 59%; mask-image: linear-gradient(90deg,transparent,black 25%); }
-    .metric { gap: 3px 12px; }
-    .metric small { font-size: 11px; }
-  }
-  @media(max-width: 960px) {
-    .hero-inner { padding-inline: 3.6vw; }
-    .hero p { font-size: 15px; }
-    .hero-actions :global(.btn) { font-size: 13px; padding-inline: 12px; gap: 6px; }
-    .town { width: 55%; object-position: 48% center; }
-    .metric { display: flex; flex-direction: column; text-align: center; }
-    .metric > span, .metric small { align-self: center; }
-    .results .container { padding-block: 23px; }
-    .local .container { grid-template-columns: .78fr 1fr; }
-    .photo img { aspect-ratio: .78; }
-    .questions .container, .news .container { grid-template-columns: auto; gap: 20px; }
-    .questions .container > div:first-child, .news .container > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .questions :global(.sec-head), .news :global(.sec-head) { margin: 0; }
-  }
-  @media(max-width: 760px) {
-    .hero { background: #fff; }
-    .hero-inner { min-height: auto; padding: 27px 6vw 0; }
-    h1 { font-size: min(9.75vw,54px); line-height: 1.32; }
-    .kicker { font-size: min(3.8vw,16px); letter-spacing: .025em; margin-bottom: 13px; }
-    .kicker::before { width: 24px; height: 2px; }
-    .hero p { font-size: min(3.85vw,17px); margin: 15px 0 21px; line-height: 1.82; letter-spacing: -.025em; }
-    .hero-actions { width: 100%; max-width: 460px; gap: 9px; display: grid; grid-template-columns: 1.1fr 1fr; }
-    .hero-actions :global(.btn) { width: 100%; padding: 0 5px; min-height: 49px; font-size: min(3.38vw,16px); border-radius: 9px; letter-spacing: 0; gap: .37em; }
-    .hero-actions small { font-size: min(2.86vw,12px); margin-top: 6px; }
-    .town { display: block; position: relative; width: 100%; height: auto; max-height: max(49vw, 25svh); object-position: center 18%; top: 0; margin-top: 11px; mask-image: linear-gradient(180deg,transparent,black 12%); }
-    .results .container { padding: 17px 6px; }
-    .metric { gap: 6px; }
-    .metric strong { font-size: min(8.15vw,36px); }
-    .metric > span { font-size: clamp(10px,2.98vw,14px); }
-    .metric small { font-size: clamp(9px,2.65vw,12px); letter-spacing: -.03em; }
-    .paths, .local .container, .other { grid-template-columns: minmax(0,1fr); }
-    .other { gap: 5px; margin-top: 16px; }
-    .paths img { aspect-ratio: 2.04; }
-    .path-copy p, .local p { font-size: 15px; }
-    .photo img { aspect-ratio: 1.63; }
-    .founder { gap: 10px; flex-wrap: wrap; }
-    .founder img { width: 46px; height: 46px; }
-    .founder span { font-size: 11px; }
-    .founder strong { font-size: 17px; }
-    .founder a { font-size: 13px; gap: 4px; }
-    .heading-row { margin-bottom: 24px; }
-    .heading-row a, .news .more, .questions .more { font-size: 14px; }
-    .channels { gap: 12px 22px; }
-    .channels strong { width: 100%; }
-    .news li a { gap: 10px; }
-  }
-  @media(min-width: 530px) and (max-width: 760px) {
-    .hero-inner { align-items: center; }
-    .town { max-height: 340px; object-position: center 12%; }
-  }
-</style>

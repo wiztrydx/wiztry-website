@@ -2,7 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import ParticleField from '../../components/ParticleField.astro';
+import ActionIcon from '../../components/ActionIcon.astro';
+import EditDesk from '../../components/EditDesk.astro';
+import Hold from '../../components/Hold.astro';
+import Topics from '../../components/Topics.astro';
 import { SITE, YOUTUBE } from '../../data/site';
 import { visibleVideoWorks, videoFile, VIDEO_CATEGORIES } from '../../data/videoWorks';
 
@@ -13,38 +16,46 @@ const pageDescription =
 // 強みの見出しは本人指定の4語（撮影なし・最短1週間・低価格・高品質）。金額は出さず理由で説明する
 const strengths = [
   {
-    icon: '/gen/icon-no-camera.webp',
+    photo: 'v-camera',
+    alt: 'レンズにふたをして棚に置かれた古い撮影機（イメージ）',
     en: 'NO SHOOTING',
     title: '撮影なし',
     desc: 'カメラもロケ地も出演者もいりません。伝えたい内容と、お手持ちの写真やロゴ、資料があれば制作を始められます。実在の店舗や商品は、既存の写真を素材にできます。',
   },
   {
-    icon: '/gen/icon-fast.webp',
+    photo: 'v-week',
+    alt: '机の上に、絵コンテのカードを7枚並べている手元（イメージ）',
     en: 'FAST DELIVERY',
     title: '最短1週間',
     desc: '撮影の日程調整やロケがないぶん、構成が決まればすぐ制作に入れます。納期は尺や内容、修正回数によって変わるため、ヒアリングの際に具体的な日程をご案内します。',
   },
   {
-    icon: '/gen/icon-cost.webp',
+    photo: 'v-gear',
+    alt: '使わずにしまわれている、撮影の機材（イメージ）',
     en: 'LOW COST',
     title: '低価格',
-    desc: '撮影費やロケ費、出演者や機材の手配がいらないため、そのぶん費用を抑えられます。内容と本数に応じてお見積りしますので、ご予算の目安をお聞かせください。',
+    desc: '撮影費やロケ費、出演者や機材の手配がいらないため、そのぶん費用を抑えられます。内容と本数に応じてお見積もりしますので、ご予算の目安をお聞かせください。',
   },
   {
-    icon: '/gen/icon-quality.webp',
+    photo: 'v-dial',
+    alt: '編集用のつまみを回している手元（イメージ）',
     en: 'HIGH QUALITY',
     title: '高品質',
     desc: '映像生成AIと音声AI、音楽生成AIで素材をつくり、構成と編集、仕上げは人が行います。チームには映像制作を本業とする編集者もおり、AI任せにしない品質を保ちます。',
   },
 ];
 
+// 特長の写真の下で動く小さな図。言葉はそれぞれの説明文にあるものだけを使う
+const cut: Record<string, string[]> = { 'v-camera': ['カメラ', 'ロケ地', '出演者'], 'v-gear': ['撮影費', 'ロケ費', '出演者や機材の手配'] };
+const hands = ['映像生成AI', '音声AI', '音楽生成AI'];
+
 const useCases = [
-  { name: '会社紹介と採用の動画', desc: '事業や職場の雰囲気を、写真と資料から動画に。採用サイトや説明会でそのまま使えます。' },
-  { name: '商品やサービスのPR', desc: 'お手持ちの商品写真をもとに、動きのあるPR動画にします。展示会やWebサイトでの紹介に。' },
-  { name: 'SNSのショート動画', desc: 'リールやショート向けの縦型の短い動画を、複数本まとめて継続的に制作できます。' },
-  { name: 'CMやイベント告知', desc: 'セールや催し、新店舗の案内を短い動画に。Webの広告やデジタルサイネージにも使えます。' },
-  { name: '解説やマニュアル動画', desc: 'AIアバターと合成音声で、出演者なしの説明動画に。社内研修やお客様向けの使い方案内に。' },
-  { name: 'オリジナル曲とMV', desc: '音楽生成AIで会社や商品のテーマ曲をつくり、映像を合わせたミュージックビデオにします。' },
+  { img: 'm-company', name: '会社紹介と採用の動画', desc: '事業や職場の雰囲気を、写真と資料から動画に。採用サイトや説明会でそのまま使えます。' },
+  { img: 'm-product', name: '商品やサービスのPR', desc: 'お手持ちの商品写真をもとに、動きのあるPR動画にします。展示会やWebサイトでの紹介に。' },
+  { img: 'm-short', name: 'SNSのショート動画', desc: 'リールやショート向けの縦型の短い動画を、複数本まとめて継続的に制作できます。' },
+  { img: 'm-event', name: 'CMやイベント告知', desc: 'セールや催し、新店舗の案内を短い動画に。Webの広告やデジタルサイネージにも使えます。' },
+  { img: 'm-guide', name: '解説やマニュアル動画', desc: 'AIアバターと合成音声で、出演者なしの説明動画に。社内研修やお客様向けの使い方案内に。' },
+  { img: 'm-song', name: 'オリジナル曲とMV', desc: '音楽生成AIで会社や商品のテーマ曲をつくり、映像を合わせたミュージックビデオにします。' },
 ];
 
 const comparison = [
@@ -76,7 +87,7 @@ const faq = [
   },
   {
     q: '費用はどのくらいかかりますか。',
-    a: 'お見積りでご案内します。尺と本数、内容（アバターやオリジナル曲の有無など）によって変わります。撮影費やロケ費、出演者の手配がかからないぶん、費用を抑えやすい制作方法です。',
+    a: 'お見積もりでご案内します。尺と本数、内容（アバターやオリジナル曲の有無など）によって変わります。撮影費やロケ費、出演者の手配がかからないぶん、費用を抑えやすい制作方法です。',
   },
   {
     q: '修正はできますか。',
@@ -99,12 +110,16 @@ const faq = [
 // 本番は掲載許可済みの作品だけ（videoWorks.ts の permission）
 const VIDEO_WORKS = visibleVideoWorks();
 const hasWorks = VIDEO_WORKS.length > 0;
+const topics: [string, string][] = [['works', '制作した動画'], ['strengths', '4つの特長'], ['use-cases', 'つくれる動画'], ['compare', '撮影との違い'], ['flow', '制作の流れ'], ['faq', 'よくある質問']];
+// 編集机の見本（10場面）が、どの作品のものか。題名の表示と、作品を開くボタンに使う
+const REEL = ['exhibition-brand', 'app-intro', 'necklace-ad-1', 'exhibition-brand', 'exhibition-brand', 'image-song-ad', 'image-song-ad', 'association-pv', 'exhibition-brand', 'exhibition-brand'];
+const reel = REEL.map((slug) => { const w = VIDEO_WORKS.find((v) => v.slug === slug)!; return { slug, title: w.title, client: w.client }; });
 const usedCategories = VIDEO_CATEGORIES.filter((c) => VIDEO_WORKS.some((w) => w.category === c));
 
 // SEO: サービス・FAQ・各作品の構造化データ
 const serviceLd = {
   '@context': 'https://schema.org',
-  '@type': 'Service',
+  '@type': 'Service', '@id': `${SITE.domain}/ai-video/#service`,
   name: 'AI動画制作',
   serviceType: 'AI動画制作',
   description: pageDescription,
@@ -124,6 +139,11 @@ const faqLd = {
     acceptedAnswer: { '@type': 'Answer', text: f.a },
   })),
 };
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [['ホーム', '/'], ['サービス一覧', '/service/'], ['AI動画制作', '/ai-video/']].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE.domain + path })),
+};
 const videoLd = VIDEO_WORKS.map((w) => ({
   '@context': 'https://schema.org',
   '@type': 'VideoObject',
@@ -136,79 +156,57 @@ const videoLd = VIDEO_WORKS.map((w) => ({
 }));
 ---
 
-<Base fullTitle={pageTitle} description={pageDescription} onDark={true} ogImage="/gen/og-ai-video.jpg">
+<Base fullTitle={pageTitle} description={pageDescription} ogImage="/og/video.jpg">
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(serviceLd)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqLd)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbLd)} />
   {videoLd.map((ld) => <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />)}
 
-  <!-- ヒーロー: 背景は作品の抜粋をつないだ無音ループ（回線が十分なときだけ読み込む）。無いときは静止画 -->
-  <section class="vh-hero">
-    <div class="vh-bg" aria-hidden="true"></div>
-    <div class="vh-video-slot" aria-hidden="true"></div>
-    <div class="vh-veil" aria-hidden="true"></div>
-    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-    <ParticleField density={6} opacity={0.35} />
-    <div class="container vh-inner">
-      <p class="vh-label reveal is-in">AI VIDEO PRODUCTION</p>
-      <h1 class="vh-title reveal is-in">
-        <span class="vh-kicker">AI動画制作</span>
-        <span class="vh-line">撮影なしで、</span>
-        <span class="vh-line">伝わる動画を。</span>
-      </h1>
-      <p class="vh-sub reveal is-in">
-        映像生成AIと音声AI、音楽生成AIでつくった素材を、映像制作の経験をもつ人の手で仕上げる動画制作です。会社紹介や商品PR、採用、SNS向けの短い動画まで、お手持ちの写真や資料から最短1週間（尺や内容によります）でお届けします。
-      </p>
-      <ul class="vh-chips reveal is-in" aria-label="AI動画制作の特長">
-        {strengths.map((s) => (
-          <li><img src={s.icon} alt="" width="28" height="28" decoding="async" />{s.title}</li>
-        ))}
-      </ul>
-      <div class="vh-actions reveal is-in">
-        <a href="/contact/?type=video&from=ai-video" class="btn btn--primary btn--lg">動画制作を相談する <span class="arrow">→</span></a>
-        <a href="#works" class="btn btn--ghost-white">制作した動画を見る</a>
+  {/* 夜の編集机。広い画面では、スクロールするとモニターの中へ入っていき、作品の見本が画面いっぱいになる */}
+  <section class="film-hero" data-night data-lead data-desk-root>
+    <div class="stage">
+      <div class="cam"><EditDesk ui first bare alt="夜の編集机。モニターに、制作した動画の見本が流れている（机はイメージ）" /></div>
+      <i class="veil" aria-hidden="true"></i>
+      <div class="container copy" data-words>
+        <p class="en" lang="en">AI Video Production</p>
+        <h1><small>AI動画制作 </small><span>撮影なしで、</span><span>伝わる動画を。</span></h1>
+        <p class="lead" data-ph>映像生成AIと音声AI、音楽生成AIでつくった素材を、映像制作の経験をもつ人の手で仕上げる動画制作です。会社紹介や商品PR、採用、SNS向けの短い動画まで、お手持ちの写真や資料から最短1週間（尺や内容によります）でお届けします。</p>
+        <ul class="chips" aria-label="AI動画制作の特長">
+          {strengths.map((s) => <li><ActionIcon name="check" />{s.title}</li>)}
+        </ul>
+        <div class="actions">
+          <a href="/contact/?type=video&from=ai-video" class="btn btn--primary" data-cta="video-hero" data-cta-kind="video"><ActionIcon name="mail" />動画制作を相談する</a>
+          <a href="#works" class="btn glass">制作した動画を見る</a>
+        </div>
       </div>
+      <div class="now" data-reel={JSON.stringify(reel)}>
+        <p><span>再生中の作品</span><b>{reel[0].title}</b><small>{reel[0].client}</small></p>
+        <button type="button" class="btn">この作品を音つきで見る</button>
+      </div>
+      <Hold />
     </div>
   </section>
+  <Topics items={topics} night />
 
-  <!-- 強み4つ -->
-  <section class="section" id="strengths">
-    <div class="container">
-      <SectionHead en="WHY AI VIDEO" title="撮影しないから、<span class='nb'>速く、安く、自由に。</span>" lead="WizTryのAI動画制作は、撮影の工程をまるごとAIに置き換えます。浮いた時間と費用を、構成と仕上げの質に回します。" />
-      <div class="grid grid--4 vs-grid">
-        {strengths.map((s, i) => (
-          <article class:list={['card', 'vs-card', 'tilt', 'reveal', `reveal-d${i + 1}`]}>
-            <img class="vs-icon" src={s.icon} alt="" width="96" height="96" loading="lazy" decoding="async" />
-            <span class="vs-en">{s.en}</span>
-            <h3>{s.title}</h3>
-            <p>{s.desc}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 制作実績 -->
+  <!-- 制作した動画 -->
   <noscript><style>.vw-filter { display: none !important; }</style></noscript>
-  <section class="section section--navy vw-sec" id="works">
+  <section class="section section--navy works" id="works" data-night>
     <div class="container">
       <SectionHead en="WORKS" title="制作した動画" lead="WizTryのメンバーがAIで制作した動画です。どれも撮影をせずに、写真や資料、AIで生成した素材から組み立てています。" />
-
       {hasWorks ? (
         <>
           {usedCategories.length > 1 && (
-            <div class="vw-filter reveal" role="group" aria-label="カテゴリで絞り込む">
-              <button type="button" class="vw-chip is-active" data-filter="all" aria-pressed="true">すべて</button>
-              {usedCategories.map((c) => (
-                <button type="button" class="vw-chip" data-filter={c} aria-pressed="false">{c}</button>
-              ))}
+            <div class="vw-filter" role="group" aria-label="カテゴリで絞り込む">
+              <button type="button" class="vw-chip" data-filter="all" aria-pressed="true">すべて</button>
+              {usedCategories.map((c) => <button type="button" class="vw-chip" data-filter={c} aria-pressed="false">{c}</button>)}
             </div>
           )}
-          <ul class="vw-grid">
-            {VIDEO_WORKS.map((w, i) => (
-              <li class:list={['vw-item', 'reveal', `reveal-d${(i % 3) + 1}`]} data-category={w.category}>
+          <ul class="vw-list">
+            {VIDEO_WORKS.map((w) => (
+              <li class:list={['vw-item', w.orientation]} data-category={w.category} data-in>
                 <button
                   type="button"
-                  class:list={['vw-card', `vw-card--${w.orientation}`]}
+                  class="vw-card"
                   id={`work-${w.slug}`}
                   data-slug={w.slug}
                   data-src={videoFile(w, 'mp4')}
@@ -217,21 +215,19 @@ const videoLd = VIDEO_WORKS.map((w) => ({
                   data-client={w.client}
                   data-meta={w.method}
                   data-orientation={w.orientation}
+                  data-peek={w.permission === 'cleared' ? `/live/w-${w.slug}.mp4` : undefined}
                 >
-                  <span class="vw-poster">
-                    {w.orientation === 'portrait' && (
-                      <img class="vw-poster-blur" src={videoFile(w, 'webp')} alt="" loading="lazy" decoding="async" />
-                    )}
-                    <img class="vw-poster-img" src={videoFile(w, 'webp')} alt="" loading="lazy" decoding="async" />
-                    <span class="vw-play" aria-hidden="true"><i></i></span>
-                    <span class="vw-dur"><span class="sr-only">長さ</span>{w.duration}</span>
-                    {w.permission === 'pending' && <span class="vw-pending">掲載確認待ち（本番には出ません）</span>}
+                  <span class="poster" data-peek-in>
+                    <img src={videoFile(w, 'webp')} data-small="360,720" sizes={w.orientation === 'portrait' ? '(max-width: 760px) 168px, 259px' : '(max-width: 760px) 350px, 546px'} alt="" loading="lazy" decoding="async" />
+                    <span class="play" aria-hidden="true"></span>
+                    <span class="dur"><span class="sr-only">長さ</span>{w.duration}</span>
+                    {w.permission === 'pending' && <span class="pending">掲載確認待ち（本番には出ません）</span>}
                   </span>
-                  <span class="vw-body">
-                    <span class="vw-cat">{w.category}</span>
-                    <span class="vw-title">{w.title}<span class="sr-only">を再生する</span></span>
-                    <span class="vw-client">{w.client}</span>
-                    <span class="vw-meta">{w.method}</span>
+                  <span class="about">
+                    <span class="cat">{w.category}</span>
+                    <span class="name" data-ph>{w.title}<span class="sr-only">を再生する</span></span>
+                    <span class="client">{w.client}</span>
+                    <span class="how" data-wb>{w.method}</span>
                   </span>
                 </button>
               </li>
@@ -239,54 +235,71 @@ const videoLd = VIDEO_WORKS.map((w) => ({
           </ul>
         </>
       ) : (
-        <p class="vw-empty reveal">制作実績は準備中です。</p>
+        <p class="vw-empty">制作実績は準備中です。</p>
       )}
-      <p class="vw-note reveal">
-        ※掲載している動画は、お客様の許可を得たもの、または自社で制作したもので、AIで生成した映像や音声を含みます。
-      </p>
+      <p class="vw-note">※掲載している動画は、お客様の許可を得たもの、または自社で制作したもので、AIで生成した映像や音声を含みます。</p>
     </div>
 
-    <dialog class="vw-dialog" aria-label="動画の再生">
-      <div class="vw-dialog-inner">
-        <button type="button" class="vw-close" aria-label="閉じる"><span aria-hidden="true">×</span></button>
-        <div class="vw-stage">
-          <video controls playsinline preload="none"></video>
-        </div>
-        <div class="vw-caption">
-          <p class="vw-caption-title"></p>
-          <p class="vw-caption-meta"><span class="vw-caption-client"></span><span class="vw-caption-method"></span></p>
-        </div>
+    <dialog class="player" aria-label="動画の再生">
+      <div class="screen"><video controls playsinline preload="none"></video></div>
+      <div class="caption">
+        <div><p class="cap-title"></p><p class="cap-client"></p><p class="cap-how"></p></div>
+        <a href="/contact/?type=video&from=ai-video" class="btn" data-cta="video-player" data-cta-kind="video"><ActionIcon name="mail" />動画制作を相談する</a>
+        <div class="turn"><button type="button" data-turn="-1"><ActionIcon name="right" />前の作品</button><button type="button" data-turn="1">次の作品<ActionIcon name="right" /></button></div>
       </div>
+      <button type="button" class="shut" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
     </dialog>
   </section>
 
+  <!-- 4つの特長 -->
+  <section class="section" id="strengths">
+    <div class="container points">
+      <SectionHead en="WHY AI VIDEO" title="撮影しないから、<span class='nb'>速く、安く、自由に。</span>" lead="WizTryのAI動画制作は、撮影の工程をまるごとAIに置き換えます。浮いた時間と費用を、構成と仕上げの質に回します。" />
+      {strengths.map((s) => (
+        <article class="point" data-in>
+          <figure>
+            <img src={`/gen/${s.photo}-s.webp`} srcset={`/gen/${s.photo}-s.webp 760w, /gen/${s.photo}.webp 1200w`} sizes="(max-width: 760px) 100vw, 560px" width="1200" height="800" alt={s.alt} loading="lazy" decoding="async" />
+            <div class="mark" aria-hidden="true">
+              {cut[s.photo]?.map((w, i) => <span class="off" style={`--i:${i}`}>{w}</span>)}
+              {s.photo === 'v-week' && Array.from({ length: 7 }, (_, i) => <i style={`--i:${i}`}></i>)}
+              {s.photo === 'v-dial' && <Fragment>{hands.map((w, i) => <span class="ai" style={`--i:${i}`}>{w}</span>)}<span class="man">人の構成・編集・仕上げ</span></Fragment>}
+            </div>
+          </figure>
+          <span class="tag-en" lang="en">{s.en}</span>
+          <h3>{s.title}</h3>
+          <p>{s.desc}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
   <!-- つくれる動画 -->
-  <section class="section" id="use-cases">
+  <section class="section section--alt" id="use-cases">
     <div class="container">
       <SectionHead en="WHAT WE MAKE" title="こんな動画をつくれます" />
-      <div class="grid grid--3 uc-grid">
-        {useCases.map((u, i) => (
-          <article class:list={['card', 'uc-card', 'reveal', `reveal-d${(i % 3) + 1}`]}>
-            <span class="uc-num">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{u.name}</h3>
-            <p>{u.desc}</p>
+      <div class="uses">
+        {useCases.map((u) => (
+          <article class="use" data-in>
+            <div class="still" data-veil><img src={`/live/${u.img}.webp`} data-small="400,720" sizes="(max-width: 760px) 170px, 354px" width="960" height="600" alt="" loading="lazy" decoding="async" /></div>
+            <div><h3>{u.name}</h3><p>{u.desc}</p></div>
           </article>
         ))}
       </div>
+      <p class="uses-note">画像は、いずれも上の「制作した動画」の一場面です。</p>
     </div>
   </section>
 
   <!-- 撮影する制作との違い -->
-  <section class="section section--alt" id="compare">
-    <div class="container">
+  <section class="section" id="compare">
+    <div class="container compare">
       <SectionHead en="COMPARISON" title="撮影する動画制作との違い" />
-      <div class="cmp-wrap reveal">
-        <table class="cmp" role="table">
+      <div class="sheet" data-in>
+        <table role="table">
           <thead role="rowgroup">
             <tr role="row">
               <th scope="col" role="columnheader"><span class="sr-only">項目</span></th>
               <th scope="col" role="columnheader">撮影する制作</th>
-              <th scope="col" role="columnheader" class="cmp-ai">WizTryのAI動画制作</th>
+              <th scope="col" role="columnheader" class="ours">WizTryのAI動画制作</th>
             </tr>
           </thead>
           <tbody role="rowgroup">
@@ -294,64 +307,44 @@ const videoLd = VIDEO_WORKS.map((w) => ({
               <tr role="row">
                 <th scope="row" role="rowheader">{r.item}</th>
                 <td role="cell">{r.shoot}</td>
-                <td role="cell" class="cmp-ai">{r.ai}</td>
+                <td role="cell" class="ours"><ActionIcon name="check" /><span>{r.ai}</span></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="cmp-note reveal">撮影する制作には、実際の人や場所の空気感をそのまま伝えられる良さがあります。目的に応じて、どちらが合うかもご相談いただけます。</p>
+      <p class="sheet-note">撮影する制作には、実際の人や場所の空気感をそのまま伝えられる良さがあります。目的に応じて、どちらが合うかもご相談いただけます。</p>
     </div>
   </section>
 
   <!-- 制作の流れ・ご用意いただくもの -->
-  <section class="section" id="flow">
+  <section class="section section--alt" id="flow">
     <div class="container">
-      <div class="flow-split">
+      <SectionHead en="FLOW" title="制作の流れ" />
+      <ol class="way">
+        {flow.map((f, i) => <li style={`--i:${i}`}><span>{f.step}</span><div><h3>{f.title}</h3><p>{f.desc}</p></div></li>)}
+      </ol>
+      <aside class="prep" aria-labelledby="prep-title" data-in>
+        <img src="/gen/v-prep-s.webp" srcset="/gen/v-prep-s.webp 760w, /gen/v-prep.webp 1200w" sizes="(max-width: 900px) 100vw, 826px" width="1200" height="800" alt="机に並べた会社案内と商品の写真、動画で伝えたいことのメモ（イメージ）" loading="lazy" decoding="async" />
         <div>
-          <SectionHead en="FLOW" title="制作の流れ" />
-          <div class="flow">
-            {flow.map((f, i) => (
-              <div class:list={['flow-step', 'reveal', `reveal-d${(i % 4) + 1}`]}>
-                <div class="badge">
-                  <small>STEP</small>
-                  <span>{f.step}</span>
-                </div>
-                <div>
-                  <h3>{f.title}</h3>
-                  <p>{f.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <aside class="prep reveal reveal-d2" aria-labelledby="prep-title">
-          <span class="prep-en">PREPARATION</span>
+          <span class="tag-en" lang="en">PREPARATION</span>
           <h3 id="prep-title">ご用意いただくもの</h3>
-          <p class="prep-lead">カメラも、出演する社員も、撮影のために空けていただく日程も必要ありません。</p>
-          <ol class="prep-list">
-            {prepare.map((p) => (
-              <li>
-                <strong>{p.title}</strong>
-                <span>{p.desc}</span>
-              </li>
-            ))}
-          </ol>
-          <figure class="prep-figure">
-            <img src="/gen/scene-ai-video.webp" alt="撮影機材を使わず、パソコンの編集画面で動画を仕上げている様子" loading="lazy" decoding="async" />
-          </figure>
-        </aside>
-      </div>
+          <p>カメラも、出演する社員も、撮影のために空けていただく日程も必要ありません。</p>
+          <ul>
+            {prepare.map((p) => <li><ActionIcon name="check" /><div><strong>{p.title}</strong><span>{p.desc}</span></div></li>)}
+          </ul>
+        </div>
+      </aside>
     </div>
   </section>
 
   <!-- よくある質問 -->
-  <section class="section section--alt" id="faq">
-    <div class="container">
-      <SectionHead en="FAQ" title="よくある質問" center />
-      <div class="faq faq-narrow reveal">
+  <section class="section" id="faq">
+    <div class="container asks">
+      <SectionHead en="FAQ" title="よくある質問" />
+      <div class="faq">
         {faq.map((item) => (
-          <details>
+          <details name="video-faq">
             <summary>{item.q}</summary>
             <p>{item.a}</p>
           </details>
@@ -361,15 +354,15 @@ const videoLd = VIDEO_WORKS.map((w) => ({
   </section>
 
   <!-- YouTube -->
-  <section class="section section--tight">
+  <section class="tube">
     <div class="container">
-      <a class="yt-band reveal" href={YOUTUBE.url} target="_blank" rel="noopener">
-        <span class="yt-en">YOUTUBE</span>
-        <span class="yt-text">
+      <a href={YOUTUBE.url} target="_blank" rel="noopener">
+        <i aria-hidden="true"></i>
+        <span class="words" data-wb>
           <strong>AI動画のつくり方は、代表の末松がYouTubeでも発信しています</strong>
           <span>チャンネル「{YOUTUBE.name}」で、映像生成AIの使い方や企業CMのつくり方を紹介しています。</span>
         </span>
-        <span class="yt-go">チャンネルを見る <span class="arrow">→</span></span>
+        <span class="go">チャンネルを見る<ActionIcon name="external" /></span>
       </a>
     </div>
   </section>
@@ -382,585 +375,418 @@ const videoLd = VIDEO_WORKS.map((w) => ({
 </Base>
 
 <script>
-  // ヒーロー背景の作品ダイジェスト: 回線が十分で、省データ・省モーションでない場合だけ読み込む
-  function initShowreel() {
-    const slot = document.querySelector('.vh-video-slot');
-    if (!slot || slot.querySelector('video')) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const conn = (navigator as any).connection;
-    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
-    const sp = window.matchMedia('(max-width: 768px)').matches;
-    const src = sp ? '/videos/ai-video/showreel-sp.mp4' : '/videos/ai-video/showreel-pc.mp4';
-    const v = document.createElement('video');
-    v.setAttribute('muted', '');
-    v.setAttribute('autoplay', '');
-    v.setAttribute('playsinline', '');
-    v.setAttribute('loop', '');
-    v.muted = true;
-    v.loop = true;
-    v.preload = 'auto';
-    v.src = src;
-    v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
-    v.addEventListener('loadeddata', () => v.classList.add('is-playing'), { once: true });
-    v.addEventListener('error', () => v.remove(), { once: true });
-    slot.appendChild(v);
-    const tryPlay = () => v.play().catch(() => {});
-    tryPlay();
-    v.addEventListener('canplaythrough', tryPlay, { once: true });
-    window.addEventListener('touchend', tryPlay, { once: true, passive: true });
+  import { inview } from '../../scripts/inview';
+  import { peek } from '../../scripts/live';
+  type Reel = { slug: string; title: string; client: string };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 1100px) and (min-aspect-ratio: 14/10) and (prefers-reduced-motion: no-preference)');
+
+  // スクロールに合わせて、編集画面の中の映像へ近づく。映像が画面をちょうど覆ったところで止まる
+  function camera(hero: HTMLElement) {
+    const q = (s: string) => hero.querySelector<HTMLElement>(s)!, stage = q('.stage'), cam = q('.cam'), film = q('.preview'), copy = q('.copy'), actions = q('.actions'), veil = q('.veil');
+    let full = 1, at = 0, raf = 0, then = 0;
+    const draw = () => {
+      const p = at * at * (3 - 2 * at);
+      cam.style.transform = `scale(${Math.pow(full, p).toFixed(5)})`;
+      copy.style.opacity = String(Math.max(0, 1 - p * 3.4)); copy.style.transform = `translateX(${(-p * 10).toFixed(2)}vw)`; actions.style.visibility = p > .32 ? 'hidden' : '';
+      veil.style.opacity = String(Math.max(0, 1 - p * 1.7));
+      hero.classList.toggle('is-full', p > .94);
+    };
+    const step = (now: number) => {
+      raf = 0; if (!wide.matches) return;
+      const r = hero.getBoundingClientRect(), to = Math.min(1, Math.max(0, -r.top / ((r.height - stage.offsetHeight) * .8)));
+      hero.classList.toggle('is-past', r.bottom < innerHeight * .4);
+      const dt = Math.min(.05, (now - then) / 1000 || .016); then = now;
+      at += (to - at) * (1 - Math.exp(-dt * 13)); if (Math.abs(to - at) < .0008) at = to;
+      draw(); if (at !== to) raf = requestAnimationFrame(step);
+    };
+    const kick = () => { if (!raf && wide.matches) { then = performance.now(); raf = requestAnimationFrame(step); } };
+    const measure = () => {
+      if (!wide.matches) { [cam, copy, veil].forEach((el) => el.removeAttribute('style')); hero.classList.remove('is-full'); return; }
+      cam.style.transform = 'none';
+      const s = stage.getBoundingClientRect(), r = film.getBoundingClientRect(), c = cam.getBoundingClientRect();
+      // 横長の画面は画面いっぱいに。16:9より縦に長い画面では、左右の文字が切れないように、映像の全体が見える所で止める
+      full = Math.max(s.width / r.width, s.width * 9 / 16 < s.height ? 0 : s.height / r.height) * 1.006;
+      // 拡大しても動かない一点。ここを軸にすると、映像の中心がちょうど画面の中心へ来る
+      const fix = (a: number, b: number) => (b - full * a) / (1 - full);
+      cam.style.transformOrigin = `${fix(r.left + r.width / 2, s.left + s.width / 2) - c.left}px ${fix(r.top + r.height / 2, s.top + s.height / 2) - c.top}px`;
+      draw(); kick();
+    };
+    const sizes = new ResizeObserver(measure); sizes.observe(stage); wide.addEventListener('change', measure); addEventListener('scroll', kick, { passive: true });
+    return () => { cancelAnimationFrame(raf); sizes.disconnect(); wide.removeEventListener('change', measure); removeEventListener('scroll', kick); };
   }
 
-  // 制作実績: カテゴリ絞り込みと、ダイアログでの再生
-  function initWorks() {
-    const sec = document.querySelector<HTMLElement>('.vw-sec');
-    if (!sec || sec.dataset.ready) return;
-    sec.dataset.ready = '1';
+  function works(hero: HTMLElement, sec: HTMLElement) {
+    const items = [...sec.querySelectorAll<HTMLElement>('.vw-item')], chips = [...sec.querySelectorAll<HTMLButtonElement>('.vw-chip')], cards = [...sec.querySelectorAll<HTMLButtonElement>('.vw-card')];
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+      const pick = chip.dataset.filter!;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      items.forEach((it) => { it.hidden = !(pick === 'all' || it.dataset.category === pick); it.classList.remove('is-wait'); });
+      if (!calm.matches) items.filter((it) => !it.hidden).forEach((it, i) => it.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: i * 45, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards' }));
+    }));
 
-    const chips = sec.querySelectorAll<HTMLButtonElement>('.vw-chip');
-    const items = sec.querySelectorAll<HTMLElement>('.vw-item');
-    chips.forEach((chip) =>
-      chip.addEventListener('click', () => {
-        const f = chip.dataset.filter;
-        chips.forEach((c) => {
-          const on = c === chip;
-          c.classList.toggle('is-active', on);
-          c.setAttribute('aria-pressed', String(on));
-        });
-        items.forEach((it) => {
-          it.hidden = !(f === 'all' || it.dataset.category === f);
-        });
-      })
-    );
-
-    const dlg = sec.querySelector<HTMLDialogElement>('.vw-dialog');
-    const video = dlg?.querySelector('video');
-    const tTitle = dlg?.querySelector('.vw-caption-title');
-    const tClient = dlg?.querySelector('.vw-caption-client');
-    const tMethod = dlg?.querySelector('.vw-caption-method');
-    if (!dlg || !video) return;
-
-    // 背面スクロールの停止を解く。close イベントが届かない環境があるため、閉じる操作ごとに直接呼ぶ
-    const release = () => {
-      video.pause();
-      document.documentElement.style.overflow = '';
-    };
-    const close = () => {
-      release();
-      video.removeAttribute('src');
-      video.load();
-      if (dlg.open) dlg.close();
-    };
-    const open = (card: HTMLButtonElement) => {
-      dlg.dataset.orientation = card.dataset.orientation || 'landscape';
-      video.poster = card.dataset.poster || '';
-      video.src = card.dataset.src || '';
-      if (tTitle) tTitle.textContent = card.dataset.title || '';
-      if (tClient) tClient.textContent = card.dataset.client || '';
-      if (tMethod) tMethod.textContent = card.dataset.meta || '';
-      dlg.showModal();
-      // 表示中は背面のページを動かさない（スマホで背面がスクロールするのを防ぐ）
-      document.documentElement.style.overflow = 'hidden';
+    const box = sec.querySelector<HTMLDialogElement>('.player')!, screen = box.querySelector<HTMLElement>('.screen')!, video = box.querySelector('video')!, say = (s: string, t = '') => { box.querySelector(s)!.textContent = t; };
+    let here: HTMLButtonElement | undefined;
+    // 背面のスクロール停止を解く。close が届かない環境があるため、閉じる操作ごとに直接呼ぶ
+    const release = () => { video.pause(); document.documentElement.style.overflow = ''; };
+    const close = () => { release(); video.removeAttribute('src'); video.load(); if (box.open) box.close(); };
+    const show = (card: HTMLButtonElement) => {
+      here = card; const d = card.dataset;
+      box.dataset.orientation = d.orientation; video.poster = d.poster!; video.src = d.src!;
+      say('.cap-title', d.title); say('.cap-client', d.client); say('.cap-how', d.meta);
       video.play().catch(() => {});
     };
-    sec.querySelectorAll<HTMLButtonElement>('.vw-card').forEach((card) =>
-      card.addEventListener('click', () => open(card))
-    );
-    dlg.querySelector('.vw-close')?.addEventListener('click', close);
-    dlg.addEventListener('cancel', release); // Escキー
-    dlg.addEventListener('close', release);
-    // ?v=<slug> で来たら、その作品を開いた状態にする（サービスページの抜粋から）
-    const want = new URLSearchParams(location.search).get('v');
-    const target = want ? sec.querySelector<HTMLButtonElement>(`.vw-card[data-slug="${CSS.escape(want)}"]`) : null;
-    if (target) {
-      target.scrollIntoView({ block: 'center' });
-      open(target);
-    }
-    // 背景（ダイアログの外側）をクリックしたら閉じる
-    dlg.addEventListener('click', (e) => {
-      if (e.target === dlg) close();
+    // 押した作品の絵が、そのまま大きくなって再生画面になる
+    const grow = (from: DOMRect) => {
+      if (calm.matches) return;
+      const to = screen.getBoundingClientRect(); if (!to.width || !from.width) return;
+      const x = from.left + from.width / 2 - to.left - to.width / 2, y = from.top + from.height / 2 - to.top - to.height / 2;
+      screen.animate([{ transform: `translate(${x}px, ${y}px) scale(${from.width / to.width}, ${from.height / to.height})` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2, .85, .2, 1)' });
+    };
+    const open = (card: HTMLButtonElement, from = card.querySelector('.poster')!.getBoundingClientRect()) => {
+      show(card); if (!box.open) box.showModal();
+      document.documentElement.style.overflow = 'hidden'; grow(from);
+    };
+    cards.forEach((card) => card.addEventListener('click', () => open(card)));
+    box.querySelectorAll<HTMLButtonElement>('[data-turn]').forEach((b) => b.addEventListener('click', () => {
+      const list = cards.filter((c) => !c.closest<HTMLElement>('.vw-item')!.hidden), n = here ? list.indexOf(here) : 0, step = Number(b.dataset.turn);
+      show(list[(Math.max(0, n) + step + list.length) % list.length]);
+      if (!calm.matches) box.animate([{ opacity: .35, transform: `translateX(${step * 26}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: 'ease-out' });
+    }));
+    box.querySelector('.shut')!.addEventListener('click', close);
+    box.addEventListener('cancel', release); // Escキー
+    box.addEventListener('close', release);
+    box.addEventListener('click', (e) => { if (e.target === box) close(); });
+
+    // 編集画面で流れている作品の名前。押すと、その作品を音つきで開く
+    const now = hero.querySelector<HTMLElement>('.now')!, reel: Reel[] = JSON.parse(now.dataset.reel!); let clip = reel[0];
+    const [title, client] = [now.querySelector('b')!, now.querySelector('small')!];
+    hero.addEventListener('desk:clip', (e) => {
+      const next = reel[(e as CustomEvent<number>).detail] ?? clip; if (next.slug === clip.slug) return;
+      clip = next; title.textContent = clip.title; client.textContent = clip.client;
+      if (!calm.matches) title.parentElement!.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'ease-out' });
     });
-    document.addEventListener('astro:before-swap', close, { once: true });
+    now.querySelector('button')!.addEventListener('click', () => { const card = cards.find((c) => c.dataset.slug === clip.slug); if (card) open(card, new DOMRect(0, 0, innerWidth, innerHeight)); });
+
+    // ?v=<slug> で来たら、その作品を開いた状態にする（サービス一覧の抜粋から）
+    const want = new URLSearchParams(location.search).get('v'), card = want && cards.find((c) => c.dataset.slug === want);
+    if (card) { card.scrollIntoView({ block: 'center', behavior: 'instant' }); open(card); }
+    return close;
   }
 
-  function initAiVideoPage() {
-    initShowreel();
-    initWorks();
-  }
-  initAiVideoPage();
-  document.addEventListener('astro:page-load', initAiVideoPage);
+  let stops: (() => void)[] = [];
+  document.addEventListener('astro:page-load', () => {
+    const hero = document.querySelector<HTMLElement>('.film-hero'), sec = document.querySelector<HTMLElement>('#works.works');
+    if (!hero || !sec) return;
+    stops = [camera(hero), works(hero, sec), peek(sec)];
+    inview(document.getElementById('main'));
+  });
+  document.addEventListener('astro:before-swap', () => { stops.forEach((stop) => stop()); stops = []; });
 </script>
 
 <style>
-  /* ---------- ヒーロー ---------- */
-  .vh-hero {
-    position: relative;
-    overflow: hidden;
-    color: #fff;
-    background: var(--navy-950);
-    min-height: min(88vh, 860px);
-    display: flex;
-    align-items: center;
-    padding: calc(var(--header-h) + clamp(48px, 7vw, 88px)) 0 clamp(56px, 8vw, 96px);
-  }
-  .vh-bg {
-    position: absolute;
-    inset: 0;
-    background: url('/gen/ph-ai-video.webp') right center / cover no-repeat;
-  }
-  .vh-video-slot { position: absolute; inset: 0; overflow: hidden; }
-  .vh-video-slot :global(video) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    transition: opacity 1.4s ease;
-  }
-  .vh-video-slot :global(video.is-playing) { opacity: 1; }
-  .vh-veil {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(100deg, rgba(5, 13, 30, 0.94) 0%, rgba(5, 13, 30, 0.8) 38%, rgba(10, 22, 48, 0.42) 70%, rgba(10, 22, 48, 0.28) 100%),
-      linear-gradient(0deg, rgba(5, 13, 30, 0.7) 0%, transparent 35%);
-  }
-  .vh-hero :global(.particle-canvas) { z-index: 2; }
-  .vh-inner { position: relative; z-index: 3; }
-  .vh-label {
-    font-family: var(--font-mono);
-    font-weight: 600;
-    font-size: 12px;
-    letter-spacing: 0.24em;
-    color: var(--cyan-400);
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 22px;
-  }
-  .vh-label::before { content: ''; width: 34px; height: 2px; background: var(--accent-grad); border-radius: 2px; }
-  .vh-title { font-weight: 900; letter-spacing: 0.02em; line-height: 1.22; }
-  .vh-kicker {
-    display: inline-block;
-    font-size: clamp(14px, 1.4vw, 16px);
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    padding: 5px 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(255, 255, 255, 0.06);
-    margin-bottom: 18px;
-  }
-  .vh-line { display: block; font-size: clamp(38px, 6.4vw, 76px); }
-  .vh-line:last-child {
-    background: linear-gradient(90deg, #ffffff 0%, #9fd8ff 55%, var(--cyan-400) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .vh-sub {
-    margin-top: 26px;
-    max-width: 38em;
-    color: rgba(255, 255, 255, 0.86);
-    font-size: clamp(15px, 1.5vw, 16.5px);
-  }
-  .vh-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-  .vh-chips li {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 14px;
-    padding: 7px 16px 7px 8px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92);
-    color: var(--navy-900);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  }
-  .vh-chips img { width: 28px; height: 28px; border-radius: 50%; mix-blend-mode: multiply; }
-  .vh-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
-  @media (max-width: 768px) {
-    .vh-hero { min-height: 0; }
-    .vh-bg { background-position: 72% center; }
-    .vh-veil {
-      background: linear-gradient(180deg, rgba(5, 13, 30, 0.72) 0%, rgba(5, 13, 30, 0.86) 55%, rgba(5, 13, 30, 0.94) 100%);
-    }
-    .vh-chips li { font-size: 13px; padding: 6px 14px 6px 6px; }
-    .vh-chips img { width: 24px; height: 24px; }
-    .vh-actions .btn { width: 100%; }
-    .vh-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  :global(.sec-head .nb) { display: inline-block; }
+  /* ---------- 夜の編集机 ---------- */
+  .film-hero { position: relative; background: #0a0c13; color: #fff; }
+  .stage { --cam: min(56.25vw, 52svh); position: relative; isolation: isolate; overflow: hidden; }
+  .cam { position: relative; height: var(--cam); overflow: hidden; background: #120d0b; }
+  .cam :global(.desk) { position: absolute; inset-inline: 0; top: calc((var(--cam) - 56.25vw) * .46); }
+  .stage > :global(.hold) { top: calc(var(--cam) - 60px); bottom: auto; }
+  .veil { position: absolute; inset: 0 0 auto; height: calc(var(--cam) + 1px); background: linear-gradient(#0a0c13b3, transparent 26%, transparent 66%, #0a0c13); pointer-events: none; }
+  .copy { position: relative; padding-block: 8px clamp(44px, 6vw, 70px); }
+  .en { display: flex; align-items: center; gap: 14px; margin: 0; font: 600 13px/1.6 var(--font-mono); letter-spacing: .2em; color: #ffd9a3; text-transform: uppercase; }
+  .en::before { content: ""; width: 34px; height: 2px; border-radius: 2px; background: var(--gold); }
+  h1 { margin: 12px 0 18px; font-size: clamp(40px, 7vw, 66px); font-weight: 800; line-height: 1.26; letter-spacing: .01em; text-shadow: 0 2px 30px #05070dcc; }
+  h1 small { display: block; margin-bottom: 6px; font-size: .32em; line-height: 1.6; letter-spacing: .08em; color: #ffd592; }
+  h1 span { display: block; white-space: nowrap; }
+  .copy .lead { max-width: 42em; margin: 0 0 20px; font-size: clamp(15px, 1.2vw, 17px); line-height: 1.95; color: #ecedf2; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 26px; }
+  .chips li { display: flex; align-items: center; gap: 7px; font-size: clamp(15px, 1.2vw, 17px); font-weight: 700; }
+  .chips :global(svg) { width: 19px; color: var(--gold); stroke-width: 2.6; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .actions .btn { min-height: 56px; padding-inline: clamp(18px, 2vw, 30px); white-space: nowrap; letter-spacing: .02em; }
+  .actions .btn--primary { background: #fff; color: #0b3a94; box-shadow: 0 0 44px #ffc46a47; }
+  .actions .btn--primary:hover { background: #fff3dd; }
+  .glass { color: #fff; background: #14161fa6; box-shadow: inset 0 0 0 1px #ffffff80; }
+  .glass:hover { background: #2b303fcc; transform: translateY(-2px); }
+  .now { display: none; }
 
-  /* ---------- 強み ---------- */
-  .vs-card {
-    padding: clamp(24px, 2.6vw, 32px);
-    display: flex;
-    flex-direction: column;
-    border-top: 4px solid var(--blue-500);
+  @media (min-width: 1100px) and (min-aspect-ratio: 14/10) {
+    .stage { --sh: max(100svh, 620px); --dw: max(100vw, var(--sh) * 16 / 9); height: var(--sh); }
+    .cam { position: absolute; width: var(--dw); height: calc(var(--dw) * 9 / 16); left: calc((100vw - var(--dw)) * .52); top: calc((var(--sh) - var(--dw) * 9 / 16) / 2); }
+    .cam :global(.desk) { top: 0; }
+    .veil { height: 100%; background: linear-gradient(90deg, #090b12f5, #090b12d1 26%, #090b1275 40%, transparent 54%), linear-gradient(#090b1299, transparent 18%, transparent 74%, #090b12cc); }
+    .copy { --left: max(40px, min(11.1vw, 50vw - 560px)); position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; max-width: none; margin: 0; padding: var(--header-h) 0 0 var(--left); }
+    .copy > * { max-width: calc(43.8vw - var(--left) - 28px); }
+    h1 { margin: min(1.6svh, 14px) 0 min(2svh, 20px); font-size: min(4.35vw, 8.4svh, 104px); }
+    .copy .lead { max-width: calc(43.8vw - var(--left) - 28px); margin-bottom: min(2.2svh, 26px); font-size: clamp(14.5px, min(1.18vw, 2svh), 22px); line-height: 1.9; }
+    .chips li { font-size: clamp(15px, 1.1vw, 21px); }
+    .chips { margin-bottom: min(3.2svh, 30px); }
+    .actions { flex-wrap: nowrap; max-width: none; }
+    .stage > :global(.hold) { top: auto; bottom: 26px; right: 26px; }
   }
-  .vs-icon { width: 84px; height: 84px; margin: -6px 0 14px -8px; mix-blend-mode: multiply; }
-  .vs-en {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    color: var(--blue-500);
-  }
-  .vs-card h3 { font-size: 22px; font-weight: 800; margin: 6px 0 12px; }
-  .vs-card p { color: var(--ink-soft); font-size: 14.5px; line-height: 1.8; margin: 0; }
-  @media (max-width: 600px) {
-    .vs-grid { gap: 12px; }
-    .vs-card {
-      display: grid;
-      grid-template-columns: 56px minmax(0, 1fr);
-      column-gap: 14px;
-      padding: 18px 18px 20px;
-    }
-    .vs-icon { grid-row: 1 / span 3; width: 56px; height: 56px; margin: 0; }
-    .vs-card h3 { font-size: 19px; margin: 2px 0 6px; }
-    .vs-card p { font-size: 13.5px; line-height: 1.75; }
+  @media (min-width: 1100px) and (min-aspect-ratio: 14/10) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .film-hero { height: 215svh; }
+    .stage { position: sticky; top: 0; }
+    .cam { will-change: transform; }
+    .now { position: absolute; right: 90px; bottom: 26px; translate: 0 26px; display: flex; align-items: center; justify-content: space-between; gap: 30px; width: min(660px, calc(100vw - 200px)); padding: 17px 18px 17px 28px; border-radius: 20px; background: #0d1018e8; box-shadow: inset 0 0 0 1px #ffffff2b, 0 24px 70px #000000a6; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s, translate .6s cubic-bezier(.2, .8, .2, 1); }
+    .is-full .now { translate: 0 0; opacity: 1; visibility: visible; }
+    .now p { margin: 0; line-height: 1.5; }
+    .now span { display: block; margin-bottom: 1px; font-size: 13px; font-weight: 700; color: #ffd592; }
+    .now b { display: block; font-size: 20px; line-height: 1.5; }
+    .now small { font-size: 13.5px; color: #d0d6e2; }
+    .now .btn { flex: none; min-height: 54px; background: #fff; color: #14161f; white-space: nowrap; }
+    .now .btn::before { content: ""; width: 0; border: solid transparent; border-width: 7px 0 7px 11px; border-left-color: currentColor; }
+    .now .btn:hover { background: #ffe9c4; transform: translateY(-2px); }
+    .is-full :global(.monitor::after) { opacity: 0; }
+    /* 画面いっぱいになったら、編集画面の部品を消して、映像だけにする */
+    .cam :global(:is(.panel, .monitor)) { transition: opacity .45s, background-color .45s; }
+    .is-full :global(.panel) { opacity: 0; }
+    .film-hero.is-full :global(.desk .monitor) { background: #06070b; }
+    .film-hero.is-full :global(.desk .preview) { border-radius: 0; box-shadow: none; }
+    :global(.site-header.is-night:not(.menu-open):has(~ main .film-hero.is-full:not(.is-past))) { background: linear-gradient(#05070dcc, transparent); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .copy > * { animation: vid-rise .95s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .copy > h1 { animation-delay: .07s; }
+    .copy > .lead { animation-delay: .16s; }
+    .copy > .chips { animation-delay: .24s; }
+    .copy > .actions { animation-delay: .3s; }
+    @keyframes vid-rise { from { opacity: 0; transform: translateY(24px); } }
   }
 
-  /* ---------- 制作実績 ---------- */
-  #works, #strengths, #use-cases, #compare, #flow, #faq { scroll-margin-top: 80px; }
-  .vw-filter { display: flex; flex-wrap: wrap; gap: 10px; margin: -12px 0 30px; }
-  .vw-chip {
-    font-size: 13.5px;
-    font-weight: 700;
-    line-height: 1;
-    padding: 11px 20px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    background: rgba(255, 255, 255, 0.06);
-    color: #fff;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-  }
-  .vw-chip:hover { border-color: rgba(255, 255, 255, 0.6); }
-  .vw-chip.is-active { background: #fff; color: var(--navy-900); border-color: #fff; }
-  .vw-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(18px, 2.2vw, 28px);
-  }
+  /* ---------- 制作した動画 ---------- */
+  .works { background: #0a0d15; padding-top: clamp(48px, 5.4vw, 78px); }
+  .works :global(.sec-head) { margin-bottom: 26px; }
+  .works :global(.sec-head .en) { color: #ffd592; }
+  .works :global(.sec-head .lead) { color: #c9cfdd; }
+  .vw-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: clamp(26px, 3vw, 40px); }
+  .vw-chip { min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: #1b202d; color: #dfe4ef; font-size: 14.5px; font-weight: 700; transition: background .2s, color .2s; }
+  .vw-chip:hover { background: #2b3244; }
+  .vw-chip[aria-pressed="true"] { background: #ffd592; color: #2a1a05; }
+  .vw-list { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(34px, 3.8vw, 54px) clamp(16px, 2vw, 28px); }
+  .vw-item { grid-column: span 6; transition: opacity .7s, translate .9s cubic-bezier(.2, .7, .2, 1); }
+  .vw-item.portrait { grid-column: span 3; }
   .vw-item[hidden] { display: none; }
-  .vw-card {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    text-align: left;
-    color: inherit;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius);
-    background: rgba(255, 255, 255, 0.04);
-    overflow: hidden;
-    transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
-  }
-  .vw-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(55, 200, 240, 0.55);
-    background: rgba(255, 255, 255, 0.07);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-  }
-  .vw-card:active { transform: translateY(-1px); }
-  .vw-poster {
-    position: relative;
-    display: block;
-    aspect-ratio: 16 / 9;
-    background: #000;
-    overflow: hidden;
-  }
-  .vw-poster-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-  .vw-card:hover .vw-poster-img { transform: scale(1.04); }
-  .vw-card--portrait .vw-poster-img {
-    position: relative;
-    width: auto;
-    height: 100%;
-    margin-inline: auto;
-    object-fit: contain;
-  }
-  .vw-poster-blur {
-    position: absolute;
-    inset: -10%;
-    width: 120%;
-    height: 120%;
-    object-fit: cover;
-    filter: blur(22px) brightness(0.55);
-  }
-  .vw-play {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 64px;
-    height: 64px;
-    margin: -32px 0 0 -32px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.3s ease, background 0.3s ease;
-  }
-  .vw-play i {
-    width: 0;
-    height: 0;
-    margin-left: 5px;
-    border-style: solid;
-    border-width: 11px 0 11px 18px;
-    border-color: transparent transparent transparent var(--navy-900);
-  }
-  .vw-card:hover .vw-play { transform: scale(1.08); background: #fff; }
-  .vw-dur {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: rgba(5, 13, 30, 0.78);
-    color: #fff;
-  }
-  .vw-pending {
-    position: absolute;
-    left: 10px;
-    top: 10px;
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background: #ffcf33;
-    color: #3a2a00;
-  }
-  .vw-body { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 22px; }
-  .vw-cat {
-    align-self: flex-start;
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--cyan-400);
-  }
-  .vw-title { font-size: 16.5px; font-weight: 800; line-height: 1.5; }
-  .vw-client { font-size: 13px; font-weight: 700; color: rgba(255, 255, 255, 0.86); line-height: 1.6; }
-  .vw-meta { font-size: 13px; color: rgba(255, 255, 255, 0.68); line-height: 1.6; }
-  .vw-empty { color: rgba(255, 255, 255, 0.7); }
-  .vw-note { margin: 28px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.6); }
-  @media (max-width: 900px) {
-    .vw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 600px) {
-    .vw-grid { grid-template-columns: minmax(0, 1fr); }
-    .vw-filter { gap: 9px; }
-    .vw-chip { padding: 12px 14px; font-size: 13px; }
+  .vw-item.is-wait:not(.is-in) { opacity: 0; translate: 0 34px; }
+  .vw-card { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+  .poster { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 16px; background: #171b26; box-shadow: 0 0 0 1px #ffffff1a; transition: box-shadow .35s, scale .5s cubic-bezier(.2, .8, .2, 1); }
+  .portrait .poster { aspect-ratio: 9 / 16; }
+  .poster img, .poster :global(video.peek) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .poster img { transition: scale .9s cubic-bezier(.2, .8, .2, 1); }
+  .poster :global(video.peek) { opacity: 0; transition: opacity .4s; }
+  .vw-card:global(.is-peek) :global(video.peek) { opacity: 1; }
+  .play { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 66px; height: 66px; translate: -50% -50%; border-radius: 50%; background: #ffffffeb; box-shadow: 0 12px 34px #00000073; transition: scale .35s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+  .play::before { content: ""; margin-left: 5px; border: solid transparent; border-width: 11px 0 11px 18px; border-left-color: #0b3a94; }
+  .vw-card:global(.is-peek) .play { scale: .72; opacity: .92; }
+  .dur { position: absolute; right: 12px; top: 12px; padding: 3px 9px; border-radius: 6px; background: #05070dc7; font: 600 13px/1.5 var(--font-en); }
+  .pending { position: absolute; inset: 12px auto auto 12px; padding: 3px 10px; border-radius: 6px; background: #ffd592; color: #2a1a05; font-size: 12px; font-weight: 700; }
+  .about { display: block; padding-top: 16px; }
+  .about span { display: block; }
+  .about .sr-only, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cat { font-size: 13px; font-weight: 700; color: #ffd592; }
+  .name { margin: 4px 0 3px; font-size: clamp(17px, 1.5vw, 21px); font-weight: 800; line-height: 1.5; }
+  .portrait .name { font-size: clamp(15px, 1.2vw, 16.5px); }
+  .client { font-size: 14px; font-weight: 600; color: #dfe4ef; }
+  .how { margin-top: 4px; font-size: 13.5px; line-height: 1.75; color: #aeb7c9; }
+  .vw-note { margin: clamp(30px, 3.4vw, 46px) 0 0; font-size: 13px; color: #aeb7c9; }
+  .vw-empty { color: #c9cfdd; }
+  @media (hover: hover) {
+    .vw-card:hover .poster { scale: 1.012; box-shadow: 0 0 0 2px #ffb84d, 0 26px 60px -20px #000; }
+    .vw-card:hover img { scale: 1.04; }
+    .vw-card:hover .play { scale: 1.1; }
+    .vw-card:global(.is-peek):hover .play { scale: .72; }
   }
 
-  /* 再生ダイアログ */
-  .vw-dialog {
-    width: min(1100px, calc(100vw - 32px));
-    max-height: calc(100dvh - 32px);
-    padding: 0;
-    border: none;
-    border-radius: 18px;
-    background: #050d1e;
-    color: #fff;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
-    overflow: visible;
+  /* 再生画面 */
+  .player { --pad: 170px; width: min(1160px, calc(100vw - 32px), calc((100dvh - var(--pad)) * 16 / 9)); max-width: none; max-height: none; padding: 0; border: 0; background: none; color: #fff; overflow: visible; }
+  .player[data-orientation="portrait"] { width: min(880px, calc(100vw - 32px)); }
+  .player::backdrop { background: #04060ced; backdrop-filter: blur(14px); }
+  .screen { position: relative; overflow: hidden; border-radius: 18px; background: #000; box-shadow: 0 40px 120px #000; }
+  .screen video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+  .caption { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px 20px; padding: 18px 4px 0; }
+  .caption p { margin: 0; }
+  .cap-title { font-size: 18px; font-weight: 800; line-height: 1.5; }
+  .cap-client { font-size: 14px; font-weight: 600; }
+  .cap-how { font-size: 13px; line-height: 1.7; color: #c0c8d8; }
+  .caption .btn { min-height: 48px; padding-inline: 20px; background: #fff; color: #0b3a94; font-size: 14.5px; white-space: nowrap; }
+  .caption .btn:hover { background: #fff3dd; }
+  .turn { display: flex; gap: 8px; }
+  .turn button { display: flex; align-items: center; gap: 5px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 10px; background: #ffffff1f; color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .turn button:hover { background: #ffffff3d; }
+  .turn button:first-child :global(svg) { rotate: 180deg; }
+  .turn :global(svg) { width: 15px; }
+  .shut { position: absolute; right: 0; top: -58px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #ffffff24; color: #fff; }
+  .shut:hover { background: #ffffff47; }
+  .shut svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  @media (min-width: 761px) {
+    .player[data-orientation="portrait"][open] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 34px; }
+    .player[data-orientation="portrait"] .screen { width: min(420px, calc((100dvh - 130px) * 9 / 16)); }
+    .player[data-orientation="portrait"] .screen video { aspect-ratio: 9 / 16; }
+    .player[data-orientation="portrait"] .caption { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 22px; padding: 0 0 12px; }
+    .player[data-orientation="portrait"] .cap-title { font-size: 24px; }
   }
-  .vw-dialog[data-orientation='portrait'] { width: min(440px, calc(100vw - 32px)); }
-  .vw-dialog::backdrop { background: rgba(3, 8, 20, 0.82); backdrop-filter: blur(4px); }
-  .vw-dialog-inner { position: relative; }
-  .vw-stage { background: #000; border-radius: 18px 18px 0 0; overflow: hidden; }
-  .vw-stage video {
-    display: block;
-    width: 100%;
-    max-height: calc(100dvh - 140px);
-    background: #000;
+  @media (prefers-reduced-motion: no-preference) {
+    .player[open]::backdrop, .player[open] .caption, .player[open] .shut { animation: vid-fade .4s ease-out backwards; }
+    @keyframes vid-fade { from { opacity: 0; } }
   }
-  .vw-dialog[data-orientation='landscape'] .vw-stage video { aspect-ratio: 16 / 9; }
-  .vw-dialog[data-orientation='portrait'] .vw-stage video { aspect-ratio: 9 / 16; }
-  .vw-caption { padding: 14px 20px 18px; }
-  .vw-caption-title { font-weight: 800; font-size: 16px; margin: 0 0 2px; }
-  .vw-caption-meta { font-size: 13px; color: rgba(255, 255, 255, 0.68); margin: 0; display: grid; gap: 2px; }
-  .vw-caption-client { font-weight: 700; color: rgba(255, 255, 255, 0.86); }
-  .vw-close {
-    position: absolute;
-    top: -16px;
-    right: -16px;
-    z-index: 2;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: none;
-    background: #fff;
-    color: var(--navy-900);
-    font-size: 26px;
-    line-height: 1;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
-  }
-  @media (max-width: 600px) {
-    .vw-close { top: 8px; right: 8px; width: 40px; height: 40px; }
-  }
+
+  /* ---------- 4つの特長 ---------- */
+  .tag-en { display: block; font: 600 12px/1.6 var(--font-mono); letter-spacing: .2em; color: #9c5900; }
+  .points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(40px, 6vw, 90px); row-gap: clamp(28px, 3vw, 44px); }
+  .points :global(.sec-head) { grid-area: 1 / 1; margin: 0; }
+  .point:nth-of-type(1) { grid-area: 1 / 2 / span 2; }
+  .point:nth-of-type(2) { grid-area: 2 / 1 / span 2; }
+  .point:nth-of-type(3) { grid-area: 3 / 2 / span 2; }
+  .point:nth-of-type(4) { grid-area: 4 / 1 / span 2; }
+  .point figure { position: relative; margin: 0 0 22px; overflow: hidden; border-radius: 24px; background: #201a16; }
+  .point img { display: block; width: 100%; aspect-ratio: 1.42; object-fit: cover; transition: scale 1.6s cubic-bezier(.2, .7, .2, 1); }
+  .point h3 { margin: 4px 0 8px; font-size: clamp(25px, 2.5vw, 34px); font-weight: 800; }
+  .point p { margin: 0; font-size: 16px; line-height: 1.95; color: var(--ink-soft); }
+  .mark { position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 70px clamp(14px, 1.7vw, 24px) clamp(14px, 1.7vw, 22px); background: linear-gradient(transparent, #0f0a08c9); }
+  .mark span { position: relative; padding: 5px 13px; border-radius: 8px; font-size: clamp(13px, 1.1vw, 15px); font-weight: 700; line-height: 1.6; }
+  .off { background: #fffffff0; color: #6b625b; }
+  .off::after { content: ""; position: absolute; inset: calc(50% - 1px) 6px auto; height: 2.5px; border-radius: 2px; background: #d4460f; transform-origin: 0 50%; transition: scale .5s calc(.45s + var(--i) * .28s) cubic-bezier(.5, 0, .2, 1); }
+  .is-wait:not(.is-in) .off::after { scale: 0 1; }
+  .mark i { flex: 1; height: 10px; border-radius: 5px; background: #ffb84d; box-shadow: 0 0 18px #ffb84d99; transition: background .4s calc(.35s + var(--i) * .2s), box-shadow .4s calc(.35s + var(--i) * .2s); }
+  .is-wait:not(.is-in) .mark i { background: #ffffff57; box-shadow: none; }
+  .ai { background: #14110ed1; color: #fff; box-shadow: inset 0 0 0 1px #ffffff52; }
+  .man { background: #ffc766; color: #2a1a05; transition: opacity .5s 1s, translate .7s 1s cubic-bezier(.2, .8, .2, 1); }
+  .is-wait:not(.is-in) .man { opacity: 0; translate: -18px 0; }
+  .ai { transition: opacity .5s calc(.25s + var(--i) * .2s), translate .6s calc(.25s + var(--i) * .2s); }
+  .is-wait:not(.is-in) .ai { opacity: 0; translate: 0 12px; }
 
   /* ---------- つくれる動画 ---------- */
-  .uc-card { padding: clamp(22px, 2.4vw, 30px); position: relative; overflow: hidden; }
-  .uc-num {
-    font-family: var(--font-en);
-    font-weight: 800;
-    font-size: 40px;
-    line-height: 1;
-    background: var(--accent-grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    opacity: 0.9;
-  }
-  .uc-card h3 { font-size: 18.5px; font-weight: 800; margin: 12px 0 8px; }
-  .uc-card p { color: var(--ink-soft); font-size: 14.5px; margin: 0; }
-  @media (max-width: 600px) {
-    .uc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .uc-card { padding: 16px 14px 18px; }
-    .uc-num { font-size: 28px; }
-    .uc-card h3 { font-size: 15px; margin: 8px 0 6px; line-height: 1.45; }
-    .uc-card p { font-size: 12.5px; line-height: 1.7; }
-  }
+  .uses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3.2vw, 44px) clamp(18px, 2.2vw, 30px); }
+  .still { overflow: hidden; border-radius: 16px; background: #14110e; box-shadow: 0 22px 44px -26px #0a1630b3; }
+  .still img { display: block; width: 100%; aspect-ratio: 1.6; object-fit: cover; transition: scale .9s cubic-bezier(.2, .8, .2, 1); }
+  .use:hover img { scale: 1.05; }
+  .use:nth-child(3n + 2) .still { --veil-wait: .12s; }
+  .use:nth-child(3n) .still { --veil-wait: .24s; }
+  .use h3 { margin: 16px 0 5px; font-size: clamp(18px, 1.5vw, 21px); font-weight: 800; }
+  .use p { margin: 0; font-size: 15px; line-height: 1.85; color: var(--ink-soft); }
+  .uses-note { margin: 26px 0 0; font-size: 13px; color: #56657d; }
 
-  /* ---------- 比較表 ---------- */
-  .cmp-wrap {
-    max-width: 920px;
-    margin-inline: auto;
-    background: #fff;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-    overflow: hidden;
-  }
-  .cmp { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  .cmp th, .cmp td { padding: 18px 20px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; font-size: 15px; line-height: 1.6; }
-  .cmp tbody tr:last-child th, .cmp tbody tr:last-child td { border-bottom: none; }
-  .cmp thead th { font-size: 14px; font-weight: 800; color: var(--ink-soft); background: var(--bg-alt); }
-  .cmp thead th:first-child { width: 24%; }
-  .cmp thead th.cmp-ai { background: var(--navy-900); color: #fff; }
-  .cmp tbody th { font-size: 14px; font-weight: 800; color: var(--navy-700); }
-  .cmp td { color: var(--ink-soft); }
-  .cmp td.cmp-ai { color: var(--navy-900); font-weight: 700; background: rgba(47, 107, 255, 0.06); }
-  .cmp-note { max-width: 920px; margin: 20px auto 0; font-size: 13.5px; color: var(--ink-soft); }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-  @media (max-width: 600px) {
-    .cmp, .cmp thead, .cmp tbody { display: block; }
-    .cmp tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .cmp thead th:first-child { display: none; }
-    .cmp th, .cmp td { padding: 12px 14px; font-size: 13.5px; }
-    .cmp thead th { font-size: 12.5px; width: auto; }
-    .cmp tbody th {
-      grid-column: 1 / -1;
-      padding: 10px 14px 4px;
-      font-size: 12px;
-      border-bottom: none;
-      background: #fff;
+  /* ---------- 撮影との違い ---------- */
+  .sheet { overflow: hidden; border-radius: 22px; box-shadow: 0 30px 70px -36px #0a163080, 0 0 0 1px var(--line); }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; }
+  th, td { padding: 19px clamp(14px, 2vw, 28px); text-align: left; vertical-align: middle; font-size: 16px; line-height: 1.65; }
+  thead th { font-size: 16px; font-weight: 800; color: var(--ink-soft); background: #f1f5fa; }
+  thead th:first-child { width: 22%; }
+  tbody tr + tr :is(th, td) { border-top: 1px solid var(--line); }
+  tbody th { font-size: 15px; font-weight: 700; }
+  td { color: var(--ink-soft); }
+  thead .ours { background: #0c2549; color: #ffd592; font-size: 17px; }
+  td.ours { background: #0c2549; color: #fff; font-weight: 700; }
+  tbody tr + tr td.ours { border-top-color: #ffffff24; }
+  td.ours :global(svg) { float: left; margin: 3px 12px 0 0; color: var(--gold); stroke-width: 2.8; }
+  td.ours span { display: block; overflow: hidden; }
+  .sheet-note { max-width: 52em; margin: 22px 0 0; font-size: 14.5px; color: var(--ink-soft); }
+
+  /* ---------- 制作の流れ ---------- */
+  .way { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+  .way::before, .way::after { content: ""; position: absolute; left: 28px; right: calc(20% - 40px); top: 27px; height: 3px; border-radius: 3px; background: #d6e1f0; }
+  .way::after { background: linear-gradient(90deg, #ffd592, #ffb84d); transform-origin: 0 50%; }
+  .way li > span { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #0a1f45; color: #ffd592; font: 800 19px/1 var(--font-en); box-shadow: 0 0 0 6px var(--bg-alt), 0 10px 26px #0b244b3d; }
+  .way h3 { margin: 18px 0 6px; font-size: 20px; font-weight: 800; }
+  .way p { margin: 0; font-size: 15px; line-height: 1.85; color: var(--ink-soft); }
+  .prep { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); align-items: center; gap: clamp(28px, 4vw, 58px); margin-top: clamp(46px, 5.4vw, 76px); padding-right: clamp(20px, 3.4vw, 50px); overflow: hidden; border-radius: 26px; background: #fff; box-shadow: 0 30px 70px -40px #0a163080, 0 0 0 1px var(--line); }
+  .prep > img { display: block; width: 100%; height: 100%; min-height: 420px; object-fit: cover; }
+  .prep > div { padding-block: clamp(28px, 3.4vw, 46px); }
+  .prep h3 { margin: 4px 0 8px; font-size: clamp(23px, 2.2vw, 30px); font-weight: 800; }
+  .prep p { margin: 0 0 20px; color: var(--ink-soft); }
+  .prep li { display: flex; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); }
+  .prep li :global(svg) { margin-top: 5px; color: #c27400; stroke-width: 2.8; }
+  .prep strong { display: block; font-size: 16.5px; }
+  .prep li span { display: block; font-size: 15px; line-height: 1.8; color: var(--ink-soft); }
+
+  /* ---------- 質問とYouTube ---------- */
+  .asks { display: grid; grid-template-columns: minmax(0, .5fr) minmax(0, 1fr); gap: clamp(26px, 4vw, 60px); align-items: start; }
+  .tube { padding-bottom: clamp(54px, 6.8vw, 94px); }
+  .tube a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(16px, 2.2vw, 30px); padding: clamp(18px, 2.2vw, 30px) clamp(18px, 2.8vw, 38px); border-radius: 20px; background: #f3f6fb; transition: background .25s, translate .25s; }
+  .tube a:hover { background: #e8eff9; translate: 0 -2px; }
+  .tube i { display: grid; place-items: center; width: 62px; height: 44px; border-radius: 13px; background: #d92020; }
+  .tube i::before { content: ""; margin-left: 3px; border: solid transparent; border-width: 9px 0 9px 15px; border-left-color: #fff; }
+  .tube strong { display: block; font-size: clamp(16px, 1.4vw, 18.5px); line-height: 1.6; }
+  .words > span { font-size: 14.5px; color: var(--ink-soft); }
+  .go { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--blue-500); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .way { view-timeline: --way block; }
+      .way::after { animation: vid-stretch linear both; animation-timeline: --way; animation-range: entry 70% cover 58%; }
+      .way li > span { animation: vid-lamp linear both; animation-timeline: --way; animation-range: cover calc(24% + var(--i) * 6.4%) cover calc(30% + var(--i) * 6.4%); }
+      .point figure img { animation: vid-drift linear both; animation-timeline: view(); }
+      @keyframes vid-stretch { from { scale: 0 1; } }
+      @keyframes vid-lamp { from { background: #dfe8f5; color: #4c6288; box-shadow: 0 0 0 6px var(--bg-alt), 0 0 0 #ffb84d00; } }
+      @keyframes vid-drift { from { transform: scale(1.1); } to { transform: none; } }
     }
-    .cmp tbody tr:last-child td { border-bottom: none; }
   }
-
-  /* ---------- 流れ・ご用意いただくもの ---------- */
-  .flow-split {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: clamp(36px, 5vw, 72px);
-    align-items: start;
+  @media (min-width: 761px) {
+    #strengths, #use-cases, #compare, #flow, #faq { scroll-margin-top: calc(var(--header-h) + 57px); }
+    /* 目次の帯の裏まで暗い場面を敷き、上の帯が途中で白くならないようにする */
+    .film-hero + :global(.topics) { margin-bottom: -57px; }
+    .works { padding-top: calc(clamp(48px, 5.4vw, 78px) + 57px); }
+    #works { scroll-margin-top: var(--header-h); }
   }
-  .prep {
-    position: sticky;
-    top: calc(var(--header-h) + 24px);
-    background: var(--bg-alt);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding: clamp(24px, 3vw, 36px);
+  @media (max-width: 1000px) {
+    .way { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .way::before, .way::after { left: 27px; right: auto; top: 28px; bottom: 90px; width: 3px; height: auto; }
+    .way::after { background: linear-gradient(#ffd592, #ffb84d); transform-origin: 50% 0; }
+    .way li { display: flex; gap: 20px; padding-bottom: 24px; }
+    .way li > span { flex: none; }
+    .way h3 { margin-top: 10px; }
+    .asks { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    @keyframes vid-stretch { from { scale: 1 0; } }
   }
-  .prep-en { font-family: var(--font-mono); font-weight: 600; font-size: 11.5px; letter-spacing: 0.2em; color: var(--blue-500); }
-  .prep h3 { font-size: 22px; font-weight: 800; margin: 8px 0 6px; }
-  .prep-lead { color: var(--ink-soft); font-size: 14.5px; margin-bottom: 18px; }
-  .prep-list { display: grid; gap: 12px; counter-reset: prep; }
-  .prep-list li {
-    counter-increment: prep;
-    position: relative;
-    padding: 14px 16px 14px 54px;
-    background: #fff;
-    border-radius: 14px;
-    box-shadow: var(--shadow-sm);
-    display: grid;
-    gap: 2px;
-  }
-  .prep-list li::before {
-    content: counter(prep);
-    position: absolute;
-    left: 14px;
-    top: 14px;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--accent-grad);
-    color: #fff;
-    font-family: var(--font-en);
-    font-weight: 700;
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .prep-list strong { font-size: 15.5px; }
-  .prep-list span { color: var(--ink-soft); font-size: 13.5px; line-height: 1.7; }
-  .prep-figure { margin: 20px 0 0; border-radius: 16px; overflow: hidden; }
-  .prep-figure img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
   @media (max-width: 900px) {
-    .flow-split { grid-template-columns: minmax(0, 1fr); }
-    .prep { position: static; }
+    .prep { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+    .prep > img { min-height: 0; aspect-ratio: 1.7; }
+    .prep > div { padding: 24px clamp(20px, 4vw, 34px) 26px; }
+    .vw-item { grid-column: span 12; }
+    .vw-item.portrait { grid-column: span 6; }
+    .tube a { grid-template-columns: auto minmax(0, 1fr); }
+    .go { grid-column: 2; }
   }
-
-  /* ---------- FAQ ---------- */
-  .faq-narrow { max-width: 860px; margin-inline: auto; }
-
-  /* ---------- YouTube ---------- */
-  .yt-band {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: clamp(16px, 3vw, 36px);
-    align-items: center;
-    padding: clamp(22px, 3vw, 32px) clamp(22px, 3.4vw, 40px);
-    border-radius: var(--radius-lg);
-    background: var(--bg-navy-grad);
-    color: #fff;
-    box-shadow: var(--shadow-md);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-  }
-  .yt-band:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-  .yt-en {
-    font-family: var(--font-en);
-    font-weight: 800;
-    font-size: 13px;
-    letter-spacing: 0.18em;
-    padding: 8px 14px;
-    border-radius: 10px;
-    background: #d90027;
-  }
-  .yt-text { display: grid; gap: 4px; }
-  .yt-text strong { font-size: clamp(16px, 1.7vw, 18.5px); line-height: 1.5; }
-  .yt-text span { font-size: 13.5px; color: rgba(255, 255, 255, 0.75); }
-  .yt-go { font-weight: 700; font-size: 14.5px; color: var(--cyan-400); white-space: nowrap; display: inline-flex; gap: 8px; }
   @media (max-width: 760px) {
-    .yt-band { grid-template-columns: minmax(0, 1fr); }
-    .yt-en { justify-self: start; }
+    .stage { --cam: min(92vw, 50svh); }
+    .cam :global(.desk) { top: 0; }
+    .copy { padding-top: 4px; padding-bottom: 40px; }
+    h1 { margin: 8px 0 12px; font-size: clamp(38px, 11.6vw, 52px); }
+    .copy .lead { margin-bottom: 16px; font-size: 15px; line-height: 1.9; }
+    .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin-bottom: 20px; }
+    .actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    .vw-filter { flex-wrap: nowrap; margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
+    .vw-chip { flex: none; }
+    .vw-list { gap: 30px 14px; }
+    .play { width: 54px; height: 54px; }
+    .play::before { border-width: 9px 0 9px 15px; }
+    .points { grid-template-columns: minmax(0, 1fr); row-gap: 34px; }
+    .points > :global(*), .point:nth-of-type(n) { grid-area: auto; }
+    .point figure { margin: 0 calc(50% - 50vw) 16px; border-radius: 0; }
+    .point p { font-size: 15px; }
+    .uses { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .use { display: grid; grid-template-columns: 38% minmax(0, 1fr); align-items: center; gap: 15px; }
+    .still { border-radius: 11px; }
+    .still img { aspect-ratio: 1.25; }
+    .use h3 { margin: 0 0 3px; font-size: 16.5px; }
+    .use p { font-size: 13.5px; line-height: 1.7; }
+    table, thead, tbody { display: block; }
+    tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    thead th:first-child { display: none; }
+    th, td { padding: 12px 14px; font-size: 14px; }
+    thead th { width: auto; font-size: 13.5px; }
+    thead .ours { font-size: 13.5px; }
+    tbody th { grid-column: 1 / -1; padding-block: 8px; background: #e6edf7; font-size: 14px; }
+    tbody tr + tr :is(th, td) { border: 0; }
+    td.ours :global(svg) { width: 15px; margin: 3px 7px 0 0; }
+    .player { width: calc(100vw - 24px) !important; }
+    .player[data-orientation="portrait"] { margin-bottom: max(10px, env(safe-area-inset-bottom)); }
+    .player[data-orientation="portrait"] .screen { width: min(100%, calc((100dvh - 312px) * 9 / 16)); margin-inline: auto; }
+    .player[data-orientation="portrait"] .screen video { aspect-ratio: 9 / 16; }
+    .caption { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 13px; }
+    .caption .btn { width: 100%; }
+    .cap-title { font-size: 16.5px; }
+    .turn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .turn button { justify-content: center; }
+    .shut { top: -54px; }
+    .tube a { gap: 12px 14px; }
+    .tube i { width: 50px; height: 36px; }
   }
 </style>

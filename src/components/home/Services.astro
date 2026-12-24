@@ -1,0 +1,140 @@
+---
+// 研修と導入支援を同じ項目で並べ、どちらが合うかを一目で比べられるようにする。
+import ActionIcon from '../ActionIcon.astro';
+
+const sides = [
+  {
+    kind: 'training', href: '/kumamoto-ai-training/', role: '社員に教える', name: '生成AI研修',
+    img: '/photos/ai-seminar-desk.webp', small: '', alt: '机に資料とパソコンを広げ、生成AIの使い方を学ぶ参加者',
+    rows: [
+      ['こんなときに', '社員が自分でAIを使えるようにしたい'],
+      ['すること', 'ChatGPT・Gemini・Claudeの使い方を、講師と一緒にパソコンで実習'],
+      ['議事録なら', '担当者がAIに指示を出し、要点をまとめる方法を学ぶ'],
+      ['進み方', '1回約2時間、全4〜10回の構成が中心。講師が会場で操作をお手伝い'],
+    ],
+    more: '研修コース・日程の目安を見る',
+  },
+  {
+    kind: 'agent', href: '/kumamoto-ai-agent/', role: '仕組みをつくる', name: 'AI導入支援・業務自動化',
+    img: '/gen/after-meeting.webp', small: '/gen/after-meeting-s.webp', alt: '会議が終わった部屋で、パソコンに議事録の下書きができている様子（イメージ）',
+    rows: [
+      ['こんなときに', '繰り返しの作業にかかる時間を減らしたい'],
+      ['すること', '問い合わせの返信案や月次レポートを作るAIエージェントを構築'],
+      ['議事録なら', '会議のあとに自動で下書きを用意し、確認者へ回す仕組みを作る'],
+      ['進み方', 'まず一つの業務で試し、人が確認する手順まで決める'],
+    ],
+    more: '導入事例・進め方を見る',
+  },
+];
+---
+<section class="services" id="services">
+  <div class="container">
+    <header class="head">
+      <div><p class="en" lang="en">Services</p><h2>AI研修とAI導入支援、<br />どちらが合う？</h2></div>
+      <p>熊本の中小企業が生成AIを仕事に取り入れる方法は、大きく二つあります。社員が使い方を身につける「研修」と、決まった仕事をAIに任せる「導入支援」です。</p>
+    </header>
+    <div class="versus">
+      {sides.map((s) => (
+        <a class:list={['side', s.kind]} href={s.href} data-cta="home-services" data-cta-kind={s.kind} data-in>
+          <div class="pic" data-veil>
+            <img src={s.img} srcset={s.small ? `${s.small} 760w, ${s.img} 1200w` : undefined} data-small={s.small ? undefined : '760'} sizes="(max-width: 760px) 92vw, 590px" alt={s.alt} loading="lazy" decoding="async" />
+            {s.kind === 'training' ? (
+              <div class="mini chat" aria-hidden="true">
+                <p><i>社員</i><span>この会議の要点を、3つにまとめて</span></p>
+                <p><i>AI</i><span>納期10日・再見積もり・次回は木曜</span></p>
+              </div>
+            ) : (
+              <div class="mini auto" aria-hidden="true"><span>会議が終わる</span><span>下書きができる</span><span>確認者へ届く</span></div>
+            )}
+          </div>
+          <h3><span>{s.role}</span>{s.name}</h3>
+          <dl>{s.rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <span class="more">{s.more}<ActionIcon name="arrow" /></span>
+        </a>
+      ))}
+    </div>
+    <div class="foot">
+      <p>どちらか決まっていなくても、ご相談いただけます。<a href="#start">3つ選んで相談文をつくる<ActionIcon name="arrow" /></a></p>
+      <ul>
+        <li><a href="/service/#web">ホームページ制作</a></li>
+        <li><a href="/ai-video/">AI動画制作</a></li>
+        <li><a href="/service/">サービス一覧</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { inview } from '../../scripts/inview';
+  document.addEventListener('astro:page-load', () => inview(document.querySelector('.services')));
+</script>
+
+<style>
+  .services { padding-block: clamp(64px, 8vw, 118px); background: #fff; }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 31em); align-items: end; gap: 16px 60px; margin-bottom: clamp(28px, 4vw, 54px); }
+  .en { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; font: 600 12px/1.8 var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--blue-500); }
+  .en::before { content: ""; width: 34px; height: 2px; border-radius: 2px; background: #ffb84d; }
+  h2 { font-size: clamp(27px, 3.7vw, 48px); font-weight: 800; letter-spacing: .02em; line-height: 1.36; }
+  .head > p { margin: 0 0 6px; color: var(--ink-soft); font-size: clamp(15px, 1.15vw, 16.5px); }
+  .versus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto repeat(4, auto) auto; gap: 0 clamp(18px, 2.4vw, 32px); }
+  .side { --c: #9c5900; --soft: #fff6e6; display: grid; grid-template-rows: subgrid; grid-row: span 7; overflow: hidden; border-radius: 26px; background: #fff; box-shadow: inset 0 0 0 1px #dfe6f0, 0 12px 44px #14346d12; transition: box-shadow .4s, translate .4s cubic-bezier(.2, .7, .2, 1); }
+  .side.agent { --c: #0f56c9; --soft: #eaf3ff; }
+  .side:hover { translate: 0 -5px; box-shadow: inset 0 0 0 1px #cdd9ea, 0 26px 64px #14346d26; }
+  .pic { position: relative; overflow: hidden; }
+  .pic img { width: 100%; aspect-ratio: 1.72; object-fit: cover; transition: scale 1.2s cubic-bezier(.2, .7, .2, 1); }
+  .side:hover .pic img { scale: 1.045; }
+  .pic::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, #07193acc); pointer-events: none; }
+  .mini { position: absolute; z-index: 1; inset: auto clamp(14px, 1.8vw, 26px) clamp(14px, 1.8vw, 24px); margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.5; }
+  .chat { display: grid; gap: 8px; }
+  .chat p { display: flex; align-items: center; gap: 9px; margin: 0; }
+  .chat p:last-child { justify-self: end; flex-direction: row-reverse; }
+  .chat i { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: #ffb84d; color: #2a1a05; font: 700 11.5px/1 var(--font-sans, inherit); }
+  .chat p:last-child i { background: #0c2549; color: #fff; }
+  .chat span { padding: 8px 15px; border-radius: 14px 14px 14px 4px; background: #fff; color: #14243d; box-shadow: 0 8px 24px #03102a40; }
+  .chat p:last-child span { border-radius: 14px 14px 4px; background: #e6f0ff; }
+  .auto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .auto span { position: relative; display: grid; place-items: center; padding: 11px 6px; border-radius: 12px; background: #fff; color: #14243d; text-align: center; box-shadow: 0 8px 24px #03102a40; }
+  .auto span + span::before { content: ""; position: absolute; left: -13px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: #ffb84d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%232a1a05' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.4 4.6 3.4 3.4-3.4 3.4'/%3E%3C/svg%3E"); box-shadow: 0 0 0 3px #fff; z-index: 1; }
+  h3 { padding: clamp(20px, 2.2vw, 30px) clamp(18px, 2.4vw, 34px) 18px; font-size: clamp(22px, 2.15vw, 30px); font-weight: 800; line-height: 1.4; }
+  h3 span { display: block; width: fit-content; margin-bottom: 8px; padding: 3px 12px; border-radius: 99px; background: var(--soft); color: var(--c); font-size: 13.5px; font-weight: 700; }
+  dl { display: grid; grid-template-rows: subgrid; grid-row: span 4; margin: 0 clamp(18px, 2.4vw, 34px); }
+  dl div { display: grid; grid-template-columns: 104px 1fr; gap: 4px 12px; padding: 14px 0; border-top: 1px solid #e2e9f3; }
+  dt { padding-top: 2px; font-size: 13.5px; font-weight: 700; color: var(--c); }
+  dd { margin: 0; font-size: 15.5px; line-height: 1.75; color: #22334e; text-wrap: pretty; }
+  dl div:first-child dd { font-weight: 700; color: var(--ink); }
+  .more { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 19px clamp(18px, 2.4vw, 34px); background: var(--soft); color: var(--c); font-size: 15.5px; font-weight: 700; }
+  .more :global(svg), .foot :global(svg) { transition: translate .3s; }
+  .side:hover .more :global(svg), .foot a:hover :global(svg) { translate: 5px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 40px; margin-top: 30px; font-size: 15px; }
+  .foot p { margin: 0; }
+  .foot p a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: 12px; color: var(--blue-500); font-weight: 700; }
+  .foot ul { display: flex; flex-wrap: wrap; gap: 0 26px; }
+  .foot li a { display: inline-flex; align-items: center; min-height: 44px; color: #35486a; text-decoration: underline; text-decoration-color: #b9c8dd; text-underline-offset: 5px; }
+  .foot li a:hover, .foot p a:hover { color: var(--blue-500); text-decoration-color: currentColor; }
+
+  .side:global(.is-wait) .mini > * { opacity: 0; translate: 0 14px; }
+  .mini > * { transition: opacity .6s, translate .6s cubic-bezier(.2, .7, .2, 1); }
+  .side:global(.is-wait.is-in) .mini > * { opacity: 1; translate: 0; transition-delay: .7s; }
+  .side:global(.is-wait.is-in) .mini > :nth-child(2) { transition-delay: 1.35s; }
+  .side:global(.is-wait.is-in) .mini > :nth-child(3) { transition-delay: 2s; }
+  .agent.side { transition-delay: 0s; }
+  @media (max-width: 900px) {
+    .head { grid-template-columns: minmax(0, 1fr); }
+    .mini { font-size: 12.5px; }
+    dl div { grid-template-columns: 1fr; }
+    .foot p a { margin-left: 0; }
+  }
+  @media (max-width: 760px) {
+    .services { padding-block: 54px 40px; }
+    .pic img { aspect-ratio: 2; }
+    .versus { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 20px; }
+    .side { grid-template-rows: none; grid-row: auto; border-radius: 22px; }
+    dl { grid-template-rows: none; grid-row: auto; }
+    dl div { grid-template-columns: 88px 1fr; padding: 9px 0; }
+    dt { font-size: 13px; }
+    dd { font-size: 14.5px; line-height: 1.6; }
+    h3 { padding-block: 16px 12px; }
+    .more { margin-top: 4px; padding-block: 14px; font-size: 15px; }
+    .foot { margin-top: 16px; gap: 0; }
+  }
+</style>

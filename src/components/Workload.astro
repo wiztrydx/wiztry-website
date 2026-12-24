@@ -1,89 +1,160 @@
 ---
+// 作業時間の計算機。つまみを動かすと、1人が働く1か月（20日×8時間）のマスが、かかっている時間の分だけ灯る。
+// 計算した数字は、ボタンを押したときだけ相談文へ渡す（同じタブの中だけ。URLには出さない）
 import ActionIcon from './ActionIcon.astro';
+import { LOAD_MAX } from '../scripts/draft';
 const fields = [
-  { name: '1回の作業時間', unit: '分', value: 15, max: 1440 },
-  { name: '1人あたり月の回数', unit: '回', value: 20, max: 100000 },
-  { name: '作業する人数', unit: '人', value: 3, max: 100000 },
+  { name: '1回の作業時間', unit: '分', value: 15, stops: [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240] },
+  { name: '1人あたり月の回数', unit: '回', value: 20, stops: [1, 2, 4, 8, 12, 16, 20, 30, 40, 60, 80, 100, 150, 200] },
+  { name: '作業する人数', unit: '人', value: 3, stops: [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50] },
 ];
 ---
 <div class="workload" id="workload">
-  <h3>この作業に、月何時間かかっていますか？</h3>
-  <p>例えば、1回15分の転記を3人が月に20回ずつ行うと、月15時間です。自動化を検討する業務の優先順位を決める目安にできます。</p>
-  <noscript><style>.workload [data-calculator] {display:none}</style></noscript>
-  <div data-calculator>
-    <div class="inputs">
-      {fields.map(f => (
-        <label>{f.name}
-          <span><input type="number" min="1" max={f.max} step="1" value={f.value} required inputmode="numeric" autocorrect="off" autocomplete="off" />{f.unit}</span>
-        </label>
-      ))}
-    </div>
-    <div class="totals">
-      <span>現在の合計作業時間</span>
-      <output aria-live="polite" aria-atomic="true">月15時間　年180時間</output>
-    </div>
-    <div class="tools">
-      <span>入力した数値は外部に送信しません。</span>
-      <button type="button">例の数値に戻す</button>
+  <div class="board">
+    <h3>この作業に、月何時間かかっていますか？</h3>
+    <p>例えば、1回15分の転記を3人が月に20回ずつ行うと、月15時間です。自動化を検討する業務の優先順位を決める目安にできます。</p>
+    <div class="totals" data-calculator>
+      <p class="month" aria-hidden="true"><small>月</small><b>15</b><i>時間</i></p>
+      <p class="year" aria-hidden="true"><b>年180時間</b><span>1日8時間なら、約22.5日分</span></p>
+      <output class="quiet" aria-live="polite" aria-atomic="true">月15時間　年180時間</output>
+      <div class="sheet" aria-hidden="true"><span><i></i></span></div>
+      <p class="scale" aria-hidden="true">1マスが1時間。1人が1か月に働く、20日×8時間分のマスです。<span class="over"></span></p>
     </div>
   </div>
-  <p class="disclaimer">年間は同じ作業を12か月続けた場合の試算です。削減できる時間は、確認や手直しの手間も含めて試作時に測ります。</p>
-  <a class="btn btn--primary" href="/contact/?type=agent&from=kumamoto-ai-agent" data-cta="workload" data-cta-kind="agent">
-    <ActionIcon name="mail" />この業務の自動化を相談する
-  </a>
+  <noscript><style>.workload [data-calculator] {display:none}</style></noscript>
+  <div class="inputs" data-calculator>
+    {fields.map((f, i) => (
+      <div class="row">
+        <label for={`load-${i}`}>{f.name}</label>
+        <input class="slide" type="range" min="0" max={f.stops.length - 1} step="1" value={f.stops.indexOf(f.value)} data-stops={f.stops.join(' ')} data-unit={f.unit} aria-label={`${f.name}（つまみ）`} aria-valuetext={`${f.value}${f.unit}`} autocomplete="off" />
+        <span><input id={`load-${i}`} type="number" min="1" max={LOAD_MAX[i]} step="1" value={f.value} required inputmode="numeric" autocorrect="off" autocomplete="off" />{f.unit}</span>
+      </div>
+    ))}
+  </div>
+  <div class="next">
+    <a class="btn btn--primary btn--lg" href="/contact/?type=agent&from=kumamoto-ai-agent" data-cta="workload" data-cta-kind="agent" data-load>
+      <ActionIcon name="mail" />この業務の自動化を相談する
+    </a>
+    <p class="disclaimer" data-calculator>計算した時間は、次の画面の相談文に入ります。お問い合わせを送信するまで、外部には送りません。</p>
+    <p class="disclaimer">年間は同じ作業を12か月続けた場合の試算です。削減できる時間は、確認や手直しの手間も含めて試作時に測ります。</p>
+  </div>
 </div>
 <script>
+  import { duration, readDraft, saveDraft } from '../scripts/draft';
   function initWorkload() {
-    const calculator = document.querySelector<HTMLElement>('[data-calculator]');
-    if (!calculator || calculator.dataset.ready) return;
-    calculator.dataset.ready = '1';
-    const inputs = Array.from(calculator.querySelectorAll('input'));
-    const result = calculator.querySelector('output')!;
-    const duration = (minutes: number) => {
-      const hours = Math.floor(minutes / 60);
-      return (hours ? hours.toLocaleString('ja-JP') + '時間' : '') + (minutes % 60 ? (minutes % 60) + '分' : '');
+    const root = document.querySelector<HTMLElement>('.workload'); if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q)!, slow = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nums = [...root.querySelectorAll<HTMLInputElement>('[type="number"]')], slides = [...root.querySelectorAll<HTMLInputElement>('[type="range"]')];
+    const stops = slides.map((s) => s.dataset.stops!.split(' ').map(Number));
+    const month = $('.month b'), unit = $('.month i'), year = $('.year b'), days = $('.year span'), lit = $('.sheet i'), over = $('.over'), out = $('output');
+    const off = new AbortController(), { signal } = off; document.addEventListener('astro:before-swap', () => off.abort(), { once: true });
+    let shown = 0, goal = 0, raf = 0, timer = 0;
+    // 1日＝縦8マス。左の日から順に、時間の分だけ灯す
+    const paint = (min: number) => {
+      const h = Math.min(160, min / 60), d = Math.floor(h / 8), a = d * 5, b = Math.min(100, a + 5), p = (h % 8) / 8 * 100;
+      lit.style.clipPath = `polygon(0 0, ${b}% 0, ${b}% ${p}%, ${a}% ${p}%, ${a}% 100%, 0 100%)`;
+      const short = min < 60;
+      month.textContent = short ? String(Math.round(min)) : (min / 60).toLocaleString('ja-JP', { maximumFractionDigits: min % 60 && min < 6000 ? 1 : 0 });
+      unit.textContent = short ? '分' : '時間';
     };
-    function update() {
-      let total = 1;
+    const step = () => { shown += (goal - shown) * .16; if (Math.abs(goal - shown) < .5) shown = goal; paint(shown); raf = shown === goal ? 0 : requestAnimationFrame(step); };
+    const values = () => nums.map((n) => n.valueAsNumber);
+    const update = () => {
       let error = '';
-      inputs.forEach((input, i) => {
-        const valid = input.validity.valid && Number.isSafeInteger(input.valueAsNumber);
-        input.setAttribute('aria-invalid', String(!valid));
-        if (!valid && !error) error = ['作業時間', '回数', '人数'][i] + 'は1〜' + input.max + 'の整数で入力してください。';
-        total *= input.valueAsNumber;
+      nums.forEach((n, i) => {
+        const ok = n.validity.valid && Number.isSafeInteger(n.valueAsNumber);
+        n.setAttribute('aria-invalid', String(!ok));
+        if (!ok && !error) error = `${['作業時間', '回数', '人数'][i]}は1〜${Number(n.max).toLocaleString('ja-JP')}の\n整数で入力してください。`;
+        if (!ok) return;
+        const near = stops[i].reduce((best, v, k) => (Math.abs(v - n.valueAsNumber) < Math.abs(stops[i][best] - n.valueAsNumber) ? k : best), 0);
+        slides[i].value = String(near); slides[i].style.setProperty('--v', String(near / (stops[i].length - 1)));
+        slides[i].setAttribute('aria-valuetext', n.value + slides[i].dataset.unit);
       });
-      result.classList.toggle('invalid', Boolean(error));
-      result.textContent = error || '月' + duration(total) + '　年' + duration(total * 12);
-    }
-    calculator.addEventListener('input', update);
-    calculator.querySelector('button')!.addEventListener('click', () => {
-      inputs.forEach(i => { i.value = i.defaultValue; });
-      update();
-    });
-    update();
+      root.classList.toggle('is-wrong', !!error);
+      clearTimeout(timer);
+      if (error) {
+        cancelAnimationFrame(raf); raf = 0; shown = goal = 0; paint(0); month.textContent = '—'; unit.textContent = '';
+        year.textContent = error; days.textContent = over.textContent = ''; out.textContent = error; return;
+      }
+      const total = values().reduce((a, b) => a * b, 1), y = total * 12;
+      goal = total;
+      if (slow) { shown = goal; paint(goal); } else if (!raf) raf = requestAnimationFrame(step);
+      year.textContent = `年${duration(y)}`;
+      days.textContent = `1日8時間なら、約${(y / 480).toLocaleString('ja-JP', { maximumFractionDigits: y < 48000 ? 1 : 0 })}日分`;
+      over.textContent = total > 9600 ? `いまの合計は、その約${(total / 9600).toLocaleString('ja-JP', { maximumFractionDigits: 1 })}倍です。` : '';
+      timer = window.setTimeout(() => { out.textContent = `月${duration(total)}　年${duration(y)}`; }, 500);
+    };
+    slides.forEach((s, i) => s.addEventListener('input', () => { nums[i].value = String(stops[i][Number(s.value)]); update(); }));
+    nums.forEach((n) => n.addEventListener('input', update));
+    // 計算した数字を、相談文へ渡す
+    $('[data-load]').addEventListener('click', () => { if (!root.classList.contains('is-wrong')) saveDraft({ ...readDraft(), load: values() }); });
+    // 紙に刷るときは、計算を終えた形で
+    addEventListener('beforeprint', () => { if (!root.isConnected) return; update(); cancelAnimationFrame(raf); raf = 0; shown = goal; paint(goal); }, { signal });
+    // はじめは、画面に入ったときに灯していく
+    if (slow) update();
+    else { paint(0); const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); update(); } }, { threshold: .35 }); io.observe($('.sheet')); signal.addEventListener('abort', () => io.disconnect()); }
   }
   document.addEventListener('astro:page-load', initWorkload);
 </script>
 <style>
-  .workload { padding: clamp(20px,3vw,36px); background: white; border: 1px solid #d7e3f2; border-radius: var(--radius); box-shadow: var(--shadow-sm); }
-  h3 { margin-bottom: 11px; text-wrap: balance; }
-  p { font-size: 15px; }
-  .inputs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-block: 23px; }
-  label { font-size: 13px; color: #253d5c; font-weight: 700; line-height: 1.5; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
-  label span { display: flex; align-items: center; gap: 7px; }
-  input { width: 100%; min-width: 0; padding: 9px 7px; font: 600 18px/1.5 var(--font-en); background: #f9fbff; border-radius: 6px; border: 1px solid #849ab7; text-align: center; color: var(--ink); }
-  input[aria-invalid="true"] { border-color: #b82430; }
-  .totals { background: #ebf4ff; border-radius: 9px; padding: 17px 19px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; color: #113877; font-weight: bold; }
-  .totals span { font-size: 13px; }
-  output { color: #1349b8; font-size: clamp(18px,1.65vw,22px); line-height: 1.58; }
-  output.invalid { font-size: 14px; color: #9e2630; }
-  .tools { margin-top: 7px; display: flex; align-items: center; justify-content: space-between; gap: 0 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
-  .tools button { color: #124fba; background: none; border: none; text-decoration: underline; text-underline-offset: 4px; padding: 7px 0; font-size: 13px; }
-  .disclaimer { font-size: 13px; margin: 16px 0; }
-  .workload .btn { width: 100%; margin-top: 0; }
-  @media(max-width: 540px) {
-    .inputs { grid-template-columns: 1fr; margin-block: 16px; gap: 10px; }
-    label { display: grid; align-items: center; grid-template-columns: 1fr minmax(92px,41%); }
-    .workload .btn { font-size: min(3.6vw,15px); padding: 12px 5px; letter-spacing: 0; }
+  .workload { overflow: hidden; border-radius: 26px; background: #fff; box-shadow: inset 0 0 0 1px #d7e3f2, 0 34px 80px -40px #0b244bb3; }
+  .board { position: relative; padding: clamp(20px, 2.5vw, 34px) clamp(18px, 2.5vw, 36px) clamp(16px, 1.8vw, 24px); background: radial-gradient(80% 90% at 88% 0, #1c478c80, transparent 70%), var(--night); color: #fff; }
+  h3 { font-size: clamp(18px, 1.6vw, 22px); font-weight: 800; line-height: 1.5; }
+  .board > p { margin: 8px 0 0; font-size: 14px; line-height: 1.85; color: #c9d8ec; }
+  .totals { display: flex; flex-wrap: wrap; align-items: end; gap: 6px clamp(16px, 2.4vw, 34px); margin-top: 14px; }
+  .totals p { margin: 0; color: inherit; }
+  .month { display: flex; align-items: baseline; min-width: 184px; white-space: nowrap; font-weight: 800; }
+  .month small, .month i { font-size: 18px; font-style: normal; color: #ffe2ad; }
+  .month b { margin: 0 6px; font: 800 clamp(60px, 6.4vw, 92px)/1 var(--font-en); letter-spacing: -.05em; color: #ffc766; font-variant-numeric: tabular-nums; }
+  .year { padding-bottom: 9px; white-space: nowrap; }
+  .year b, .year span { display: block; }
+  .year b { font-size: clamp(17px, 1.5vw, 21px); font-weight: 800; line-height: 1.5; }
+  .year span { font-size: 13.5px; color: #c9d8ec; }
+  .is-wrong .month { opacity: .25; }
+  .is-wrong .year b { font-size: 15px; color: #ffb9a8; white-space: pre-line; }
+  .quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* 1マス＝1時間のマス目。灯った分は同じマス目を切り抜いて重ねる */
+  .sheet { position: relative; flex: 0 0 100%; aspect-ratio: 20 / 7.2; margin-top: 6px; }
+  .sheet, .sheet i { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' preserveAspectRatio='none'%3E%3Crect x='1.3' y='1.5' width='17.4' height='17' rx='3' fill='%23cfe2ff' fill-opacity='.13'/%3E%3C/svg%3E") 0 0 / 5% 12.5%; }
+  .sheet i { position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' preserveAspectRatio='none'%3E%3Crect x='1.3' y='1.5' width='17.4' height='17' rx='3' fill='%23ffbe57'/%3E%3C/svg%3E"); }
+  .sheet span { position: absolute; inset: 0; filter: drop-shadow(0 0 9px #ffab3370); }
+  .scale { flex: 0 0 100%; padding-top: 4px; font-size: 12.5px; line-height: 1.7; color: #b3c6e0 !important; }
+  .over { color: #ffd592; font-weight: 700; }
+
+  .inputs { padding: clamp(14px, 1.8vw, 24px) clamp(18px, 2.5vw, 36px) 4px; }
+  .row { display: grid; grid-template-columns: minmax(0, 8.8em) minmax(0, 1fr) auto; align-items: center; gap: 4px 18px; min-height: 58px; font-size: 14.5px; font-weight: 700; color: #1d3353; }
+  .row + .row { border-top: 1px solid #e4ebf5; }
+  .row > span { display: flex; align-items: center; gap: 7px; }
+  [type="number"] { width: 82px; min-width: 0; padding: 7px 4px; font: 700 18px/1.5 var(--font-en); background: #f6f9fe; border-radius: 9px; border: 1px solid #849ab7; text-align: center; color: var(--ink); }
+  [type="number"][aria-invalid="true"] { border-color: #b82430; background: #fff3f2; }
+  .slide { appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: grab; --v: .5; }
+  .slide:active { cursor: grabbing; }
+  .slide::-webkit-slider-runnable-track { height: 8px; border-radius: 9px; background: linear-gradient(90deg, #1b63e0, #1554d9) 0 / calc(13px + var(--v) * (100% - 26px)) 100% no-repeat #dce7f6; }
+  .slide::-moz-range-track { height: 8px; border-radius: 9px; background: #dce7f6; }
+  .slide::-moz-range-progress { height: 8px; border-radius: 9px; background: #1554d9; }
+  .slide::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -9px; border: 0; border-radius: 50%; background: #ffb84d; box-shadow: 0 0 0 4px #fff, 0 3px 12px #0b244b66; transition: scale .2s; }
+  .slide::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #ffb84d; box-shadow: 0 0 0 4px #fff, 0 3px 12px #0b244b66; }
+  .slide:active::-webkit-slider-thumb { scale: 1.18; }
+  .slide:focus-visible { outline: 2.5px solid var(--blue-500); outline-offset: 0; border-radius: 12px; }
+
+  .next { padding: 14px clamp(18px, 2.5vw, 36px) clamp(18px, 2.2vw, 30px); }
+  .next .btn { width: 100%; margin: 0; }
+  .disclaimer { margin: 12px 0 0; font-size: 13px; line-height: 1.75; color: #52627b; }
+  .disclaimer + .disclaimer { margin-top: 4px; }
+  @media (max-width: 760px) {
+    .workload { margin-inline: -4px; border-radius: 22px; }
+    .totals { gap: 6px 14px; }
+    .month { min-width: 128px; }
+    .month b { font-size: 58px; }
+    .year { padding-bottom: 6px; }
+    .year b { font-size: 16.5px; }
+    .year span { font-size: 12.5px; }
+    .sheet { aspect-ratio: 20 / 9; }
+    .row { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 10px 0 4px; }
+    .row label { grid-row: 1; }
+    .row > span { grid-row: 1; grid-column: 2; }
+    .slide { grid-column: 1 / -1; }
+    .next .btn { font-size: min(4.1vw, 16px); padding-inline: 8px; letter-spacing: 0; }
   }
 </style>

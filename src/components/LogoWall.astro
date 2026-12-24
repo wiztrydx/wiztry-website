@@ -13,7 +13,7 @@ const rows = [0, 1].map(i => CLIENTS.filter((_, j) => j % 2 === i));
   <ul class="logo-grid reveal">
     {CLIENTS.map(c => (
       <li class:list={['logo-cell', `logo--${c.shape}`]} title={c.name}>
-        <img src={`/clients/${c.file}`} alt={c.name} loading="lazy" decoding="async" />
+        <img src={`/clients/${c.file}`} data-small="480" sizes="162px" alt={c.name} loading="lazy" decoding="async" />
       </li>
     ))}
   </ul>
@@ -38,7 +38,7 @@ const rows = [0, 1].map(i => CLIENTS.filter((_, j) => j % 2 === i));
             <ul aria-hidden={copy ? 'true' : undefined}>
               {row.map(c => (
                 <li class={`client--${c.shape}`} title={c.name}>
-                  <img src={`/clients/${c.file}`} alt={copy ? '' : c.name} decoding="async" fetchpriority="low" />
+                  <img src={`/clients/${c.file}`} data-small="480" sizes="162px" alt={copy ? '' : c.name} decoding="async" fetchpriority="low" />
                 </li>
               ))}
             </ul>

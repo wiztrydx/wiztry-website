@@ -1,0 +1,68 @@
+/* 紙に刷るとき・PDFにするとき。操作の部品を外し、動く場面は1枚の絵にして、中身がすべて読める形にする */
+@media print {
+  @page { size: A4; margin: 11mm 10mm 13mm; }
+  *, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+
+  .skip-link, .scroll-progress, .to-top, .header-actions, .gnav, .topics, .akari-canvas, [data-akari-hold], video, dialog { display: none !important; }
+  .site-header { position: static !important; background: #fff !important; box-shadow: none !important; backdrop-filter: none !important; }
+  .site-header::before, .site-header::after { display: none !important; }
+  .site-header .logo-dark { display: block !important; opacity: 1 !important; }
+  .site-header .logo-light { display: none !important; }
+  main { padding-top: 0 !important; }
+
+  /* 見出しだけがページの下に残らないように、写真や表が途中で切れないように */
+  .sec-head, header, h1, h2, h3, h4, summary, .en, .eyebrow { break-after: avoid; }
+  .sec-head, header, article, figure, img, svg, table, blockquote, details, li, dl > div { break-inside: avoid; }
+  .sec-head + p, h3 + p:has(+ .courses, + .roles), :has(> h3):has(+ .courses, + .roles) { break-after: avoid; }
+  p, dd { orphans: 2; widows: 2; }
+
+  /* 開くと読める所（よくあるご質問など）は、開いた形で */
+  details::details-content { block-size: auto !important; height: auto !important; opacity: 1 !important; content-visibility: visible !important; overflow: visible !important; }
+
+  /* 冒頭：夜の熊本の写真1枚に、見出しと数字を重ねる */
+  .akari { height: auto !important; break-inside: avoid; }
+  .akari .pin { position: relative !important; height: 128mm !important; }
+  .akari .front { height: 100% !important; }
+  .akari .beat--a { opacity: 1 !important; }
+  .akari .beat--a > .wide { transform: none !important; justify-content: flex-start !important; padding-top: 14mm !important; }
+  .akari .beat:not(.beat--a), .akari .names, .akari .foot, .akari .actions { display: none !important; }
+  .akari .numbers { opacity: 1 !important; transform: none !important; }
+  .akari .numbers li { opacity: 1 !important; }
+
+  /* トップ：会社紹介は写真1枚と文章、訪問エリアは地図と市町村の一覧 */
+  .about .scene { --p: 1 !important; break-inside: avoid; }
+  .about .pin { position: relative !important; height: 190mm !important; }
+  .area { break-inside: avoid; }
+  .area .field { height: 92mm !important; }
+  .reading .first { break-inside: avoid; }
+  .flow .steps li { min-height: 0 !important; }
+  .services .side { break-inside: avoid; }
+  .services .side .pic img { aspect-ratio: 2.5 !important; }
+  .services .side dl > div { padding-block: 2.2mm !important; }
+
+  /* 研修・導入支援：写真を左、文を右に置いて、1ページに何件も収める */
+  .service-intro .actions, .service-intro .actions + small, .service-intro .who, .workload .inputs, .workload .next .btn, .workload .next [data-calculator] { display: none !important; }
+  .service-intro .intro-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  .service-detail .case, .curriculum .learn { display: grid !important; grid-template-columns: 58mm 1fr; align-content: start; gap: 0 7mm; }
+  .service-detail .case .pic, .curriculum .learn img { grid-row: 1 / 9; width: 100% !important; height: 100% !important; min-height: 34mm; max-height: 42mm; aspect-ratio: auto !important; margin: 0 !important; object-fit: cover; }
+  .curriculum { min-height: 0 !important; }
+  .service-detail .case { grid-template-rows: auto auto 1fr; }
+  .workload, .talk, .guide, .navi, .press { break-inside: avoid; }
+  .workload { align-self: start; }
+
+  /* 横に送る一覧は、折り返してすべて見せる */
+  .courses, .roles, .picks, ul.stack, .pj-shots, .halls ul, .story ol { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; width: auto !important; margin-inline: 0 !important; padding-inline: 0 !important; overflow: visible !important; }
+  .courses, .picks { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 4mm !important; }
+  .halls { overflow: visible !important; }
+  .halls li { width: auto !important; }
+  ul.stack li { position: static !important; }
+  .chips, .hints { flex-wrap: wrap !important; margin-inline: 0 !important; padding-inline: 0 !important; overflow: visible !important; }
+
+  /* 終わり：連絡先だけを残す */
+  .start { break-inside: avoid; }
+  .start .slip { display: none !important; }
+  .start .container { grid-template-columns: minmax(0, 1fr) !important; padding-block: 14mm 10mm !important; }
+  .site-footer { break-inside: avoid; padding-block: 8mm 5mm !important; }
+  .site-footer .top > :not(.brand) { display: none !important; }
+}

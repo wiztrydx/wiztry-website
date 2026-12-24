@@ -1,46 +1,73 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ActionIcon from '../../components/ActionIcon.astro';
+import SkyField from '../../components/SkyField.astro';
+import SkySpot from '../../components/SkySpot.astro';
 import { SITE } from '../../data/site';
 ---
 
 <Base
   title="お問い合わせの送信完了"
   description="WizTry株式会社へのお問い合わせを受け付けました。内容を確認し、2営業日以内にメールでご返信します。"
-  onDark={false}
   noindex={true}
 >
-  <section class="thanks">
-    <div class="container">
-      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle cx="32" cy="32" r="32" fill="#e4eeff" />
-        <path d="m18 32 10 10 19-21" stroke="#1851d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <section class="thanks" data-night>
+    <SkyField view="thanks" shade="center" full />
+    <div class="container" data-words>
+      <svg class="tick" width="68" height="68" viewBox="0 0 68 68" fill="none" aria-hidden="true">
+        <circle cx="34" cy="34" r="31" stroke="#ffd08a" stroke-width="3" pathLength="1" />
+        <path d="m21 35 9.5 9.5L48 25.5" stroke="#ffd08a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" />
       </svg>
       <h1>お問い合わせを<span>受け付けました</span></h1>
       <p>ご連絡ありがとうございます。<br /><strong>2営業日以内</strong>にメールでご返信します。</p>
       <p class="follow"><span>返信が届かない場合は、</span><span>迷惑メールフォルダもご確認ください。</span><br />お電話でのご連絡は <a href={`tel:${SITE.tel.replaceAll('-', '')}`}>{SITE.tel}</a> まで。</p>
       <div class="actions">
-        <a class="btn btn--navy" href="/">トップへ戻る <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="learn" href="/works/">導入実績を見る <span aria-hidden="true">→</span></a>
+        <a class="btn" href="/">トップへ戻る<ActionIcon name="arrow" /></a>
+        <a class="learn" href="/works/">導入実績を見る<ActionIcon name="arrow" /></a>
       </div>
     </div>
+    <div class="container foot"><SkySpot place="熊本市の上空から阿蘇をのぞむ" /></div>
   </section>
 </Base>
 
+<script>
+  // 届いた灯り：県内のあちこちから、事務所へ順に飛んでくる
+  let timers: number[] = [];
+  const clear = () => { timers.forEach(clearTimeout); timers = []; };
+  document.addEventListener('akari:ready', (e) => {
+    clear(); if (!document.querySelector('.thanks')) return;
+    const sky = (e as CustomEvent<{ send(s: object): void }>).detail;
+    timers = [0, 1, 2, 3].map((n) => window.setTimeout(() => sky.send({ call: { n, all: n === 3 } }), 700 + n * 420));
+  });
+  document.addEventListener('astro:before-swap', clear);
+</script>
+
 <style>
-  .thanks {
-    padding: calc(var(--header-h) + clamp(60px, 9vw, 130px)) 0 clamp(72px, 10vw, 140px);
-    text-align: center;
-    background: linear-gradient(160deg, #fff, #eff5ff);
-  }
-  .thanks h1 { margin: 22px 0; font-size: clamp(28px, 3.5vw, 42px); line-height: 1.5; }
+  .thanks { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100svh; padding-top: calc(var(--header-h) + clamp(20px, 5vh, 60px)); overflow: hidden; background: #07162f; color: #fff; text-align: center; }
+  .thanks > .container { width: 100%; }
+  .tick { display: block; margin: 0 auto 18px; }
+  .tick :is(circle, path) { stroke-dasharray: 1; }
+  h1 { font-size: clamp(29px, 4.6vw, 60px); font-weight: 800; line-height: 1.4; text-shadow: 0 2px 28px #04102ab3; }
   .thanks span { display: inline-block; }
-  .thanks p { margin: 0; line-height: 1.95; text-wrap: balance; }
-  .thanks strong, .follow a, .learn { color: #1851d8; font-weight: 700; }
-  .thanks .follow { margin-top: 24px; color: var(--ink-soft); font-size: 14px; }
-  .follow a { white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
-  .actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 36px; gap: 14px 32px; }
-  .learn { font-size: 15px; padding: 10px; }
-  .learn:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .thanks p { margin: 0; line-height: 1.95; text-wrap: balance; text-shadow: 0 1px 14px #04102a; }
+  .thanks h1 + p { margin-top: 18px; font-size: clamp(16px, 1.4vw, 18.5px); }
+  .thanks strong { color: #ffd592; }
+  .thanks .follow { margin-top: 16px; color: #d9e5f6; font-size: 14px; }
+  .follow a { white-space: nowrap; color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 28px; gap: 10px 32px; }
+  .actions .btn { min-height: 54px; padding-inline: 30px; background: #ffb84d; color: #2a1a05; }
+  .actions .btn:hover { background: #ffc974; }
+  .learn { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; color: #fff; font-size: 15px; font-weight: 700; text-shadow: 0 1px 14px #04102a; }
+  .learn:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .foot { margin-top: auto; padding-block: 40px 18px; text-align: left; }
+  .foot :global(p) { max-width: none; margin: 0; padding: 5px 14px 5px 10px; border-radius: 99px; background: #07162fb3; line-height: 1.6; }
+  .foot :global(p span) { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tick :is(circle, path) { animation: draw .9s cubic-bezier(.5, 0, .2, 1) backwards; }
+    .tick path { animation: draw .45s .7s cubic-bezier(.5, 0, .2, 1) backwards, dot .01s .7s backwards; }
+    @keyframes dot { from { opacity: 0; } }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  }
   @media (max-width: 600px) {
     .thanks p { max-width: 26em; margin-inline: auto; }
     .actions { flex-direction: column; }

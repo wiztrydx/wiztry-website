@@ -1,0 +1,49 @@
+---
+// 1日ごとの回数。パソコンでは縦の棒、スマホでは横の棒にして、どちらでも数字を読めるようにする
+interface Day { date: string; value: number; note?: string }
+interface Props { title: string; days: Day[]; hot: string }
+const { title, days, hot } = Astro.props;
+const max = Math.max(...days.map((d) => d.value));
+---
+<figure data-in>
+  <figcaption>{title}</figcaption>
+  <ol>
+    {days.map((d, i) => (
+      <li class:list={[{ hot: d.date >= hot, noted: d.note }]} style={`--v:${(d.value / max).toFixed(4)};--i:${i}`}>
+        <time datetime={d.date}>{d.date.slice(5).replace('-', '.').replace(/^0/, '').replace(/\.0/, '.')}</time>
+        <span class="bar"><b>{d.value.toLocaleString('ja-JP')}</b>{d.note && <em>{d.note}</em>}</span>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  figure { margin: 0; }
+  figcaption { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  ol { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: clamp(8px, 1.3vw, 18px); height: clamp(300px, 32vw, 410px); margin: 20px 0 0; padding: 62px 0 0; list-style: none; }
+  li { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) 34px; }
+  time { order: 2; align-self: end; font: 600 14px/1.4 var(--font-en); text-align: center; color: #51647f; }
+  .bar { position: relative; align-self: end; height: calc(var(--v) * 100%); min-height: 6px; border-radius: 10px 10px 3px 3px; background: linear-gradient(#a9bbd4, #c6d3e5); transform-origin: 50% 100%; }
+  .hot .bar { background: linear-gradient(#e8703a, #f3a173); }
+  /* 自動で入る改行の候補で折れないように、幅を中身に合わせる */
+  b, em { width: max-content; }
+  b { position: absolute; left: 50%; bottom: calc(100% + 7px); translate: -50% 0; font: 700 15px/1.2 var(--font-en); color: #3d4d66; }
+  .hot b { font-size: 20px; color: #a13f12; }
+  em { position: absolute; left: 50%; bottom: calc(100% + 32px); translate: -50% 0; padding: 4px 12px; border-radius: 99px; background: #0c2549; color: #fff; font: 700 12.5px/1.5 var(--font-jp); white-space: nowrap; }
+  figure:global(.is-wait):not(:global(.is-in)) .bar { scale: 1 0; }
+  figure:global(.is-wait):not(:global(.is-in)) :is(b, em) { opacity: 0; }
+  figure:global(.is-wait.is-in) .bar { transition: scale .8s calc(var(--i) * 70ms) cubic-bezier(.2, .8, .2, 1); }
+  figure:global(.is-wait.is-in) :is(b, em) { transition: opacity .4s calc(.45s + var(--i) * 70ms); }
+  @media (max-width: 760px) {
+    ol { display: block; height: auto; padding: 0; }
+    li { display: grid; grid-template-rows: none; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 0 10px; min-height: 33px; }
+    li.noted { min-height: 60px; padding-top: 27px; }
+    time { order: 0; align-self: center; text-align: left; font-size: 13.5px; }
+    .bar { align-self: center; width: calc(var(--v) * (100% - 66px)); min-width: 5px; height: 19px; min-height: 0; border-radius: 3px 8px 8px 3px; background: linear-gradient(90deg, #c6d3e5, #a9bbd4); transform-origin: 0 50%; }
+    .hot .bar { height: 25px; background: linear-gradient(90deg, #f3a173, #e8703a); }
+    b, .hot b { left: calc(100% + 8px); bottom: auto; top: 50%; translate: 0 -50%; font-size: 14px; }
+    .hot b { font-size: 16.5px; }
+    em { left: 0; bottom: calc(100% + 5px); translate: 0 0; padding: 0; background: none; color: var(--ink); font-size: 13px; }
+    figure:global(.is-wait):not(:global(.is-in)) .bar { scale: 0 1; }
+  }
+</style>

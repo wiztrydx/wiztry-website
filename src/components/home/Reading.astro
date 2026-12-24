@@ -1,0 +1,117 @@
+---
+// はじめに読む記事・新着・YouTube・お知らせをまとめて案内する。
+import { getCollection } from 'astro:content';
+import ActionIcon from '../ActionIcon.astro';
+import { NEWS, YOUTUBE_CHANNELS } from '../../data/site';
+
+const all = await getCollection('blog');
+const posts = [...all].sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 3);
+const news = [...NEWS].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+const first = [
+  ['選ぶ前に', 'ai-training-erabikata'],
+  ['始めるとき', 'chusho-90days-ai-donyu'],
+  ['補助金を使うなら', 'kumamoto-reskilling-hojokin'],
+  ['自動化したいなら', 'ai-agent-jitsumu'],
+].map(([when, id]) => { const post = all.find((p) => p.id === id); if (!post) throw new Error(`記事がありません: ${id}`); return { when, post }; });
+const thumbs: Record<string, string> = { keiei: '/photos/yt-ai-keiei-navi.webp', video: '/photos/yt-video.webp' };
+const day = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
+---
+<section class="reading" id="reading">
+  <div class="container">
+    <header class="head">
+      <div><p class="en" lang="en">Guides</p><h2>中小企業のための、<br class="sp" />生成AIの読みもの</h2></div>
+      <a class="more" href="/blog/">記事一覧へ<ActionIcon name="arrow" /></a>
+    </header>
+    <div class="shelf">
+      <div class="first">
+        <h3>はじめに読む4本</h3>
+        <ul>{first.map(({ when, post }) => <li><a href={`/blog/${post.id}/`}><span>{when}</span><b data-ph>{post.data.title}</b><ActionIcon name="arrow" /></a></li>)}</ul>
+      </div>
+      <div class="latest">
+        <h3>新着の記事</h3>
+        <ul>
+          {posts.map((post) => (
+            <li><a href={`/blog/${post.id}/`}>
+              <img src={post.data.thumb} data-small="460" sizes="(max-width: 760px) 119px, 217px" alt="" loading="lazy" decoding="async" />
+              <div><b data-ph>{post.data.title}</b><span>{post.data.tag}　<time datetime={post.data.pubDate.toISOString()}>{day(post.data.pubDate)}</time></span></div>
+            </a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="more-ways">
+      <div class="tube">
+        <h3>YouTubeで学ぶ</h3>
+        <div>{YOUTUBE_CHANNELS.map((c) => <a href={c.url} target="_blank" rel="noopener"><img src={thumbs[c.key]} data-small="380" sizes="128px" alt="" loading="lazy" decoding="async" /><span><b>{c.name}</b>{c.audience}</span><ActionIcon name="external" /></a>)}</div>
+      </div>
+      <div class="news">
+        <div class="news-head"><h3>お知らせ</h3><a class="more" href="/media/">掲載・登壇実績を見る<ActionIcon name="arrow" /></a></div>
+        <ul>
+          {news.map((n) => (
+            <li><time datetime={n.date}>{n.date.replaceAll('-', '.')}</time>
+              {n.url || n.href ? <a href={n.url || n.href} target={n.url ? '_blank' : undefined} rel={n.url ? 'noopener' : undefined}>{n.title}</a> : <span>{n.title}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .reading { padding-block: clamp(60px, 7.5vw, 110px); background: #fff; }
+  .head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 8px 30px; margin-bottom: clamp(24px, 3vw, 42px); }
+  .en { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; font: 600 12px/1.8 var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--blue-500); }
+  .en::before { content: ""; width: 34px; height: 2px; border-radius: 2px; background: #ffb84d; }
+  h2 { font-size: clamp(26px, 3.3vw, 42px); font-weight: 800; letter-spacing: .02em; line-height: 1.36; }
+  h3 { font-size: 17px; font-weight: 800; }
+  .sp { display: none; }
+  .more { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--blue-500); font-size: 15px; font-weight: 700; }
+  a :global(svg) { flex: none; transition: translate .3s; }
+  a:hover :global(svg) { translate: 4px; }
+  .shelf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(26px, 4vw, 64px); }
+  .first { padding: clamp(20px, 2.6vw, 36px); border-radius: 24px; background: #0c2549; color: #fff; }
+  .first a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 16px; padding: 15px 0; border-top: 1px solid #ffffff26; }
+  .first ul { margin-top: 14px; }
+  .first li:last-child a { padding-bottom: 0; }
+  .first span { grid-column: 1; font-size: 13px; font-weight: 700; color: #ffc766; }
+  .first b { grid-column: 1; font-size: 15.5px; line-height: 1.6; text-wrap: pretty; }
+  .first :global(svg) { grid-area: 1 / 2 / 3; color: #8fdcff; }
+  .first a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+  .latest a { display: grid; grid-template-columns: minmax(0, 210px) 1fr; align-items: center; gap: 20px; padding: 14px 0; border-top: 1px solid #dfe6f0; }
+  .latest ul { margin-top: 14px; }
+  .latest li:last-child { border-bottom: 1px solid #dfe6f0; }
+  .latest img { width: 100%; aspect-ratio: 1.72; border-radius: 12px; object-fit: cover; }
+  .latest b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 15.5px; line-height: 1.6; }
+  .latest a:hover b { color: var(--blue-500); }
+  .latest span { display: block; margin-top: 7px; font-size: 13px; color: #51647f; }
+  .more-ways { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(26px, 4vw, 64px); margin-top: clamp(34px, 4.4vw, 60px); }
+  .tube > div { display: grid; gap: 12px; margin-top: 14px; }
+  .tube a { display: grid; grid-template-columns: 128px 1fr auto; align-items: center; gap: 16px; padding: 10px 18px 10px 10px; border-radius: 16px; background: #f1f6fd; }
+  .tube a:hover { background: #e6effb; }
+  .tube img { width: 100%; aspect-ratio: 1.78; border-radius: 9px; object-fit: cover; }
+  .tube span { font-size: 13.5px; color: #51647f; }
+  .tube b { display: block; font-size: 16px; color: var(--ink); }
+  .tube :global(svg) { color: var(--blue-500); }
+  .news-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .news-head .more { min-height: 28px; font-size: 14px; }
+  .news ul { margin-top: 14px; }
+  .news li { display: grid; grid-template-columns: 88px 1fr; gap: 10px; padding: 11px 0; border-top: 1px solid #dfe6f0; font-size: 14.5px; line-height: 1.65; }
+  .news li:last-child { border-bottom: 1px solid #dfe6f0; }
+  .news time { font: 500 13.5px/1.85 var(--font-en); color: #51647f; }
+  .news li a:hover { color: var(--blue-500); text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 900px) { .shelf, .more-ways { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    .sp { display: inline; }
+    .reading { padding-block: 52px 44px; }
+    .first { padding: 17px 18px 18px; border-radius: 20px; }
+    .first a { padding: 11px 0; }
+    .first b { font-size: 14.5px; }
+    .first ul, .latest ul, .tube > div, .news ul { margin-top: 10px; }
+    .shelf, .more-ways { gap: 28px; }
+    .more-ways { margin-top: 28px; }
+    .latest a { grid-template-columns: 116px 1fr; gap: 14px; padding: 11px 0; }
+    .latest b { font-size: 14.5px; }
+    .tube a { grid-template-columns: 104px 1fr auto; padding-right: 14px; }
+  }
+</style>

@@ -1,0 +1,14 @@
+---
+// 音のない見本の映像を止める・動かすボタン。映像が動き出したときだけ現れる（scripts/live.ts）
+---
+<button type="button" class="hold" data-to="stop" aria-label="映像を止める" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-stop" d="M8.5 5.5v13M15.5 5.5v13" /><path class="p-go" d="M8 5v14l11-7z" /></svg></button>
+
+<style>
+  .hold { position: absolute; right: clamp(10px, 1.3vw, 18px); bottom: clamp(10px, 1.3vw, 18px); z-index: 3; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: #14110ec7; color: #fff; transition: background .2s, scale .2s; }
+  .hold[hidden] { display: none; }
+  .hold:hover { background: #0c2549; scale: 1.06; }
+  svg { width: 23px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  path { display: none; }
+  .hold[data-to="stop"] .p-stop, .hold[data-to="go"] .p-go { display: block; }
+  .p-go { fill: currentColor; stroke: none; }
+</style>

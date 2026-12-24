@@ -13,17 +13,17 @@ const pageDescription = '熊本の中小企業のAI導入支援。一つの業�
 const contact = '/contact/?type=agent&from=kumamoto-ai-agent';
 const capabilities = [
   {
-    task: '毎月の売上集計',
+    task: '毎月の売上集計', img: '/gen/lesson-5-s.webp',
     ai: '部門ごとのファイルを読み、集計表と前月との差を示す報告案を作る。',
     person: '元データの合計と照合し、差が大きい理由を確認してから経営会議へ。',
   },
   {
-    task: '問い合わせ対応',
+    task: '問い合わせ対応', img: '/gen/use-mail.webp',
     ai: 'メールを分類し、回答に使った社内資料を添えて返信案を用意する。',
     person: '契約条件や例外の有無を確認し、宛先と文面を見て送信する。',
   },
   {
-    task: '社内の引き継ぎ',
+    task: '社内の引き継ぎ', img: '/gen/use-binders.webp',
     ai: '手順書の該当箇所を探し、質問に対する回答候補と出典を表示する。',
     person: '規程にない判断を引き受け、新たに決めたことを手順書に反映する。',
   },
@@ -142,7 +142,7 @@ const faq = [
 
 const serviceLd = {
   '@context': 'https://schema.org',
-  '@type': 'Service',
+  '@type': 'Service', '@id': SITE.domain + '/kumamoto-ai-agent/#service',
   name: '熊本のAI導入支援・業務自動化',
   serviceType: 'AI導入支援・AIエージェント開発・業務自動化',
   provider: {
@@ -179,7 +179,7 @@ const breadcrumbLd = {
 };
 ---
 
-<Base ogImage="/gen/og-ai-agent.jpg" fullTitle={pageTitle} description={pageDescription} onDark={false}>
+<Base ogImage="/og/agent.jpg" fullTitle={pageTitle} description={pageDescription}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(serviceLd)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqLd)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbLd)} />
@@ -189,17 +189,17 @@ const breadcrumbLd = {
     <section class="section pale" id="case-study">
       <div class="container">
         <SectionHead en="Case studies" title="AI導入で変わった、二つの現場" />
-        <div class="grid grid--2">
-          <article>
-            <img src="/gen/case-housemaker.webp" alt="住宅会社の打ち合わせスペースのイメージ" loading="lazy" />
+        <div class="stories">
+          <article data-in>
+            <img src="/gen/case-housemaker.webp" srcset="/gen/case-housemaker-s.webp 760w, /gen/case-housemaker.webp 1200w" sizes="(max-width: 760px) 92vw, 640px" alt="住宅会社の打ち合わせスペースのイメージ" loading="lazy" decoding="async" />
             <div>
               <span>ハウスメーカー</span>
-              <h3>1人あたり月20時間以上を削減</h3>
+              <h3><small>1人あたり月</small><b>20</b>時間以上を削減</h3>
               <p>定型業務をAIエージェントに任せ、お客様への対応や提案の準備に時間を使えるようになりました。</p>
             </div>
           </article>
-          <article>
-            <img src="/gen/case-logistics.webp" alt="倉庫業務のイメージ" loading="lazy" />
+          <article data-in>
+            <img src="/gen/case-logistics.webp" srcset="/gen/case-logistics-s.webp 760w, /gen/case-logistics.webp 1200w" sizes="(max-width: 760px) 92vw, 640px" alt="倉庫業務のイメージ" loading="lazy" decoding="async" />
             <div>
               <span>運輸・物流</span>
               <h3>倉庫の作業手順を整理し、システム化</h3>
@@ -221,11 +221,11 @@ const breadcrumbLd = {
           <SectionHead en="Examples" title="AIに任せる作業と、人が確かめること" />
           <p>AIエージェントは、許可された資料やツールを使って、複数の作業を順番に進める仕組みです。例えば売上の集計なら、ファイルを開く、表をまとめる、差がある行を探すところまでを任せます。次の表は役割分担の例です。</p>
         </div>
-        <table>
+        <table data-in>
           <thead><tr><th scope="col">対象業務</th><th scope="col">AIが進める作業</th><th scope="col">人が確認・判断すること</th></tr></thead>
           <tbody>
             {capabilities.map(row => <tr>
-              <th scope="row">{row.task}</th>
+              <th scope="row"><img src={row.img} alt="" loading="lazy" decoding="async" />{row.task}</th>
               <td><span>AIが進める作業</span>{row.ai}</td><td><span>人が確認・判断すること</span>{row.person}</td>
             </tr>)}
           </tbody>
@@ -276,12 +276,12 @@ const breadcrumbLd = {
       </div>
     </section>
 
-    <section class="section" id="security">
+    <section class="section guard" id="security">
       <div class="container">
         <SectionHead en="Data handling" title="試作の前に決める、情報の扱い方" />
         <div class="grid grid--3">
           {securityLayers.map(l => (
-            <div class="layer"><span>{l.num}</span><h3>{l.title}</h3><p>{l.desc}</p></div>
+            <div class="layer" data-in><span>{l.num}</span><h3>{l.title}</h3><p>{l.desc}</p></div>
           ))}
         </div>
         <div class="inside">
@@ -313,57 +313,128 @@ const breadcrumbLd = {
   <CtaBand type="agent" />
 </Base>
 
+<script>
+  import { inview } from '../../scripts/inview';
+  document.addEventListener('astro:page-load', () => { if (document.querySelector('.stories')) inview(document.querySelector('.service-detail')); });
+</script>
+
 <style>
-  article { border-radius: 14px; background: white; overflow: hidden; display: grid; grid-template-columns: 32% 1fr; }
-  article img { width: 100%; height: 100%; object-fit: cover; }
-  article div { padding: clamp(20px,2.2vw,29px); }
-  article span { display: block; font-size: 13px; font-weight: 700; color: #154db3; margin-bottom: 7px; }
+  /* 事例：写真の上に文字を重ねる。左の家の模型、右の倉庫とも、下側に暗い面がある */
+  .stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); }
+  article { position: relative; isolation: isolate; display: flex; align-items: end; min-height: clamp(400px, 36vw, 500px); overflow: hidden; border-radius: 26px; background: #07193a; color: #fff; box-shadow: 0 30px 70px -36px #0b244bcc; }
+  article img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 44% 0; transition: scale 1.8s cubic-bezier(.2, .7, .2, 1); }
+  article:last-child img { object-position: 72% 50%; }
+  article:hover img { scale: 1.045; }
+  article:global(.is-wait) img { scale: 1.12; }
+  article:global(.is-wait.is-in) img { scale: 1; }
+  article::after { content: ""; position: absolute; inset: 26% 0 0; z-index: -1; background: linear-gradient(transparent, #050f24b8 40%, #050f24f2 88%); }
+  article div { padding: clamp(20px, 2.4vw, 34px); }
+  article span { display: block; width: fit-content; padding: 3px 13px; border-radius: 99px; background: #ffb84d; color: #2a1a05; font-size: 13px; font-weight: 700; }
+  article h3 { margin-top: 12px; font-size: clamp(19px, 1.85vw, 26px); font-weight: 800; line-height: 1.4; }
+  article small { font-size: inherit; }
+  article b { margin: 0 .05em; color: #ffc766; font: 800 clamp(66px, 7vw, 100px)/.9 var(--font-en); letter-spacing: -.05em; vertical-align: -.04em; }
+  article p { max-width: 34em; color: #dfe9f7; line-height: 1.85; }
+
   #ai-agent p { max-width: 53em; }
-  table { margin-top: 26px; width: 100%; border-spacing: 0; text-align: left; border-collapse: collapse; font-size: 15px; }
-  th, td { padding: 19px 24px; line-height: 1.8; }
-  thead { background: #0e2c5a; color: #fff; }
-  thead th:first-child { width: 20%; }
-  thead th + th { width: 40%; }
-  thead th:nth-child(2) { background: #1653c4; }
-  tbody tr { border-bottom: 1px solid var(--line); }
-  td { color: #344768; }
-  td:nth-child(2) { background: #f3f7fc; }
+  /* 役割分担の表：AIの列は青、人の列は琥珀。AIから人へ、丸い矢印でつなぐ */
+  table { margin-top: 28px; width: 100%; border-spacing: 0; text-align: left; border-collapse: separate; font-size: 15.5px; border-radius: 22px; box-shadow: inset 0 0 0 1px #d8e3f2, 0 24px 60px -34px #0b244b99; overflow: hidden; }
+  th, td { padding: 24px clamp(18px, 2.2vw, 32px); line-height: 1.85; vertical-align: middle; }
+  thead th { padding-block: 15px; font-size: 14.5px; color: #fff; background: #0a1f45; }
+  thead th:first-child { width: 25%; }
+  thead th:nth-child(2) { background: #1554d9; }
+  thead th:nth-child(3) { padding-left: 46px; background: #0a1f45; }
+  tbody tr + tr > * { border-top: 1px solid #dfe8f4; }
+  tbody th { background: #fff; font-size: 17px; font-weight: 800; line-height: 1.5; }
+  tbody th img { display: block; width: 100%; max-width: 210px; margin-bottom: 12px; aspect-ratio: 1.9; object-fit: cover; border-radius: 12px; }
+  td { position: relative; color: #22334e; }
+  td:nth-child(2) { background: #eef5ff; }
+  td:nth-child(3) { padding-left: 46px; background: #fffaf0; }
+  td:nth-child(3)::before { content: ""; position: absolute; left: -19px; top: calc(50% - 19px); width: 38px; height: 38px; border-radius: 50%; background: #ffb84d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38' fill='none' stroke='%232a1a05' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.5 19h13m-5.5-5.5 5.5 5.5-5.5 5.5'/%3E%3C/svg%3E"); box-shadow: 0 0 0 5px #fff, 0 8px 20px #8a4f0033; }
+  table:global(.is-wait) tbody td::before { opacity: 0; translate: -46px 0; }
+  table:global(.is-wait) tbody td:nth-child(3) { clip-path: inset(0 100% 0 -24px); }
+  table:global(.is-wait.is-in) tbody td::before { opacity: 1; translate: 0; transition: opacity .4s, translate .9s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(.25s + var(--n, 0) * .28s); }
+  table:global(.is-wait.is-in) tbody td:nth-child(3) { clip-path: inset(0 0 0 -24px); transition: clip-path .9s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(.25s + var(--n, 0) * .28s); }
+  tbody tr:nth-child(2) { --n: 1; }
+  tbody tr:nth-child(3) { --n: 2; }
   td span { display: none; }
+
   .cost-items div { border-top: 1px solid #d1deed; padding: 17px 0; }
   .cost-items dt { color: #0e427f; margin-bottom: 5px; }
-  .steps li { display: flex; position: relative; gap: 22px; }
-  .steps li:not(:last-child) { padding-bottom: 27px; }
-  .steps li:not(:last-child)::before { content: ""; position: absolute; top: 38px; bottom: 0; left: 21px; width: 2px; background: #d4e4f8; }
-  .steps span { flex: none; width: 44px; height: 44px; background: var(--blue-500); color: white; font: 700 16px var(--font-en); border-radius: 50%; display: grid; place-items: center; position: relative; }
-  .steps p { line-height: 1.82; font-size: 15px; margin: 5px 0 0; }
+
+  /* 進め方：読み進めるにつれて、線が伸びて番号が灯る */
+  .steps { position: relative; view-timeline: --steps block; }
+  .steps li { display: flex; position: relative; gap: clamp(18px, 2vw, 28px); }
+  .steps li:not(:last-child) { padding-bottom: 34px; }
+  .steps li:not(:last-child)::before, .steps li:not(:last-child)::after { content: ""; position: absolute; top: 56px; bottom: 0; left: 27px; width: 3px; border-radius: 3px; background: #dbe6f5; }
+  .steps li:not(:last-child)::after { background: linear-gradient(#ffb84d, #ffd592); transform-origin: 50% 0; }
+  .steps span { flex: none; width: 56px; height: 56px; background: #0a1f45; color: #ffd592; font: 800 19px var(--font-en); border-radius: 50%; display: grid; place-items: center; position: relative; z-index: 1; box-shadow: 0 0 0 5px #fff, 0 10px 26px #0b244b3d; }
+  .steps h3 { padding-top: 10px; }
+  .steps p { line-height: 1.85; font-size: 15.5px; margin: 6px 0 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .steps li:not(:last-child)::after { animation: grow linear both; animation-timeline: view(); animation-range: entry 100% cover 62%; }
+      .steps span { animation: agent-lamp linear both; animation-timeline: view(); animation-range: cover 18% cover 34%; }
+      @keyframes grow { from { transform: scaleY(0); } }
+      @keyframes agent-lamp { from { background: #e4edf9; color: #4c6288; box-shadow: 0 0 0 5px #fff, 0 0 0 #ffb84d00; } }
+    }
+  }
+
   .industries { background: #f3f7fc; }
   .industries .line-items > div { grid-template-columns: 31% 1fr; }
-  .layer { padding: 20px 0; border-top: 1px solid var(--line); }
-  .layer span { font: 700 21px/1.5 var(--font-en); color: var(--blue-500); }
-  .layer h3 { font-size: 18px; margin-block: 8px 12px; }
-  .layer p { font-size: 15px; margin: 0; }
-  .inside { display: grid; grid-template-columns: 28% 1fr; align-items: center; gap: 4vw; margin-top: 38px; }
-  .inside img { width: 100%; aspect-ratio: 1.5; object-fit: cover; border-radius: 14px; }
-  .inside p { font-size: 15px; margin: 10px 0; }
-  .inside .link-row { margin-top: 17px; }
-  @media(max-width: 1050px) {
-    article { display: block; }
-    article img { height: clamp(155px,20vw,214px); }
-  }
+
+  /* 情報の扱い方：夜の色の面に3枚の板 */
+  .guard { background: radial-gradient(90% 80% at 82% 0, #17407f73, transparent 70%), var(--night); color: #fff; }
+  .guard :global(.sec-head h2) { color: #fff; }
+  .guard :global(.sec-head .en) { color: #a5e4ff; }
+  .guard .grid { gap: clamp(12px, 1.5vw, 20px); }
+  .layer { padding: clamp(20px, 2.2vw, 32px); border-radius: 22px; background: linear-gradient(160deg, #ffffff1a, #ffffff0a); box-shadow: inset 0 0 0 1px #ffffff2b; }
+  .layer span { font: 800 34px/1.2 var(--font-en); letter-spacing: -.02em; color: #ffc766; }
+  .layer h3 { font-size: clamp(17px, 1.4vw, 19.5px); margin-block: 10px 12px; }
+  .layer p { font-size: 15px; margin: 0; color: #d3e0f2; line-height: 1.9; }
+  .layer:global(.is-wait) { opacity: 0; translate: 0 30px; }
+  .layer:global(.is-wait.is-in) { opacity: 1; translate: 0; transition: opacity .8s var(--d, 0s), translate .8s var(--d, 0s) cubic-bezier(.2, .7, .2, 1); }
+  .layer:nth-child(2) { --d: .12s; }
+  .layer:nth-child(3) { --d: .24s; }
+  .inside { display: grid; grid-template-columns: 36% 1fr; align-items: center; gap: clamp(22px, 3.4vw, 52px); margin-top: clamp(28px, 3.4vw, 48px); padding-top: clamp(28px, 3.4vw, 48px); border-top: 1px solid #ffffff24; }
+  .inside img { width: 100%; aspect-ratio: 1.6; object-fit: cover; border-radius: 18px; }
+  .inside p { font-size: 15.5px; margin: 10px 0; color: #dbe6f5; }
+  .inside .link-row { margin-top: 17px; justify-content: flex-start; }
+  .inside .link-row a { color: #a5dcff; }
   @media(max-width: 900px) {
-    #security .grid { gap: 0; }
+    #security .grid { gap: 12px; }
     .inside { grid-template-columns: auto; }
-    .inside img { max-height: 260px; }
+    .inside img { max-height: 300px; }
+    tbody th { font-size: 15.5px; }
   }
   @media(max-width: 760px) {
-    .steps li { gap: 15px; }
+    .stories { grid-template-columns: minmax(0, 1fr); }
+    article { min-height: 390px; border-radius: 22px; }
+    article small { display: block; margin-bottom: 2px; }
+    article b { margin-left: -.03em; }
+    article img { height: 76%; mask-image: linear-gradient(#000 70%, transparent); }
+    article p { line-height: 1.75; }
+    .steps li { gap: 16px; }
+    .steps span { width: 46px; height: 46px; font-size: 16px; }
+    .steps li:not(:last-child) { padding-bottom: 24px; }
+    .steps li:not(:last-child)::before, .steps li:not(:last-child)::after { top: 46px; left: 22px; }
+    .steps h3 { padding-top: 7px; }
     .industries .line-items > div { grid-template-columns: auto; }
+    /* 表は、仕事ごとの札にする */
     table, tbody, tr, tbody th, td { display: block; }
+    table { margin-top: 20px; box-shadow: none; border-radius: 0; overflow: visible; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody tr { position: relative; overflow: hidden; border-radius: 20px; box-shadow: inset 0 0 0 1px #d8e3f2, 0 14px 36px -20px #0b244b80; }
+    tbody tr + tr { margin-top: 14px; }
+    tbody tr + tr > * { border-top: 0; }
+    tbody th { position: relative; display: flex; align-items: end; height: 118px; padding: 14px 18px; background: linear-gradient(transparent 10%, #050f24d9); color: #fff; font-size: 18px; }
+    tbody th img { position: absolute; inset: 0; z-index: -1; width: 100%; max-width: none; height: 118px; margin: 0; border-radius: 0; object-position: 50% 40%; }
+    td, td:nth-child(3) { padding: 14px 18px 16px; font-size: 15px; line-height: 1.8; }
     td span { display: block; font-size: 13px; margin-bottom: 3px; font-weight: 700; color: #154ebf; }
-    tbody th { padding: 8px 16px; background: #10315f; color: white; }
-    td { padding: 13px 16px; }
-    tbody tr { margin-top: 16px; border: 1px solid #d4dfee; border-radius: 9px; overflow: hidden; }
+    td:nth-child(3) span { color: #8a4f00; }
+    td:nth-child(3)::before { left: auto; right: 18px; top: -19px; rotate: 90deg; }
+    table:global(.is-wait) tbody td:nth-child(3), table:global(.is-wait.is-in) tbody td:nth-child(3) { clip-path: none; }
     #flow .btn { margin-bottom: 5px; }
+    .layer { padding: 18px 20px 20px; border-radius: 18px; }
+    .layer span { font-size: 26px; }
   }
 </style>

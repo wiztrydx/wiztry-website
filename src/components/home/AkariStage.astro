@@ -1,0 +1,227 @@
+---
+// トップページの冒頭。スクロールに合わせて、夜の熊本 → 県全体 → 数字 → 阿蘇の朝へ進む。
+// 3Dが使えない環境では同じ場面の静止画、動きを減らす設定とJSなしでは縦に並べて見せる。
+import ActionIcon from '../ActionIcon.astro';
+import GuideLink from '../GuideLink.astro';
+import { STATS } from '../../data/site';
+
+const labels = ['', '研修満足度', '研修・セミナー登壇'];
+const metrics = STATS.slice(0, 3).map((s, i) => ({
+  label: labels[i] || s.label, value: s.value, unit: s.unit || ' / 5',
+  note: i === 2 ? '2025年度・代表 末松' : s.note.replace('※', ''),
+}));
+// 地名と位置（東経・北緯）
+const places: [string, number, number, boolean?][] = [
+  ['熊本', 130.7417, 32.8031, true], ['八代', 130.6017, 32.5075, true], ['人吉', 130.7626, 32.21, true],
+  ['天草', 130.193, 32.4587, true], ['水俣', 130.4087, 32.2122, true], ['阿蘇', 131.1216, 32.9523, true],
+  ['荒尾', 130.433, 32.9866], ['山鹿', 130.6912, 33.0177], ['小国', 131.0687, 33.1215], ['上益城', 130.988, 32.685],
+];
+const still = (k: string) => ({ wide: `/akari/${k}-w.webp`, tall: `/akari/${k}-t.webp` });
+---
+<section class="akari" id="top" data-akari data-stage data-night aria-label="WizTry株式会社のご紹介">
+  <div class="pin">
+    <div class="view" data-akari-slot="stage">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset={still('a').tall} width="900" height="1300" />
+        <img class="still still--a" src={still('a').wide} width="2200" height="1000" fetchpriority="high" decoding="async"
+          alt="上空から見た夜の熊本。平野いっぱいに街の灯りが広がり、奥に阿蘇の山並みが見えるCG" />
+      </picture>
+      <div class="shade" aria-hidden="true"></div>
+    </div>
+    <div class="front" data-words>
+      <div class="beat beat--a" data-beat="a">
+        <div class="wide">
+          <h1>
+            <span class="kicker">中小企業向け AI研修・AI導入支援 </span>
+            熊本の企業に、<br /><em>仕事で使えるAI</em>を。
+          </h1>
+          <p class="lead">社員が自分の手で学ぶ、対面の生成AI研修。<br />毎日の集計や転記を自動化する、AI導入支援。<br />熊本市のWizTryが、県内全域へ伺います。</p>
+          <div class="actions">
+            <div>
+              <a href="/contact/?from=home" class="btn btn--primary" data-cta="home-hero"><ActionIcon name="mail" />お問い合わせはこちら</a>
+              <small>2営業日以内に返信</small>
+            </div>
+            <div>
+              <GuideLink class="btn btn--glass" position="home-hero" />
+              <small>登録不要・PDF 2ページ</small>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="beat beat--b" data-beat="b">
+        <picture class="later"><source media="(max-aspect-ratio: 1/1)" srcset={still('b').tall} /><img class="still still--b" src={still('b').wide} loading="lazy" decoding="async" alt="" width="1600" height="900" /></picture>
+        <div class="wide">
+          <p class="say">この灯りの下に、<br />今日も仕事をする<br class="sp" />人がいます。</p>
+          <p class="sub">WizTryは熊本駅前の事務所から、<br />県内45市町村、どこへでも伺います。</p>
+        </div>
+      </div>
+      <div class="beat beat--c" data-beat="c">
+        <picture class="later"><source media="(max-aspect-ratio: 1/1)" srcset={still('c').tall} /><img class="still still--c" src={still('c').wide} loading="lazy" decoding="async" alt="" width="1600" height="900" /></picture>
+        <div class="wide"><p class="say">その仕事を、<br class="sp" />AIで軽くする会社です。</p></div>
+      </div>
+      <div class="beat beat--d" data-beat="d">
+        <picture class="later"><source media="(max-aspect-ratio: 1/1)" srcset={still('d').tall} /><img class="still still--d" src={still('d').wide} loading="lazy" decoding="async" alt="" width="1600" height="900" /></picture>
+        <div class="wide">
+          <p class="say">仕事が軽くなれば、<br />会社の朝が変わります。</p>
+          <a class="go" href="#services" data-cta="home-stage">研修と導入支援、どちらが合うか見る<ActionIcon name="arrow" /></a>
+        </div>
+      </div>
+      <ul class="names" aria-hidden="true">
+        {places.map(([name, lon, lat, main]) => (
+          <li class:list={[{ minor: !main }]} data-at={`${((lon - 130.7) * 93.572).toFixed(2)},${((32.8 - lat) * 110.9).toFixed(2)}`}>{name}</li>
+        ))}
+      </ul>
+      <ul class="numbers" data-numbers aria-label="数字で見るWizTry">
+        {metrics.map((m, i) => (
+          <li class:list={[{ on: i === 0 }]}>
+            <span>{m.label}</span><strong>{m.value}<i>{m.unit}</i></strong><small>{m.note}</small>
+          </li>
+        ))}
+      </ul>
+      <div class="foot">
+        <span class="cue" aria-hidden="true"><i></i>スクロール</span>
+        <a class="source" href="#akari-source">衛星が観測した夜の明るさと、実際の地形から描いた熊本</a>
+        <button class="hold" type="button" data-akari-hold aria-pressed="false" hidden>
+          <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true"><path class="pause" d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/><path class="play" d="M5.5 3.5 16 10 5.5 16.5z"/></svg><span>動きを止める</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+<noscript><style>.akari{--len:0px!important}</style></noscript>
+
+<script>
+  import '../../scripts/akari/client.js';
+</script>
+
+<style is:global>
+  .akari { --lamp: #ffd08a; --len: 215vh; position: relative; height: calc(100vh + var(--len)); height: calc(100lvh + var(--len)); background: #040b1b; color: #fff; }
+  .akari .pin { position: sticky; top: 0; height: 100vh; height: 100lvh; max-height: 1500px; overflow: hidden; isolation: isolate; }
+  .akari .view { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .akari .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .akari .still--a { object-position: 62% 50%; }
+  .akari .later { display: none; }
+  .akari .shade, .akari .shade::before, .akari .shade::after { position: absolute; inset: 0; z-index: 1; }
+  .akari .shade { background: linear-gradient(180deg, #030a19a8, transparent 15%); }
+  .akari .shade::before { content: ""; background: linear-gradient(90deg, #030a19c4, #030a1975 28%, transparent 56%); opacity: var(--left, 1); }
+  .akari .shade::after { content: ""; background: linear-gradient(0deg, #030a19d4, #030a1966 22%, transparent 42%); opacity: var(--low, .6); }
+  .akari .front { position: absolute; inset: 0 0 auto; height: 100vh; height: 100dvh; max-height: 1500px; }
+  .akari .beat { position: absolute; inset: 0; opacity: var(--o, 0); pointer-events: none; }
+  .akari .beat--a { --o: 1; }
+  .akari .beat.is-on { pointer-events: auto; }
+  .akari .beat > .wide { position: relative; max-width: 1512px; height: 100%; margin-inline: auto; padding: calc(var(--header-h) + 12px) clamp(24px, 6.2vw, 100px) 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; transform: translate3d(0, var(--y, 0px), 0); }
+  .akari h1 { font: 800 clamp(42px, 4.7vw, 76px)/1.32 var(--font-jp); letter-spacing: -.028em; text-shadow: 0 2px 30px #020a1c99; }
+  .akari h1 em { font-style: normal; color: var(--lamp); text-shadow: 0 0 34px #ffae4a66, 0 2px 30px #020a1c99; }
+  .akari .kicker { display: flex; align-items: center; gap: .75em; margin-bottom: 20px; font-size: clamp(15px, 1.3vw, 20px); font-weight: 700; letter-spacing: .05em; color: #cfe4ff; }
+  .akari .kicker::before { content: ""; width: 34px; height: 3px; border-radius: 2px; background: var(--lamp); }
+  .akari .lead { margin: 22px 0 32px; white-space: nowrap; font-size: clamp(16px, 1.32vw, 20px); font-weight: 500; line-height: 1.95; color: #e9f1fd; text-shadow: 0 1px 14px #020a1ce6; }
+  .akari .actions { display: flex; align-items: flex-start; gap: 14px; }
+  .akari .actions .btn { min-height: 54px; padding-inline: clamp(16px, 1.75vw, 28px); font-size: clamp(14px, 1.13vw, 17px); letter-spacing: .015em; white-space: nowrap; }
+  .akari .actions .btn--primary { background: #fff; color: #0b3a94; box-shadow: 0 0 44px #ffc46a47; }
+  .akari .actions .btn--primary:hover { background: #fff3dd; color: #0b3a94; }
+  .akari .btn--glass { color: #fff; background: #0b1f42a6; box-shadow: inset 0 0 0 1px #ffffff80; }
+  .akari .btn--glass:hover { background: #1c3a6ccc; transform: translateY(-2px); }
+  .akari .actions small { display: block; margin-top: 9px; text-align: center; font-size: 12.5px; font-weight: 500; color: #d3e1f6; text-shadow: 0 1px 8px #020a1c; }
+  .akari .say { margin: 0; font: 800 clamp(31px, 3.7vw, 58px)/1.5 var(--font-jp); letter-spacing: .005em; text-shadow: 0 2px 34px #020a1ccc, 0 0 3px #020a1c66; }
+  .akari .sub { margin: 22px 0 0; font-size: clamp(15px, 1.3vw, 19px); font-weight: 500; line-height: 1.95; color: #dfeafa; text-shadow: 0 1px 14px #020a1c; }
+  .akari .sp { display: none; }
+  .akari .beat--c > .wide { align-items: center; justify-content: flex-end; text-align: center; padding-bottom: clamp(205px, 27vh, 270px); }
+  .akari .beat--c .say { font-size: clamp(28px, 3.1vw, 48px); }
+  .akari .beat--d > .wide { justify-content: flex-end; padding-bottom: clamp(190px, 25vh, 250px); }
+  .akari .go { display: inline-flex; align-items: center; gap: 12px; margin-top: 20px; padding: 12px 22px; border-radius: 10px; font-weight: 700; color: #0b2a5e; background: #fff; box-shadow: 0 10px 34px #0b18332e; transition: transform .25s, background .25s; }
+  .akari .go:hover { transform: translateY(-2px); background: #fff3dd; }
+  .akari .go svg { color: var(--blue-500); }
+  .akari .names { position: absolute; inset: 0; overflow: hidden; opacity: var(--names, 0); pointer-events: none; }
+  .akari .names li { position: absolute; left: 0; top: 0; margin: -11px 0 0 9px; padding-left: 2px; font-size: 14px; font-weight: 700; line-height: 22px; letter-spacing: .1em; white-space: nowrap; text-shadow: 0 0 6px #020a1c, 0 0 12px #020a1c, 0 1px 2px #020a1c; will-change: transform; }
+  .akari .names li::before { content: ""; position: absolute; left: -13px; top: 7px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid #fff; background: #0c2a5c; box-shadow: 0 0 12px #8fd0ff; }
+  .akari .numbers { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1160px; margin-inline: auto; padding: 0 20px clamp(26px, 4.4vh, 46px); opacity: var(--num, 0); transform: translate3d(0, calc((1 - var(--num, 0)) * 26px), 0); }
+  .akari .numbers li { position: relative; display: grid; justify-items: center; padding: 14px 8px 0; text-align: center; line-height: 1.5; opacity: .74; transition: opacity .5s; text-shadow: 0 1px 12px #020a1ccc; }
+  .akari .numbers li::before { content: ""; position: absolute; inset: 0 12% auto; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #ffffff2e, #ffffff70, #ffffff2e); }
+  .akari .numbers li::after { content: ""; position: absolute; inset: 0 12% auto; height: 2px; border-radius: 2px; background: var(--lamp); box-shadow: 0 0 16px 2px #ffb24a; transform: scaleX(0); transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+  .akari .numbers li.on { opacity: 1; }
+  .akari .numbers li.on::after { transform: none; }
+  .akari .numbers span { font-size: clamp(13px, 1.1vw, 16px); font-weight: 700; }
+  .akari .numbers strong { font: 700 clamp(36px, 3.6vw, 54px)/1.14 var(--font-en); letter-spacing: -.01em; }
+  .akari .numbers i { margin-left: .2em; font: 700 .36em/1 var(--font-jp); }
+  .akari .numbers small { font-size: 12px; color: #dce8f8; }
+  .akari .foot { position: absolute; inset: auto clamp(18px, 2.6vw, 40px) 18px; display: flex; align-items: center; justify-content: flex-end; gap: 18px; font-size: 12px; color: #c4d5ee; pointer-events: none; opacity: calc(1 - var(--num, 0) * 6); }
+  .akari .foot > * { pointer-events: auto; text-shadow: 0 1px 8px #020a1c; }
+  .akari .source:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  .akari .cue { position: absolute; left: 50%; bottom: 0; display: grid; justify-items: center; gap: 6px; transform: translateX(-50%); font-weight: 700; letter-spacing: .12em; opacity: var(--cue, 1); }
+  .akari .cue i { position: relative; width: 22px; height: 34px; border: 1.5px solid #ffffffb3; border-radius: 12px; }
+  .akari .cue i::after { content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--lamp); animation: akari-cue 1.9s infinite; }
+  @keyframes akari-cue { 0% { transform: none; opacity: 0; } 25% { opacity: 1; } 75%, 100% { transform: translateY(12px); opacity: 0; } }
+  .akari .hold { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid #ffffff57; border-radius: 99px; color: #fff; background: #0a1c3c8c; font-size: 12px; line-height: 1.5; }
+  .akari .hold[hidden] { display: none; }
+  .akari .hold:hover { background: #1c3a6c; }
+  .akari .hold .play, .akari .hold[aria-pressed="true"] .pause { display: none; }
+  .akari .hold[aria-pressed="true"] .play { display: block; }
+
+  /* 3Dが使えないとき：同じ場面の静止画を、文字と一緒に重ねて切り替える */
+  .akari.is-still .later { display: block; position: absolute; inset: 0; z-index: -1; }
+  .akari.is-still .later::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #030a19d9, transparent 52%), linear-gradient(90deg, #030a1999, transparent 55%); }
+
+  @media (min-width: 1101px) and (max-height: 800px) {
+    .akari h1 { font-size: clamp(44px, 4.3vw, 62px); }
+    .akari .kicker { margin-bottom: 14px; }
+    .akari .lead { margin: 16px 0 24px; font-size: 17px; line-height: 1.85; }
+    .akari .cue { display: none; }
+  }
+  @media (max-width: 1180px) { .akari .source { display: none; } }
+  @media (max-width: 960px) {
+    .akari .kicker { margin-bottom: 14px; }
+    .akari .actions { gap: 10px; }
+    .akari .names .minor { display: none; }
+    .akari .names li { font-size: 13px; }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .akari { --len: 190vh; }
+    .akari .still--a { object-position: 47.5% 50%; }
+    .akari .shade::before { background: linear-gradient(180deg, #030a19d9, #030a19a6 34%, transparent 60%); }
+    .akari .shade::after { background: linear-gradient(0deg, #030a19eb, #030a19a6 26%, transparent 50%); }
+    .akari .beat > .wide { justify-content: flex-start; padding-top: calc(var(--header-h) + clamp(18px, 4.4vh, 60px)); }
+    .akari .beat--b > .wide, .akari .beat--c > .wide, .akari .beat--d > .wide { justify-content: flex-end; }
+    .akari .beat--b > .wide { padding-bottom: clamp(74px, 11vh, 120px); }
+    .akari .beat--c > .wide, .akari .beat--d > .wide { padding-bottom: clamp(150px, 23vh, 230px); }
+    .akari .foot { justify-content: center; }
+    .akari .hold { position: absolute; right: 0; bottom: 0; }
+  }
+  @media (max-width: 760px) {
+    .akari h1 { font-size: min(9.75vw, 54px); line-height: 1.32; }
+    .akari .kicker { font-size: min(3.8vw, 16px); letter-spacing: .025em; margin-bottom: 12px; }
+    .akari .kicker::before { width: 24px; height: 2px; }
+    .akari .beat > .wide { padding-inline: 6vw; }
+    .akari .lead { margin: 14px 0 20px; font-size: min(3.85vw, 17px); line-height: 1.82; letter-spacing: -.025em; }
+    .akari .actions { display: grid; grid-template-columns: 1.1fr 1fr; gap: 9px; width: 100%; max-width: 460px; }
+    .akari .actions .btn { width: 100%; min-height: 50px; padding: 0 5px; gap: .37em; font-size: min(3.38vw, 16px); letter-spacing: 0; border-radius: 9px; }
+    .akari .actions small { margin-top: 6px; font-size: min(2.86vw, 12px); }
+    .akari .say { font-size: min(7.1vw, 38px); line-height: 1.48; }
+    .akari .beat--c .say { font-size: min(6.6vw, 36px); }
+    .akari .sub { margin-top: 12px; font-size: min(3.8vw, 16px); line-height: 1.8; }
+    .akari .sp { display: block; }
+    .akari .go { margin-top: 14px; padding: 10px 16px; font-size: min(3.7vw, 15px); }
+    .akari .names li { font-size: 12px; }
+    .akari .numbers { padding: 0 6px 18px; }
+    .akari .numbers li { padding: 10px 2px 0; }
+    .akari .numbers strong { font-size: min(8.15vw, 36px); }
+    .akari .numbers span { font-size: clamp(11.5px, 3.2vw, 14px); letter-spacing: -.02em; }
+    .akari .numbers small { font-size: clamp(11px, 2.95vw, 12px); letter-spacing: -.04em; line-height: 1.4; }
+  }
+  /* 動きを減らす設定・スクリプトなし：固定も3Dも使わず、場面を縦に並べる */
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .akari { height: auto; }
+    .akari .pin { position: relative; height: auto; max-height: none; }
+    .akari .front { position: static; height: auto; max-height: none; }
+    .akari .view { height: min(100svh, 900px); inset: 0 0 auto; }
+    .akari .beat { position: relative; inset: auto; --o: 1; opacity: 1; pointer-events: auto; min-height: 62svh; display: grid; isolation: isolate; }
+    .akari .beat > .wide { width: 100%; transform: none; }
+    .akari .beat--a { min-height: min(100svh, 900px); }
+    .akari .beat:not(.beat--a) > .wide { justify-content: flex-end; padding-block: 40px; }
+    .akari .beat--c:not(.beat--a) > .wide { padding-bottom: clamp(160px, 22svh, 210px); }
+    .akari .later { display: block; position: absolute; inset: 0; z-index: -1; }
+    .akari .later::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #030a19d9, transparent 60%); }
+    .akari .numbers { --num: 1; inset: auto 0 62svh; }
+    .akari .numbers li { opacity: 1; }
+    .akari .foot, .akari .names { display: none; }
+  }
+</style>

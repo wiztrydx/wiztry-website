@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/print.css';
 import GuideLink from '../components/GuideLink.astro';
 import ActionIcon from '../components/ActionIcon.astro';
 import { ClientRouter } from 'astro:transitions';
@@ -11,7 +12,7 @@ interface Props {
   /** titleタグをテンプレート化せず、そのまま使うページ向け */
   fullTitle?: string;
   description?: string;
-  /** 既存の下層ページと互換性を保つ指定。ナビゲーション自体の背景は共通の白。 */
+  /** 冒頭が夜の場面（[data-night]）のページ。上の帯を、先頭では透明、途中では暗いガラスにする */
   onDark?: boolean;
   ogImage?: string;
   /** 開発時の既定の高さ。本番は public-images で実寸に合わせる。 */
@@ -27,7 +28,7 @@ const {
   fullTitle,
   description = SITE.description,
   onDark = true,
-  ogImage = '/og-cover.jpg',
+  ogImage = '/akari/og.jpg',
   ogImageHeight = 630,
   ogType = 'website',
   noindex = false,
@@ -65,12 +66,14 @@ const jsonLd = {
   '@type': ['Organization', 'LocalBusiness'],
   '@id': `${SITE.domain}/#organization`,
   name: SITE.name,
+  legalName: SITE.name,
   alternateName: ['WizTry', 'ウィズトライ', 'WizTry Inc.'],
+  slogan: '挑戦で溢れる世界を創る',
   url: SITE.domain,
   email: SITE.email,
   telephone: '+81-80-6414-9171',
   logo: `${SITE.domain}/logos/mark-512.png`,
-  image: `${SITE.domain}/og-cover.jpg`,
+  image: `${SITE.domain}/akari/og.jpg`,
   foundingDate: '2023-07',
   founder: { '@type': 'Person', '@id': `${SITE.domain}/about/#ceo`, name: SITE.ceo },
   sameAs: [...YOUTUBE_CHANNELS.map((c) => c.url), 'https://x.com/suematsu_wiztry'],
@@ -100,6 +103,21 @@ const jsonLd = {
     postalCode: '860-0047',
     addressCountry: 'JP',
   },
+  // 国土地理院の住所検索で得た、春日1丁目14番1号の位置
+  geo: { '@type': 'GeoCoordinates', latitude: 32.790062, longitude: 130.691574 },
+  contactPoint: {
+    '@type': 'ContactPoint', contactType: 'お問い合わせ', telephone: '+81-80-6414-9171', email: SITE.email,
+    url: `${SITE.domain}/contact/`, areaServed: 'JP', availableLanguage: 'ja',
+  },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog', name: 'サービス一覧',
+    itemListElement: [
+      ['企業向け生成AI研修', '/kumamoto-ai-training/'],
+      ['AI導入支援・業務自動化（AIエージェント）', '/kumamoto-ai-agent/'],
+      ['ホームページ制作', '/service/#web'],
+      ['AI動画制作', '/ai-video/'],
+    ].map(([name, path]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', ...(!path.includes('#') && { '@id': SITE.domain + path + '#service' }), name, url: SITE.domain + path } })),
+  },
   description: SITE.description,
 };
 ---
@@ -109,7 +127,7 @@ const jsonLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content={onDark ? '#07193a' : '#ffffff'} />
     {!noindex && <meta name="robots" content="max-image-preview:large" />}
     {/* Bing Webmaster Tools の所有権確認。確認済み状態を維持するため削除しないこと（ChatGPTの検索はBing依存） */}
     <meta name="msvalidate.01" content="A34430BCB1DA99E27BB64C91BEB620AD" />
@@ -117,9 +135,9 @@ const jsonLd = {
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title="AI活用ブログ｜WizTry株式会社" href="/rss.xml" />
     <link rel="icon" href="/logos/mark-32.png" type="image/png" />
     <link rel="apple-touch-icon" href="/logos/mark-192.png" />
-    <meta name="theme-color" content="#0a1630" />
     <meta name="format-detection" content="telephone=no" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -175,10 +193,11 @@ const jsonLd = {
         <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
       </svg>
     </button>
-    <header class:list={['site-header', { 'on-dark': onDark }]} id="siteHeader">
+    <header class:list={['site-header', { 'is-night': onDark, 'is-clear': onDark }]} id="siteHeader">
       <div class="container inner">
         <a href="/" class="brand" aria-label="WizTry株式会社 トップページ">
           <img class="logo-dark" src="/logos/wiztry-logo.png" alt="WizTry" width="126" height="30" />
+          <img class="logo-light" src="/logos/wiztry-logo-white.png" alt="" width="126" height="30" />
         </a>
         <div class="header-actions">
           <GuideLink position="header" class="header-guide" label="資料ダウンロード" />
@@ -207,7 +226,7 @@ const jsonLd = {
       <slot />
     </main>
 
-    <footer class="site-footer" id="footer-links">
+    <footer class="site-footer" id="footer-links" data-night>
       <div class="container">
         <div class="top">
           <div class="brand">
@@ -303,17 +322,39 @@ const jsonLd = {
       let header: HTMLElement | null;
       let progress: HTMLElement | null;
       let top: HTMLButtonElement | null;
+      let stage: HTMLElement | null;
+      let lead: HTMLElement | null;
+      let nights: HTMLElement[] = [];
+      let before = 0;
+      let wasDark: boolean | undefined;
       function onScroll() {
-        header?.classList.toggle('is-solid', window.scrollY > 32);
+        if (header) {
+          // 帯の真ん中の高さに夜の場面があるあいだは暗いガラス、白い場面では白い帯にする
+          const line = header.offsetHeight / 2;
+          const night = nights.find(n => { const r = n.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
+          const dark = !!night && night.dataset.sky !== 'dawn';
+          header.classList.toggle('is-clear', dark && (night === stage || window.scrollY < 24));
+          header.classList.toggle('is-solid', window.scrollY > 32);
+          if (header.classList.toggle('is-night', dark) !== wasDark) {
+            wasDark = dark;
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#07193a' : '#ffffff');
+          }
+        }
         const pct = Math.min(1, Math.max(0, window.scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
-        if (progress) progress.style.transform = 'scaleX(' + pct + ')';
+        if (progress) progress.style.transform = 'translateX(' + (pct ? pct * 100 - 100 : -110) + '%)';
         if (top) {
-          top.classList.toggle('is-show', window.scrollY > 650);
-          top.tabIndex = window.scrollY > 650 ? 0 : -1;
+          let past = lead ? lead.getBoundingClientRect().bottom < 0 : window.scrollY > 650;
+          // スマホでは、上へ戻ろうとしているときだけ出し、相談ボタンや選択肢に重ならないようにする。
+          const moved = window.scrollY - before;
+          if (innerWidth <= 768) past &&= Math.abs(moved) < 4 ? top.classList.contains('is-show') : moved < 0;
+          if (Math.abs(moved) >= 4) before = window.scrollY;
+          top.classList.toggle('is-show', past);
+          top.tabIndex = past ? 0 : -1;
           top.style.setProperty('--p', String(pct));
         }
       }
       window.addEventListener('scroll', onScroll, { passive: true });
+      document.addEventListener('akari:sky', onScroll);
       const mobile = window.matchMedia('(max-width: 1040px)');
       function menu(open: boolean, restore = false) {
         const toggle = document.getElementById('navToggle');
@@ -337,6 +378,10 @@ const jsonLd = {
       mobile.addEventListener('change', () => menu(false));
       document.addEventListener('astro:page-load', () => {
         header = document.getElementById('siteHeader');
+        nights = [...document.querySelectorAll<HTMLElement>('[data-night]')];
+        stage = document.querySelector('[data-stage]');
+        lead = document.querySelector('[data-stage], [data-lead]');
+        wasDark = undefined;
         progress = document.querySelector('.scroll-progress');
         top = document.querySelector('#toTop');
         top?.addEventListener('click', () => {

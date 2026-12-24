@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import article from './tools/rehype-article.mjs';
 import publicImages from './tools/public-images.mjs';
 import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
@@ -20,7 +21,7 @@ const LEGACY_REDIRECTS = {
 function getSitemapSourcePaths(pageUrl) {
   const pathname = new URL(pageUrl).pathname;
 
-  if (pathname === '/') return ['src/pages/index.astro', 'src/components/LogoWall.astro', 'src/data/site.ts', 'src/content/blog'];
+  if (pathname === '/') return ['src/pages/index.astro', 'src/components/home', 'src/components/LogoWall.astro', 'src/data/site.ts', 'src/data/works.ts', 'src/data/towns.json', 'src/content/blog'];
 
   if (pathname === '/blog/') {
     // 記事の追加・更新で一覧ページも変わる。
@@ -36,9 +37,13 @@ function getSitemapSourcePaths(pageUrl) {
   const paths = [`src/pages${pathname}index.astro`];
   if (['/about/', '/media/', '/works/'].includes(pathname)) paths.push('src/data/site.ts');
   if (pathname === '/works/') paths.push('src/components/LogoWall.astro');
+  if (pathname === '/about/') paths.push('src/components/about');
+  if (/^\/projects\/./.test(pathname)) paths.push('src/components/project');
   if (['/service/', '/kumamoto-ai-training/'].includes(pathname)) paths.push('src/components/TrainingFunding.astro');
   if (['/kumamoto-ai-training/', '/kumamoto-ai-agent/'].includes(pathname)) paths.push('src/components/ServiceHero.astro');
-  if (pathname === '/kumamoto-ai-agent/') paths.push('src/components/Workload.astro');
+  if (pathname === '/kumamoto-ai-agent/') paths.push('src/components/Workload.astro', 'src/data/works.ts');
+  if (pathname === '/service/') paths.push('src/components/service');
+  if (pathname === '/ai-video/') paths.push('src/data/videoWorks.ts');
   return paths;
 }
 
@@ -57,7 +62,7 @@ export default defineConfig({
   // Astro 7 の既定値変更で要素間の空白を失わないよう、従来のHTML圧縮を維持する。
   compressHTML: true,
   // 記事の記号・見出しを保つため、従来のMarkdown処理系を継続する。
-  markdown: { processor: unified() },
+  markdown: { processor: unified({ rehypePlugins: [article] }) },
   redirects: LEGACY_REDIRECTS,
   // 閲覧前のページやPDFがメイン画像と帯域を奪い合うのを防ぐ。
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
@@ -77,4 +82,7 @@ export default defineConfig({
   build: {
     inlineStylesheets: 'auto',
   },
+  // CSSを縮める道具に対象のブラウザを伝える。伝えないと animation-timeline を animation の1行にまとめてしまい、
+  // どのブラウザでも「ページを送ると動く」演出が止まる。-webkit-backdrop-filter も消される。
+  vite: { build: { cssTarget: ['chrome120', 'edge120', 'firefox128', 'safari17.4', 'ios17.4'] } },
 });

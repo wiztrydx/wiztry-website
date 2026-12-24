@@ -1,0 +1,10 @@
+---
+// 記事の題。「｜」の後ろは、小さな2行目にして読みやすくする
+interface Props { title: string }
+const [main, ...rest] = Astro.props.title.split('｜');
+---
+{main}{rest.length > 0 && <span><i>｜</i>{rest.join('｜')}</span>}
+<style>
+  span { display: block; margin-top: .3em; font-size: .86em; font-weight: 500; line-height: 1.65; color: var(--ink-soft); }
+  i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>

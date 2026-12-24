@@ -1,0 +1,86 @@
+---
+// 経緯。パソコンでは左の画面が、読んでいる出来事に合わせてめくれる。スマホでは横に送って読む
+export interface Step { date: string; title: string; text: string; /** 実際の画面 */ img?: string; w?: number; h?: number; alt?: string; /** 画面が無い出来事は、その日の数字や名前 */ big?: string; unit?: string }
+interface Props { steps: Step[]; tone: 'shien' | 'ouen' }
+const { steps, tone } = Astro.props;
+const tall = (s: Step) => !!s.img && s.h! > s.w!;
+---
+<div class:list={['story', tone]} data-story>
+  <div class="stage" aria-hidden="true">
+    {steps.map((s, i) => (
+      <div class:list={['view', { tall: tall(s) }]} data-on={i ? undefined : ''}>
+        {s.img ? <img src={s.img} data-small="420,740" sizes="(max-width: 760px) 200px, 430px" width={s.w} height={s.h} alt="" loading="lazy" decoding="async" /> : <strong class:list={[{ word: !/^[\d,.約]+$/.test(s.big!) }]}>{s.big}{s.unit && <small>{s.unit}</small>}</strong>}
+        <span>{s.date}</span>
+      </div>
+    ))}
+  </div>
+  <ol tabindex="0" aria-label="経緯">
+    {steps.map((s, i) => (
+      <li data-on={i ? undefined : ''}>
+        <div class:list={['mini', { tall: tall(s) }]}>{s.img ? <img src={s.img} data-small="420,740" sizes="(max-width: 760px) 309px, 430px" width={s.w} height={s.h} alt={s.alt} loading="lazy" decoding="async" /> : <strong aria-hidden="true" class:list={[{ word: !/^[\d,.約]+$/.test(s.big!) }]}>{s.big}{s.unit && <small>{s.unit}</small>}</strong>}</div>
+        <time>{s.date}</time>
+        <h3>{s.title}</h3>
+        <p>{s.text}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<script>
+  // 画面の中ほどに来た出来事に合わせて、左の画面をめくる
+  let io: IntersectionObserver | undefined;
+  document.addEventListener('astro:page-load', () => {
+    io?.disconnect(); const root = document.querySelector<HTMLElement>('[data-story]'); if (!root) return;
+    const views = [...root.querySelectorAll<HTMLElement>('.view')], rows = [...root.querySelectorAll<HTMLElement>('li')];
+    io = new IntersectionObserver((list) => list.forEach((e) => {
+      if (!e.isIntersecting) return; const now = rows.indexOf(e.target as HTMLElement);
+      [views, rows].forEach((set) => set.forEach((el, i) => el.toggleAttribute('data-on', i <= now)));
+      rows.forEach((el, i) => el.toggleAttribute('data-now', i === now));
+      root.style.setProperty('--at', String((now + .5) / rows.length));
+    }), { rootMargin: '-46% 0px -53% 0px' });
+    rows.forEach((el) => io!.observe(el));
+  });
+</script>
+
+<style>
+  .story { --in: #0e4a3c; --out: #07261f; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 92px); align-items: start; }
+  .ouen { --in: #a8421b; --out: #5c1d0a; }
+  .stage { position: sticky; top: calc(var(--header-h) + 34px); height: min(600px, calc(100svh - var(--header-h) - 80px)); overflow: hidden; border-radius: 30px; background: var(--out); box-shadow: 0 44px 90px -50px #0a1630cc; }
+  .view { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; padding: 40px clamp(24px, 3vw, 44px); background: linear-gradient(150deg, var(--in), var(--out)); color: #fff; clip-path: inset(100% 0 0); transition: clip-path .75s cubic-bezier(.3, .1, .1, 1); }
+  .view[data-on] { clip-path: inset(0); }
+  .view img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 26px 60px -20px #000000a6; scale: 1.1; transition: scale 1.1s cubic-bezier(.2, .7, .2, 1); }
+  .view[data-on] img { scale: 1; }
+  .view.tall { align-items: start; padding-top: 52px; }
+  .view.tall img { width: min(62%, 300px); border: 8px solid #0a0c11; border-radius: 38px; box-shadow: 0 0 0 1px #ffffff52, 0 34px 70px -20px #000000cc; }
+  .view span { position: absolute; left: 26px; bottom: 22px; padding: 6px 15px; border-radius: 99px; background: #050f24b8; font: 600 14px/1.5 var(--font-en); }
+  strong { font: 800 clamp(84px, 10.4vw, 156px)/1 var(--font-en); letter-spacing: -.045em; white-space: nowrap; }
+  strong small { margin-left: .14em; font: 800 .24em/1 var(--font-jp); letter-spacing: 0; }
+  strong.word { font: 800 clamp(30px, 3.4vw, 50px)/1.45 var(--font-jp); letter-spacing: .02em; text-align: center; white-space: pre; }
+  ol { position: relative; margin: 0; padding: 0 0 0 38px; list-style: none; outline-offset: 6px; }
+  ol::before, ol::after { content: ""; position: absolute; left: 6px; top: 12px; bottom: 30px; width: 3px; border-radius: 3px; background: #d5dfec; }
+  ol::after { background: linear-gradient(#ffd592, #ffb84d); transform: scaleY(var(--at, .04)); transform-origin: 0 0; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+  li { position: relative; padding-bottom: clamp(34px, 5.4vh, 62px); }
+  li::before { content: ""; position: absolute; z-index: 1; left: -38px; top: 5px; width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 3px #aebdd2, 0 0 0 5px var(--under, #fff); transition: background .3s, box-shadow .3s, scale .3s; }
+  li[data-on]::before { background: #ffb84d; box-shadow: inset 0 0 0 3px #ffb84d, 0 0 0 5px var(--under, #fff); }
+  li[data-now]::before { scale: 1.3; }
+  time { font: 600 14.5px/1.6 var(--font-en); color: #51647f; }
+  h3 { margin: 3px 0 7px; font-size: clamp(18px, 1.55vw, 22px); font-weight: 800; line-height: 1.5; }
+  p { margin: 0; font-size: 15.5px; line-height: 1.95; color: var(--ink-soft); }
+  .mini { display: none; }
+  @media (max-width: 900px) {
+    .story { display: block; }
+    .stage { display: none; }
+    ol { display: flex; gap: 14px; margin-inline: calc(50% - 50vw); padding: 4px 20px 16px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 20px; scrollbar-width: thin; scrollbar-color: #9fb2cc transparent; }
+    ol::before, ol::after, li::before { display: none; }
+    li { flex: 0 0 min(76vw, 300px); padding: 0 0 6px; scroll-snap-align: start; }
+    .mini { position: relative; display: grid; place-items: center; height: 172px; margin-bottom: 14px; padding: 16px 20px; overflow: hidden; border-radius: 20px; background: linear-gradient(150deg, var(--in), var(--out)); color: #fff; }
+    .mini img { width: auto; max-width: 100%; height: auto; max-height: 100%; border-radius: 8px; box-shadow: 0 14px 30px -12px #000000b3; }
+    .mini.tall { place-items: start center; padding-bottom: 0; }
+    .mini.tall img { width: 128px; max-height: none; border: 5px solid #0a0c11; border-radius: 22px; }
+    strong { font-size: 74px; }
+    strong.word { font-size: 23px; }
+    h3 { font-size: 17px; }
+    p { font-size: 14.5px; line-height: 1.85; }
+  }
+  @media (prefers-reduced-motion: reduce) { .view, .view img, ol::after { transition: none; } }
+</style>

@@ -1,0 +1,90 @@
+---
+// アクセス。国の3D都市モデルから描いた熊本駅前の夜景の上を飛び、白川口から会社までの道を灯す
+import SectionHead from '../SectionHead.astro';
+import { WIDE, TALL } from '../../data/flight';
+---
+<section class="section access" id="access">
+  <div class="container top">
+    <SectionHead en="ACCESS" title="アクセス" />
+    <div class="how">
+      <p>JR熊本駅 白川口から徒歩約4分。くまもと森都心プラザ2階「XOSS POINT.」内にオフィスを構えています。</p>
+      <a class="btn btn--ghost" href="https://maps.google.com/?q=くまもと森都心プラザ" target="_blank" rel="noopener">Googleマップで見る <span class="arrow">→</span></a>
+    </div>
+  </div>
+  <figure class="flight">
+    <div class="frame" data-wide={JSON.stringify(WIDE)} data-tall={JSON.stringify(TALL)}>
+      <picture class="end">
+        <source media="(max-width: 760px)" srcset="/film/access-1-m.webp" width="1080" height="1350" />
+        <img src="/film/access-1-1600.webp" srcset="/film/access-1-1600.webp 1600w, /film/access-1.webp 2560w" sizes="(max-width: 1440px) calc(100vw - 40px), 1400px" width="1600" height="900" alt="夜の熊本駅前。白川口から歩道橋を通って、WizTry株式会社の入るくまもと森都心プラザまでの道が光っている（イメージ）" loading="lazy" decoding="async" />
+      </picture>
+      <video muted playsinline disablepictureinpicture disableRemotePlayback preload="none" aria-hidden="true" tabindex="-1"></video>
+      <p class="pin follow from"><span>JR熊本駅 白川口</span></p>
+      <p class="pin follow goal"><span><b>WizTry株式会社</b>くまもと森都心プラザ2階</span></p>
+      <p class="walk">徒歩約4分</p>
+      <button type="button" class="play" aria-label="映像を止める" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-stop" d="M8.5 5.5v13M15.5 5.5v13" /><path class="p-go" d="M8 5v14l11-7z" /><path class="p-again" d="M5 12a7.5 7.5 0 1 0 2.4-5.5M5 4.5V9h4.6" /></svg></button>
+    </div>
+    <figcaption>建物は国土交通省の3D都市モデル（2022年度）をもとに、駅ビルなど新しい建物を補って描いたイメージです。道順はおおよそです。<small>出典：国土交通省 Project PLATEAU「3D都市モデル（熊本市 2022年度）」、国土地理院ベクトルタイル・全国最新写真（シームレス）を加工して作成</small></figcaption>
+  </figure>
+</section>
+
+<script>
+  import { flight } from '../../scripts/flight';
+  import { settled } from '../../scripts/live';
+  let stop = () => {};
+  document.addEventListener('astro:page-load', () => { stop = flight(document.querySelector<HTMLElement>('.flight'), settled()); });
+  document.addEventListener('astro:before-swap', () => { stop(); stop = () => {}; });
+</script>
+
+<style>
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: end; gap: 20px clamp(28px, 5vw, 80px); margin-bottom: clamp(24px, 3vw, 40px); }
+  .top :global(.sec-head) { margin: 0; }
+  .how { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 32px; }
+  .how p { margin: 0; color: var(--ink-soft); font-size: 16px; line-height: 1.95; }
+  .flight { width: min(1400px, 100% - 40px); margin: 0 auto; }
+  .frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: clamp(18px, 2.2vw, 32px); background: #0a1734; box-shadow: 0 40px 80px -46px #0a1c3ecc; }
+  .frame :is(img, video), .frame :global(.open) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* 着いたあとの1枚 ＞ 映像 ＞ はじめの1枚、の順に重ねる */
+  .frame :global(.open) { z-index: 1; }
+  video { z-index: 2; opacity: 0; }
+  .flight:global(.is-live) video { opacity: 1; }
+  .end { position: absolute; inset: 0; z-index: 3; }
+  .flight:global(.is-film) .end { opacity: 0; }
+  .flight:global(.is-film.is-there) .end { opacity: 1; transition: opacity .7s; }
+
+  .pin, .walk { position: absolute; z-index: 4; margin: 0; color: #fff; font-weight: 700; line-height: 1.5; pointer-events: none; }
+  .pin { --x: 25.55%; --y: 45.72%; --a: 50%; --leg: clamp(30px, 4.6vw, 72px); left: var(--x); top: var(--y); padding-bottom: var(--leg); translate: calc(var(--a) * -1) -100%; }
+  .goal { --x: 65.5%; --y: 40.35%; }
+  .pin span { display: block; width: max-content; padding: .5em 1.15em; border: 1px solid #ffffff3d; border-radius: 13px; background: #07162fdb; font-size: clamp(12.5px, 1.2vw, 16.5px); text-align: center; white-space: nowrap; }
+  .pin b { display: block; font-size: 1.16em; color: #ffd592; }
+  .pin::before { content: ""; position: absolute; left: var(--a); bottom: 0; width: 2px; height: var(--leg); background: linear-gradient(#ffffff8f, #ffd592); translate: -50%; }
+  .pin::after { content: ""; position: absolute; left: var(--a); bottom: -5px; width: 10px; height: 10px; border-radius: 50%; background: #ffd592; box-shadow: 0 0 0 5px #ffc76640, 0 0 22px 5px #ffb84d99; translate: -50%; }
+  .walk { left: 43.4%; top: 59.6%; padding: .42em 1.2em; border-radius: 99px; background: linear-gradient(120deg, #ffd592, #ffb84d); color: #2a1a05; font-size: clamp(13px, 1.3vw, 18px); font-weight: 800; translate: -50%; }
+  .flight:global(.is-film) :is(.pin, .walk) { opacity: 0; transition: opacity .45s; }
+  .flight:global(.is-film) .pin:global(.on), .flight:global(.is-film.is-there) :is(.pin, .walk) { opacity: 1; }
+  .flight:global(.is-film.is-there) .walk { transition: opacity .6s .35s, scale .7s .35s cubic-bezier(.2, 1.5, .4, 1); }
+  .flight:global(.is-film:not(.is-there)) .walk { scale: .7; }
+
+  .play { position: absolute; left: clamp(10px, 1.3vw, 20px); bottom: clamp(10px, 1.3vw, 20px); z-index: 5; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: #14110ec7; color: #fff; transition: background .2s, scale .2s; }
+  .play[hidden] { display: none; }
+  .play:hover { background: #0c2549; scale: 1.06; }
+  .play svg { width: 23px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .play path { display: none; }
+  .play:not([data-to]) .p-stop, .play[data-to="stop"] .p-stop, .play[data-to="go"] .p-go, .play[data-to="again"] .p-again { display: block; }
+  .p-go { fill: currentColor; stroke: none; }
+  figcaption { max-width: calc(var(--container) - 80px); margin: 16px auto 0; color: #51647f; font-size: 13.5px; line-height: 1.8; }
+  small { display: block; margin-top: 2px; font-size: 12px; }
+
+  @media (max-width: 1000px) {
+    .top, .how { grid-template-columns: minmax(0, 1fr); }
+    .how .btn { justify-self: start; }
+  }
+  @media (max-width: 760px) {
+    .flight { width: 100%; }
+    .frame { aspect-ratio: 4 / 5; border-radius: 0; }
+    .pin { --x: 19.97%; --y: 48.08%; --a: 44%; }
+    .goal { --x: 78.08%; --y: 44.97%; --a: 66%; }
+    .walk { left: 45.4%; top: 57.6%; }
+    figcaption { padding-inline: 20px; }
+    .how .btn { justify-self: stretch; }
+  }
+</style>
