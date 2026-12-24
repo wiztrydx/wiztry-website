@@ -1,12 +1,12 @@
 ---
-// 「だれがやるか」の帯：人 → AI → AI → 人。色は --cell（人のマス）・--ink-c（字）・--edge（ふち）で変える
+// 「だれがやるか」の帯：AI → AI → AI → 人。色は --cell（人のマス）・--ink-c（字）・--edge（ふち）で変える
 // 説明を <div> に入れてあるのは、書き出しのときの自動の折り返し（tools/phrases）を効かせず、「|」の位置だけで改行するため
 import type { Work } from '../data/works';
 interface Props { steps: Work['steps'] }
 const { steps } = Astro.props;
 ---
 <div class="who">
-  <p class="point">人がやるのは、<em>最初と最後だけ。</em></p>
+  <p class="point">人がやるのは、<em>最後の確認だけ。</em></p>
   <ol>
     {steps.map((s, i) => (
       <li class={s.ai ? 'ai' : 'man'} style={`--i:${i}`}>
@@ -32,7 +32,7 @@ const { steps } = Astro.props;
   .ai i { background: #2a1a05; color: #ffd592; }
   .man i { font: 800 clamp(20px, 1.65vw, 25px)/1 var(--font-jp); }
   li > div { font-size: clamp(15px, 1.3vw, 19.5px); font-weight: 700; line-height: 1.45; white-space: nowrap; }
-  /* 写真が「AIなら」に変わったあと、真ん中の2マスが光って、AIの受け持ちになる */
+  /* 写真が「AIなら」に変わったあと、前の3マスが順に光って、AIの受け持ちになる */
   :global(.is-wait) .ai { background: var(--cell, #fff); }
   :global(.is-wait:not(.is-in)) .ai:not(:last-child)::after { border-color: var(--edge, #c9d6e8); background: var(--cell, #fff); }
   :global(.is-wait.is-in) .ai:not(:last-child)::after { animation: tip .12s calc(1.12s + var(--i) * .36s) linear backwards; }

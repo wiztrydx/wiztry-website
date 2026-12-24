@@ -9,7 +9,7 @@ const { from, type, work, position = 'composer' } = Astro.props;
 const parts = (t: string) => t.split(/(?<=・|まだ|わせ|だけ|まずは)/);
 const film = type === 'video';
 const asks: { key: string; q: string; list: [string | number, string][] }[] = [
-  film ? { key: 'film', q: 'つくりたい動画は？', list: FILMS.map((f, i) => [i, f.label]) } : { key: 'work', q: '軽くしたい仕事は？', list: WORKS.map((w) => [w.id, w.label]) },
+  film ? { key: 'film', q: 'つくりたい動画は？', list: FILMS.map((f, i) => [i, f.label]) } : { key: 'work', q: '軽くしたい仕事は？', list: WORKS.filter((w) => !('only' in w)).map((w) => [w.id, w.label]) },
   film ? { key: 'place', q: '使う場所は？', list: PLACES.map((p, i) => [i, p.label]) } : { key: 'size', q: '社員の人数は？', list: SIZES.map((s, i) => [i, s]) },
   { key: 'time', q: 'いつごろ始めたいですか？', list: TIMES.map((t, i) => [i, t.label]) },
 ];

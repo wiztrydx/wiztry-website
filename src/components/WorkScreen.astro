@@ -1,0 +1,169 @@
+---
+// 「AIなら」の写真と、その中のパソコンの画面。左でAIが元の書類を読み取り、右の表がひとりでに埋まっていく。
+// 文字は写真に焼き込まず、写真と同じ比率（1280×720）のSVGで重ねる。動きは約5秒で1回だけ。
+// 動きを減らす設定・印刷・JavaScriptなしでは、入力が終わった画面を初めから見せる。写真の説明は img の alt に書く。
+// 置き方：親を position: relative; overflow: hidden の 16:9（スマホは5:3）の箱にする。親が .is-wait なら .is-in が付いた時に動く。ページを開いてすぐ動かすときは auto を付ける。
+import type { Work } from '../data/works';
+interface Props { work: Work; auto?: boolean; [img: string]: unknown }
+const { work, auto, ...img } = Astro.props;
+type Cell = { s: number; x: number; y: number; t: string; z?: number; end?: boolean; soft?: boolean; label?: boolean; sum?: boolean; type?: boolean };
+type Screen = { rect: [number, number, number, number]; doing: string; done: string; title: string; note?: string; sheets?: string[][]; mail?: boolean; wave?: boolean; plan?: boolean; cells: Cell[]; rules: number[]; checks?: number[]; total?: number; send?: number; stops: [number, number][]; rows: [number, number][] };
+const L = 282; // 右の表の左端
+const days: [string, string, string][] = [['A班', '配管の取り替え', '6.5'], ['A班', '配管の保温', '6.0'], ['B班', '足場の解体', '7.0'], ['C班', 'ガードレールの補修', '6.0'], ['D班', 'コンクリートの打設', '7.5']];
+const bills: [string, string, string][] = [['見本運輸', '12/25', '33,000'], ['例示電気', '12/28', '18,700'], ['サンプル商事', '12/31', '70,400']];
+const river: [string, string][] = [['河川の名称', '見本川（右岸）'], ['占用の目的', '工事用の仮設通路'], ['占用の場所', '見本町字川端12番地先'], ['占用面積', '86.4㎡'], ['占用の期間', '許可の日から3か月']];
+// rect は写真の中の画面の位置。中の座標は横860
+const SCREENS: Record<string, Screen> = {
+  nippo: { rect: [61.7, 93.6, 844.8, 557.1], doing: '自動で入力中', done: '自動で入力しました', title: '日報のまとめ', note: '時間',
+    sheets: days.map(([a, b, c]) => ['作業日報', `班　${a}`, b, `${c}時間`]),
+    cells: [...days.flatMap(([a, b, c], s) => [{ s, x: L, y: 208 + s * 61, t: a }, { s, x: L + 72, y: 208 + s * 61, t: b }, { s, x: 762, y: 208 + s * 61, t: c, end: true }]), { s: 5, x: L, y: 527, t: '合計', z: 38, sum: true }, { s: 5, x: 836, y: 529, t: '33時間', z: 46, end: true, sum: true }],
+    rules: [225, 286, 347, 408], checks: [196, 257, 318, 379, 440], total: 470, rows: days.map((_, s) => [165 + s * 61, 60]),
+    stops: [[640, 184], [640, 245], [640, 306], [640, 367], [640, 428], [520, 494]] },
+  seikyu: { rect: [65.1, 93.6, 844.8, 522.6], doing: '自動で転記中', done: '自動で転記しました', title: '支払い一覧', note: '金額',
+    sheets: bills.map(([a, b, c]) => ['請求書', a, `期日 ${b}`, `${c}円`]),
+    cells: [...bills.flatMap(([a, b, c], s) => [{ s, x: L, y: 222 + s * 90, t: a, z: 36 }, { s, x: L + 234, y: 222 + s * 90, t: b, z: 34 }, { s, x: 762, y: 222 + s * 90, t: c, z: 37, end: true }]), { s: 3, x: L, y: 497, t: '合計', z: 38, sum: true }, { s: 3, x: 836, y: 499, t: '122,100円', z: 48, end: true, sum: true }],
+    rules: [255, 345], checks: [209, 299, 389], total: 436, rows: bills.map((_, s) => [165 + s * 90, 89]),
+    stops: [[560, 226], [560, 316], [560, 406], [420, 470]] },
+  henshin: { rect: [55.7, 93.6, 844.8, 553.5], doing: '自動で返信を下書き中', done: '自動で下書きしました', title: 'Re: 納期と設置について', mail: true,
+    cells: [[0, 'お問い合わせありがとうございます。'], [1, 'ご注文の棚は、12月26日に'], [1, 'お届けの予定です。'], [2, '設置もうけたまわります。'], [3, 'ご希望の時間帯を'], [3, 'お知らせください。']].map(([s, t], i) => ({ s: s as number, x: L, y: 214 + i * 47, t: t as string, z: 32, type: true })),
+    rules: [], send: 474, rows: [], stops: [[770, 222], [590, 318], [680, 360], [600, 396]] },
+  gijiroku: { rect: [46.1, 115.2, 844.8, 519.5], doing: '自動で議事録を作成中', done: '自動で作成しました', title: '議事録', note: '展示会の打ち合わせ', wave: true,
+    cells: [{ s: 0, x: L, y: 214, t: '決まったこと', z: 28, label: true }, { s: 0, x: L, y: 266, t: 'チラシの初稿を出す', z: 32, type: true }, { s: 0, x: 836, y: 265, t: 'B・木曜まで', z: 26, end: true },
+      { s: 1, x: L, y: 326, t: '展示会の会場を申し込む', z: 32, type: true }, { s: 1, x: 836, y: 325, t: 'A・明日', z: 26, end: true },
+      { s: 2, x: L, y: 408, t: '次に話すこと', z: 28, label: true }, { s: 2, x: L, y: 460, t: 'チラシの部数と、配る場所', z: 32, type: true }],
+    rules: [288, 352], rows: [[226, 61], [289, 62], [420, 62]], stops: [[592, 272], [652, 332], [680, 466]] },
+  kasen: { rect: [56.9, 93.6, 844.8, 557.3], doing: '自動で申請書を記入中', done: '自動で記入しました', title: '河川占用 許可申請書', plan: true,
+    cells: river.flatMap(([a, b], s) => [{ s, x: L, y: 212 + s * 66, t: a, z: 26, label: true }, { s, x: L + 156, y: 213 + s * 66, t: b, z: 32, type: true }]),
+    rules: [234, 300, 366, 432, 498], rows: river.map((_, s) => [168 + s * 66, 65]),
+    stops: [[668, 196], [732, 262], [778, 328], [560, 394], [728, 460]] },
+};
+const c = SCREENS[work.id], [rx, ry, rw, rh] = c.rect, H = Math.round(860 * rh / rw), n = c.stops.length, gap = 3 / n; // 1行にかける秒数
+const at = (s: number, d = 0) => `--d:${(s * gap + d).toFixed(2)}s`;
+const stop = (i: number) => c.stops[Math.min(i, n - 1)].map((v) => `${v}px`).join(',');
+const W = '#f2f9ff', CY = '#54dcff', PB = H - 28; // 左の読み取りの枠は、縦が 112 から PB まで
+const mid = (112 + PB) / 2, bars = [18, 34, 60, 92, 54, 118, 76, 40, 104, 66, 28, 84, 48, 22];
+const id = `ws-${work.id}${auto ? '-a' : ''}`;
+---
+<div class="scene">
+<picture><source media="(max-width: 760px)" srcset={`/work/${work.id}-after-m.webp`} width="1080" height="608" /><img src={`/work/${work.id}-after.webp`} width="1440" height="810" {...img} alt={`${work.after.alt}（イメージ）`} /></picture>
+<svg class:list={['screen', { auto }]} style={`--walk:ws-walk${n};--gap:${gap.toFixed(2)}s;--n:${n}`} viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a2147" /><stop offset=".6" stop-color="#07162f" /><stop offset="1" stop-color="#0a2a56" /></linearGradient>
+    <linearGradient id={`${id}-beam`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color={CY} stop-opacity="0" /><stop offset="1" stop-color={CY} stop-opacity=".5" /></linearGradient>
+    <radialGradient id={`${id}-air`}><stop offset=".45" stop-color={CY} stop-opacity=".36" /><stop offset="1" stop-color={CY} stop-opacity="0" /></radialGradient>
+    <pattern id={`${id}-grid`} width="43" height="43" patternUnits="userSpaceOnUse"><path d="M43 0H0V43" fill="none" stroke={CY} stroke-opacity=".09" stroke-width="1.5" /></pattern>
+  </defs>
+  <ellipse cx={rx + rw / 2} cy={ry + rh / 2} rx={rw * .82} ry={rh * .92} fill={`url(#${id}-air)`} />
+  <svg x={rx - 2} y={ry - 2} width={rw + 4} height={rh + 4} viewBox={`0 0 860 ${H}`} preserveAspectRatio="none">
+    <rect width="860" height={H} rx="6" fill={`url(#${id}-bg)`} /><rect width="860" height={H} fill={`url(#${id}-grid)`} />
+    <rect width="860" height="86" fill="#0e3470" fill-opacity=".85" /><path d="M0 86H860" stroke={CY} stroke-width="3" />
+    {[['doing', c.doing], ['done', c.done]].map(([k, t]) => {
+      const w = 62 + 14 + t.length * 37 + 14 + 42, x = L - 8; // 左上の「AIなら」の札に隠れないよう、右の表の左端にそろえる
+      return (
+        <g class={k}>
+          <circle cx={x + 31} cy="43" r="31" fill="#ffc766" /><text x={x + 31} y="53" font-size="29" text-anchor="middle" fill="#2a1a05">AI</text>
+          <text x={x + 76} y="56" font-size="37" fill="#fff">{t}</text>
+          {k === 'doing' ? <circle class="spin" cx={x + w - 20} cy="43" r="16" fill="none" stroke={CY} stroke-width="6" stroke-linecap="round" stroke-dasharray="62 40" />
+            : <><circle cx={x + w - 20} cy="43" r="21" fill="#25c98a" /><path d={`M${x + w - 30} 44l7 7 13-14`} fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></>}
+        </g>
+      );
+    })}
+
+    {/* 左：AIが読み取っている元の書類 */}
+    {c.sheets?.map((lines, s, all) => (
+      <g class:list={['sheet', { first: s === 0, last: s === all.length - 1 }]} style={at(s)}>
+        <path d={`M48 ${mid - 142}h168v278h-168z`} fill="#b9c3cf" transform={`rotate(4 132 ${mid})`} />
+        <rect x="42" y={mid - 146} width="172" height="284" rx="3" fill="#fbf8f0" />
+        <text x="128" y={mid - 102} font-size="30" text-anchor="middle" fill="#26303c">{lines[0]}</text>
+        {lines.slice(1).map((t, i) => <><rect x="50" y={mid - 74 + i * 68} width="156" height="52" rx="5" fill={CY} fill-opacity=".2" stroke="#0aa7dc" stroke-width="2.5" /><text class="pen" x="128" y={mid - 40 + i * 68} font-size={t.length > 7 ? 17 : t.length > 6 ? 21 : 26} text-anchor="middle" fill="#26303c">{t}</text></>)}
+      </g>
+    ))}
+    {c.mail && <g>
+      <rect x="38" y="140" width="180" height="150" rx="10" fill="#fbfdff" /><path d="M38 152l90 56 90-56" fill="none" stroke="#1554d9" stroke-width="5" stroke-linejoin="round" />
+      <text x="128" y="244" font-size="24" text-anchor="middle" fill="#26303c">納期は？</text><text x="128" y="275" font-size="24" text-anchor="middle" fill="#26303c">設置は？</text>
+      <rect x="38" y="318" width="180" height="186" rx="10" fill="#fbfdff" /><path d="M38 328a10 10 0 0 1 10-10h160a10 10 0 0 1 10 10v36H38z" fill="#1554d9" /><text x="128" y="350" font-size="25" text-anchor="middle" fill="#fff">予定表</text>
+      <text x="128" y="398" font-size="22" text-anchor="middle" fill="#7a8798">12/25 配送</text><rect x="46" y="410" width="164" height="42" rx="6" fill={CY} fill-opacity=".28" stroke="#0aa7dc" stroke-width="2.5" /><text x="128" y="440" font-size="24" text-anchor="middle" fill="#0c2549">12/26 お届け</text><text x="128" y="486" font-size="22" text-anchor="middle" fill="#7a8798">12/27 予備日</text>
+    </g>}
+    {c.wave && <g>
+      <text x="128" y="170" font-size="27" text-anchor="middle" fill={W}>会議の録音</text>
+      {bars.map((h, i) => <rect class="bar" style={`--b:${(i % 5) * .11}s`} x={36 + i * 13.4} y={mid - h / 2 + 14} width="7.5" height={h} rx="3.7" fill={CY} />)}
+      <text x="128" y={PB - 28} font-size="25" text-anchor="middle" fill="#9fd4f5">文字に変換</text>
+    </g>}
+    {c.plan && <g>
+      <text x="128" y="156" font-size="27" text-anchor="middle" fill={W}>現場の図面</text>
+      <svg x="36" y="176" width="184" height={PB - 186} viewBox={`0 0 184 ${PB - 186}`}>
+        <rect width="184" height={PB - 186} fill="#0f3c7c" fill-opacity=".55" /><path d="M46 0V400M92 0V400M138 0V400M0 46H184M0 92H184M0 138H184M0 184H184M0 230H184M0 276H184M0 322H184" stroke={CY} stroke-opacity=".16" stroke-width="1.5" />
+        <path d="M26 380C2 250 104 170 54 -20" fill="none" stroke="#1d6fd0" stroke-width="54" /><path d="M26 380C2 250 104 170 54 -20" fill="none" stroke="#9ad6ff" stroke-width="2.5" stroke-dasharray="12 10" />
+        <g transform="rotate(-9 126 160)"><rect x="106" y="70" width="38" height="180" fill="#ffc766" fill-opacity=".4" stroke="#ffc766" stroke-width="4" /><path d="M106 102l38-24M106 140l38-24M106 178l38-24M106 216l38-24M106 250l38-22" stroke="#ffc766" stroke-width="2.5" /></g>
+        <text x="118" y="52" font-size="23" text-anchor="middle" fill="#ffe0a6">3.6m</text><text x="146" y="284" font-size="23" text-anchor="middle" fill="#ffe0a6">24m</text>
+      </svg>
+    </g>}
+    <rect class="beam" x="26" y="112" width="204" height="64" fill={`url(#${id}-beam)`} style={`--fall:${PB - 176}px`} />
+    <path d={`M20 146V112a6 6 0 0 1 6-6H60M196 106h34a6 6 0 0 1 6 6v34M236 ${PB - 34}v34a6 6 0 0 1-6 6h-34M60 ${PB + 6}H26a6 6 0 0 1-6-6v-34`} fill="none" stroke={CY} stroke-width="5" stroke-linecap="round" />
+    <path class="flow" d={`M246 ${mid - 16}l14 16-14 16`} fill="none" stroke={CY} stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+
+    {/* 右：ひとりでに埋まっていく表 */}
+    <text x={L} y="140" font-size={c.title.length > 11 ? 33 : 35} fill={W}>{c.title}</text>
+    {c.note && <text x={c.note.length > 3 ? 836 : 762} y="139" font-size="25" text-anchor="end" fill="#8fc4ea">{c.note}</text>}
+    <path d={`M${L - 8} 161H840`} stroke={CY} stroke-width="2.5" />
+    {c.rows.map(([y, h], s) => <rect class="flash" style={at(s, .05)} x={L - 10} y={y} width={852 - L} height={h} rx="5" fill={CY} />)}
+    {c.total && <rect class="cell" style={at(n - 1)} x="248" y={c.total} width="612" height={H - c.total} fill="#ffc766" fill-opacity=".2" />}
+    {c.total && <path d={`M${L - 8} ${c.total}H840`} stroke="#ffc766" stroke-width="3" />}
+    {c.rules.map((y) => <path d={`M${L - 8} ${y}H840`} stroke="#2a5590" stroke-width="2" />)}
+    {c.cells.map((t) => t.type
+      ? <text x={t.x} y={t.y} font-size={t.z ?? 33} fill={W}>{(t.t.match(/.{1,2}/gu) ?? []).map((k, j, all) => <tspan class="key" style={at(t.s, .1 + j / all.length * gap * .78)}>{k}</tspan>)}</text>
+      : <text class={t.label && c.plan ? undefined : 'cell'} style={at(t.s, .1 + (t.end ? .3 : t.x > L ? .15 : 0) * gap)} x={t.x} y={t.y} font-size={t.z ?? 33} text-anchor={t.end ? 'end' : 'start'} fill={t.sum ? '#ffd58a' : t.label ? '#8fd4ff' : W}>{t.t}</text>)}
+    {c.checks?.map((y, s) => <g class="tick" style={at(s, .5 * gap)}><circle cx="808" cy={y} r="18" fill="#25c98a" /><path d={`M799 ${y + 1}l6 6 12-13`} fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" /></g>)}
+    {c.send && <g><rect x={L} y={c.send} width="136" height="60" rx="10" fill="#2f76ff" /><text x={L + 68} y={c.send + 41} font-size="31" text-anchor="middle" fill="#fff">送信</text><text class="cell" style={at(n)} x={L + 156} y={c.send + 40} font-size="27" fill="#9fd4f5">あとは、確かめて送るだけ</text></g>}
+    <g class="hand" style={`--p0:${stop(0)};--p1:${stop(1)};--p2:${stop(2)};--p3:${stop(3)};--p4:${stop(4)};--p5:${stop(5)};--end:${stop(n - 1)}`}>
+      <path d="M0 0v36l9-8 6 14 8-3.6-6-13.4 12-1z" fill="#fff" stroke="#07162f" stroke-width="3" stroke-linejoin="round" />
+      <rect x="26" y="16" width="58" height="38" rx="11" fill="#ffc766" stroke="#07162f" stroke-width="3" /><text x="55" y="44" font-size="26" text-anchor="middle" fill="#2a1a05">AI</text>
+    </g>
+  </svg>
+</svg>
+</div>
+
+<style>
+  .scene { position: absolute; inset: 0; }
+  .scene img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  picture { position: absolute; inset: 0; }
+  .screen { position: absolute; inset: 0; display: block; width: 100%; height: 100%; font-family: var(--font-jp); font-weight: 700; pointer-events: none; }
+  .screen svg { overflow: hidden; }
+  .pen { font-family: Klee, "Klee One", YuKyokasho, "UD Digi Kyokasho N-R", var(--font-jp); font-weight: 600; }
+  .doing, .flash, .beam, .sheet:not(.last) { opacity: 0; }
+  .hand { transform: translate(var(--end)); }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .screen { --t0: 1.05s; }
+    .screen.auto { --t0: 2s; }
+    :global(.is-wait.is-in) .screen .cell, .auto .cell { animation: ws-cell .3s calc(var(--t0) + var(--d)) ease-out backwards; }
+    :global(.is-wait.is-in) .screen .key, .auto .key { animation: ws-key .01s calc(var(--t0) + var(--d)) linear backwards; }
+    :global(.is-wait.is-in) .screen .flash, .auto .flash { animation: ws-flash .75s calc(var(--t0) + var(--d)) ease-out; }
+    :global(.is-wait.is-in) .screen .tick, .auto .tick { transform-box: fill-box; transform-origin: center; animation: ws-tick .35s calc(var(--t0) + var(--d)) cubic-bezier(.3, 1.6, .5, 1) backwards; }
+    :global(.is-wait.is-in) .screen .doing, .auto .doing { animation: ws-on calc(var(--t0) + 3.1s) linear; }
+    :global(.is-wait.is-in) .screen .done, .auto .done { animation: ws-cell .3s calc(var(--t0) + 3.1s) ease-out backwards; }
+    :global(.is-wait.is-in) .screen .spin, .auto .spin { transform-box: fill-box; transform-origin: center; animation: ws-spin 1s linear 5; }
+    :global(.is-wait.is-in) .screen .sheet:not(.last), .auto .sheet:not(.last) { animation: ws-on var(--gap) calc(var(--t0) + var(--d)) linear; }
+    :global(.is-wait.is-in) .screen .sheet.first, .auto .sheet.first { animation: ws-on calc(var(--t0) + var(--gap)) linear; }
+    :global(.is-wait.is-in) .screen .sheet.last, .auto .sheet.last { animation: ws-cell .01s calc(var(--t0) + var(--d)) linear backwards; }
+    :global(.is-wait.is-in) .screen .beam, .auto .beam { animation: ws-beam var(--gap) var(--t0) linear var(--n); }
+    :global(.is-wait.is-in) .screen .flow, .auto .flow { animation: ws-flow .5s var(--t0) ease-in-out 6; }
+    :global(.is-wait.is-in) .screen .bar, .auto .bar { transform-box: fill-box; transform-origin: center; animation: ws-bar .55s calc(.4s + var(--b)) ease-in-out 7; }
+    :global(.is-wait.is-in) .screen .hand, .auto .hand { animation: var(--walk) 3s var(--t0) cubic-bezier(.5, 0, .2, 1) backwards; }
+  }
+  @keyframes ws-cell { from { opacity: 0; } }
+  @keyframes ws-key { from { fill-opacity: 0; } }
+  @keyframes ws-flash { 0% { opacity: .55; } 100% { opacity: 0; } }
+  @keyframes ws-tick { from { opacity: 0; transform: scale(.3); } }
+  @keyframes ws-on { from, to { opacity: 1; } }
+  @keyframes ws-spin { to { transform: rotate(360deg); } }
+  @keyframes ws-beam { 0% { opacity: 1; transform: none; } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(var(--fall)); } }
+  @keyframes ws-flow { 0% { opacity: .25; transform: translateX(-6px); } 60% { opacity: 1; } 100% { opacity: .25; transform: translateX(5px); } }
+  @keyframes ws-bar { 50% { transform: scaleY(.35); } }
+  /* 矢印の足どり。数字は行の数 */
+  @keyframes ws-walk3 { 0%, 28% { transform: translate(var(--p0)); } 33.3%, 61% { transform: translate(var(--p1)); } 66.7%, 100% { transform: translate(var(--p2)); } }
+  @keyframes ws-walk4 { 0%, 20% { transform: translate(var(--p0)); } 25%, 45% { transform: translate(var(--p1)); } 50%, 70% { transform: translate(var(--p2)); } 75%, 100% { transform: translate(var(--p3)); } }
+  @keyframes ws-walk5 { 0%, 15% { transform: translate(var(--p0)); } 20%, 35% { transform: translate(var(--p1)); } 40%, 55% { transform: translate(var(--p2)); } 60%, 75% { transform: translate(var(--p3)); } 80%, 100% { transform: translate(var(--p4)); } }
+  @keyframes ws-walk6 { 0%, 11% { transform: translate(var(--p0)); } 16.7%, 28% { transform: translate(var(--p1)); } 33.3%, 45% { transform: translate(var(--p2)); } 50%, 61% { transform: translate(var(--p3)); } 66.7%, 78% { transform: translate(var(--p4)); } 83.3%, 100% { transform: translate(var(--p5)); } }
+  /* スマホは、画面の文字が読める大きさまで寄る */
+  @media (max-width: 760px) { .scene { inset: -8% auto auto 0; width: 121%; aspect-ratio: 16 / 9; } }
+</style>

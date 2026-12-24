@@ -10,7 +10,7 @@ export function pickWork(root: HTMLElement) {
   const io = new IntersectionObserver((list) => list.forEach((e) => {
     if (!e.isIntersecting) return;
     io.disconnect();
-    // 1つ目を見せ終えてから、ほかの3つの写真を読み込んでおく
+    // 1つ目を見せ終えてから、ほかの仕事の写真を読み込んでおく
     light(now).then(() => setTimeout(() => { if (!gone) panels.forEach(pics); }, 1500));
   }), { threshold: .45 });
   // 後の写真は隠れていて自動では読み込まれないため、近づいた時点で取りに行く

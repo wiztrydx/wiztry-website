@@ -1,5 +1,5 @@
 ---
-// 4つの仕事を「いままで」と「AIなら」の写真2枚で見比べる。下の帯は、だれがやるか（人 → AI → AI → 人）
+// 5つの仕事を「いままで」と「AIなら」の写真2枚で見比べる。下の帯は、だれがやるか（AI → AI → AI → 人）
 import ActionIcon from '../ActionIcon.astro';
 import SectionHead from '../SectionHead.astro';
 import WorkPair from '../WorkPair.astro';
@@ -56,8 +56,8 @@ import { WORKS as works } from '../../data/works';
   }
   /* 仕事の選択から相談ボタンまでが、1つの画面に収まる大きさにする */
   .demo > .container { max-width: min(1560px, max(1200px, calc((100svh - 440px) * 32 / 9 + 108px))); }
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
-  .tabs button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 6px 10px; border: 0; border-radius: 16px; background: #fff; color: #33445f; font-size: clamp(16px, 1.35vw, 19px); font-weight: 700; white-space: nowrap; box-shadow: inset 0 0 0 1.5px #cbd7e8; transition: background .25s, color .25s, box-shadow .25s, translate .25s; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 18px; }
+  .tabs button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 6px 8px; border: 0; border-radius: 16px; background: #fff; color: #33445f; font-size: clamp(15px, 1.3vw, 19px); font-weight: 700; white-space: nowrap; box-shadow: inset 0 0 0 1.5px #cbd7e8; transition: background .25s, color .25s, box-shadow .25s, translate .25s; }
   .tabs svg { flex: none; width: 27px; fill: none; stroke: #1554d9; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: stroke .25s; }
   .tabs button:hover { color: #0c2549; box-shadow: inset 0 0 0 2px #1554d9; }
   .tabs button[aria-selected="true"] { background: #0c2549; color: #fff; box-shadow: 0 14px 28px -14px #0c2549b3; }
@@ -81,13 +81,14 @@ import { WORKS as works } from '../../data/works';
     .next .btn { width: 340px; }
   }
   @media (max-width: 960px) {
-    .tabs button { gap: 6px; padding-inline: 4px; font-size: clamp(14px, 1.95vw, 17px); }
+    .tabs button { flex-direction: column; gap: 3px; padding-inline: 2px; font-size: clamp(13px, 1.75vw, 16px); }
     .tabs svg { width: 22px; }
   }
   @media (max-width: 760px) {
     .demo :global(.sec-head) { margin-bottom: 14px; }
     .tabs { grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 12px; }
-    .tabs button { min-height: 48px; gap: 7px; padding: 4px 6px; border-radius: 13px; font-size: min(4vw, 16px); }
+    .tabs button:last-child { grid-column: 1 / -1; }
+    .tabs button { flex-direction: row; min-height: 48px; gap: 7px; padding: 4px 6px; border-radius: 13px; font-size: min(4vw, 16px); }
     .foot { gap: 14px; margin-top: 18px; }
     .next { gap: 4px; }
     .next .btn { width: 100%; }

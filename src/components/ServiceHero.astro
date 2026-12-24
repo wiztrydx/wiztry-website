@@ -5,6 +5,7 @@ import GuideLink from './GuideLink.astro';
 import SkyField from './SkyField.astro';
 import SkySpot from './SkySpot.astro';
 import Topics from './Topics.astro';
+import WorkScreen from './WorkScreen.astro';
 import WorkSteps from './WorkSteps.astro';
 import { WORKS } from '../data/works';
 import { STATS } from '../data/site';
@@ -74,7 +75,7 @@ const facts = training ? [score, talks, clients] : [
             <figcaption>いままで</figcaption>
           </figure>
           <figure class="now">
-            <picture><source media="(max-width: 760px)" srcset={`/work/${work.id}-after-m.webp`} width="1080" height="648" /><img src={`/work/${work.id}-after.webp`} width="1280" height="720" fetchpriority="high" alt={`${work.after.alt}（イメージ）`} /></picture>
+            <div class="frame"><WorkScreen work={work} auto fetchpriority="high" /></div>
             <figcaption>AIなら</figcaption>
           </figure>
           <WorkSteps steps={work.steps} />
@@ -133,8 +134,9 @@ const facts = training ? [score, talks, clients] : [
   /* 「いままで」の机の手前に、「AIなら」の机を重ねる */
   .media { --cell: #14315f; --edge: #ffffff3b; --ink-c: #fff; --man: #ffffff24; --man-ink: #a5e4ff; --point: #fff; --point-em: #ffd592; display: grid; grid-template-columns: repeat(100, 1fr); }
   .media figure { position: relative; grid-row: 1; margin: 0; overflow: hidden; border-radius: 20px; background: #3a4150; }
-  .media picture, .media img { display: block; width: 100%; }
-  .media img { height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .was picture, .was img { display: block; width: 100%; }
+  .frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; }
+  .was img { height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
   .media figcaption { position: absolute; top: 0; left: 0; padding: .4em 1.2em .45em 1em; border-radius: 0 0 .9em; font-size: clamp(16px, 1.4vw, 20px); font-weight: 800; line-height: 1.4; }
   .was { grid-column: 1 / span 62; align-self: start; box-shadow: 0 0 0 1px #ffffff2e, 0 30px 60px -20px #010716cc; transform: translate(calc(var(--lx, 0) * -7px), calc(var(--ly, 0) * -5px)); }
   .was figcaption { background: #27313f; color: #fff; }
@@ -189,7 +191,7 @@ const facts = training ? [score, talks, clients] : [
     .room { border-radius: 0; }
     .room img { aspect-ratio: 1.36; }
     .hall figcaption { position: absolute; right: 12px; bottom: 12px; padding: 4px 12px; border-radius: 99px; background: #0a1c3cc7; color: #fff; font-size: 12px; }
-    .media img { aspect-ratio: 5 / 3; }
+    .was img, .frame { aspect-ratio: 5 / 3; }
     .media figure { border-radius: 16px; }
     .was { grid-column: 1 / span 66; }
     .now { grid-column: 17 / -1; margin-top: 27vw !important; }

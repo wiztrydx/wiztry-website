@@ -1,6 +1,7 @@
 ---
-// 1つの仕事の「いままで」と「AIなら」。同じ机の写真を2枚並べる。
+// 1つの仕事の「いままで」と「AIなら」。同じ場所の写真を2枚並べ、「AIなら」の画面はひとりでに動く。
 // 親に is-wait が付いているあいだは「AIなら」側にも前の写真が見えていて、is-in が付くと光の線が通って後の写真に変わる。
+import WorkScreen from './WorkScreen.astro';
 import type { Work } from '../data/works';
 interface Props { work: Work }
 const { work: w } = Astro.props;
@@ -15,7 +16,7 @@ const load = { loading: 'lazy', decoding: 'async', width: 1280, height: 720 } as
   <figure class="now">
     <div class="pic">
       <picture class="old" aria-hidden="true"><source media="(max-width: 760px)" srcset={`/work/${w.id}-before-m.webp`} width="1080" height="648" /><img src={`/work/${w.id}-before.webp`} {...load} alt="" /></picture>
-      <picture class="new"><source media="(max-width: 760px)" srcset={`/work/${w.id}-after-m.webp`} width="1080" height="648" /><img src={`/work/${w.id}-after.webp`} {...load} alt={`${w.after.alt}（イメージ）`} /></picture>
+      <div class="new"><WorkScreen work={w} loading="lazy" decoding="async" /></div>
       <i class="ray" aria-hidden="true"></i>
     </div>
     <figcaption><b>AIなら</b><span data-ph>{w.after.text}</span></figcaption>
@@ -28,7 +29,7 @@ const load = { loading: 'lazy', decoding: 'async', width: 1280, height: 720 } as
   .was { background: #dfe6ef; }
   .now { background: #ffc25a; box-shadow: 0 26px 70px -26px #d98a1799, 0 0 0 3px #ffc25a; }
   .pic { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #6b7078; }
-  picture { position: absolute; inset: 0; }
+  picture, .new { position: absolute; inset: 0; }
   img { display: block; width: 100%; height: 100%; object-fit: cover; }
   figcaption { display: flex; align-items: center; justify-content: center; min-height: clamp(66px, 5.6vw, 84px); padding: 8px 16px; text-align: center; font-size: clamp(20px, 2vw, 29px); font-weight: 800; line-height: 1.4; letter-spacing: .01em; }
   .was figcaption { color: #43526a; }

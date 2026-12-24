@@ -7,6 +7,7 @@ export const WORKS = [
   { id: 'seikyu', label: '請求書・転記', topic: 'agent', text: '請求書などの転記の時間を減らしたいです。' },
   { id: 'henshin', label: '問い合わせ対応', topic: 'agent', text: '問い合わせに返信する時間を減らしたいです。' },
   { id: 'gijiroku', label: '議事録・資料づくり', topic: 'agent', text: '議事録や資料をつくる時間を減らしたいです。' },
+  { id: 'kasen', label: '申請書づくり', topic: 'agent', text: '河川の占用許可などの申請書をつくる時間を減らしたいです。', only: 'demo' }, // トップの見比べからだけ選ぶ
   { id: 'shain', label: '社員のAI活用', topic: 'training', text: '社員が仕事でAIを使えるようにしたいです。' },
   { id: 'mada', label: 'まだ決まっていない', topic: 'general', text: 'AIを使い始めたいです。どの仕事に使うかは、まだ決まっていません。' },
 ] as const;
