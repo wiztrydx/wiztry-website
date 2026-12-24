@@ -226,59 +226,63 @@ const jsonLd = {
       <slot />
     </main>
 
-    <footer class="site-footer" id="footer-links" data-night>
-      <div class="container">
-        <div class="top">
-          <div class="brand">
-            <img src="/logos/wiztry-logo-white.png" alt="WizTry株式会社" width="126" height="30" />
-            <p class="addr">
-              {SITE.name}<br />
-              {SITE.address}<br />
-              TEL: <a href={`tel:${SITE.tel.replaceAll('-', '')}`}>{SITE.tel}</a><br />
-              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-            </p>
+    {/* フッターと、その手前で画面に留まる最後の場面（トップだけ）を、ひとつの入れ物に入れる */}
+    <div class="tail">
+      <slot name="finale" />
+      <footer class="site-footer" id="footer-links" data-night>
+        <div class="container">
+          <div class="top">
+            <div class="brand">
+              <img src="/logos/wiztry-logo-white.png" alt="WizTry株式会社" width="126" height="30" />
+              <p class="addr">
+                {SITE.name}<br />
+                {SITE.address}<br />
+                TEL: <a href={`tel:${SITE.tel.replaceAll('-', '')}`}>{SITE.tel}</a><br />
+                <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              </p>
+            </div>
+            <div>
+              <h2>SERVICE</h2>
+              <ul>
+                <li><a href="/service/">サービス一覧</a></li>
+                <li><a href="/kumamoto-ai-training/">熊本の企業向け生成AI研修</a></li>
+                <li><a href="/service/#role-courses">職種・役割別の研修コース</a></li>
+                <li><a href="/kumamoto-ai-agent/">熊本のAI導入支援・業務自動化</a></li>
+                <li><a href="/service/#web">ホームページ制作</a></li>
+                <li><a href="/ai-video/">AI動画制作（撮影なし）</a></li>
+                <li><a href="/service/#subsidy">補助金・助成金の活用</a></li>
+                <li><a href="/works/">導入実績</a></li>
+                <li><a href="/projects/">自社プロジェクト（支援ナビ・応援ナビ）</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>COMPANY</h2>
+              <ul>
+                <li><a href="/about/">会社案内・理念</a></li>
+                <li><a href="/media/">メディア掲載・登壇実績</a></li>
+                <li><a href="/blog/">ブログ</a></li>
+                <li><a href={contactUrl} data-cta="footer">お問い合わせはこちら</a></li>
+                <li><GuideLink position="footer" label="比較資料をダウンロード（PDF）" /></li>
+                <li><a href="/privacy/">プライバシーポリシー</a></li>
+                <li><a href="/dx/">DX推進方針</a></li>
+                <li><a href="/security-policy/">情報セキュリティ基本方針</a></li>
+                {YOUTUBE_CHANNELS.map((c) => (
+                  <li>
+                    <a href={c.url} target="_blank" rel="noopener" aria-label={`YouTubeチャンネル ${c.fullName}`}>
+                      ▶ YouTube（{c.name}）
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <div>
-            <h2>SERVICE</h2>
-            <ul>
-              <li><a href="/service/">サービス一覧</a></li>
-              <li><a href="/kumamoto-ai-training/">熊本の企業向け生成AI研修</a></li>
-              <li><a href="/service/#role-courses">職種・役割別の研修コース</a></li>
-              <li><a href="/kumamoto-ai-agent/">熊本のAI導入支援・業務自動化</a></li>
-              <li><a href="/service/#web">ホームページ制作</a></li>
-              <li><a href="/ai-video/">AI動画制作（撮影なし）</a></li>
-              <li><a href="/service/#subsidy">補助金・助成金の活用</a></li>
-              <li><a href="/works/">導入実績</a></li>
-              <li><a href="/projects/">自社プロジェクト（支援ナビ・応援ナビ）</a></li>
-            </ul>
-          </div>
-          <div>
-            <h2>COMPANY</h2>
-            <ul>
-              <li><a href="/about/">会社案内・理念</a></li>
-              <li><a href="/media/">メディア掲載・登壇実績</a></li>
-              <li><a href="/blog/">ブログ</a></li>
-              <li><a href={contactUrl} data-cta="footer">お問い合わせはこちら</a></li>
-              <li><GuideLink position="footer" label="比較資料をダウンロード（PDF）" /></li>
-              <li><a href="/privacy/">プライバシーポリシー</a></li>
-              <li><a href="/dx/">DX推進方針</a></li>
-              <li><a href="/security-policy/">情報セキュリティ基本方針</a></li>
-              {YOUTUBE_CHANNELS.map((c) => (
-                <li>
-                  <a href={c.url} target="_blank" rel="noopener" aria-label={`YouTubeチャンネル ${c.fullName}`}>
-                    ▶ YouTube（{c.name}）
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <div class="copy">
+            <span>© {new Date().getFullYear()} WizTry Inc. All rights reserved.</span>
+            <span>KUMAMOTO, JAPAN</span>
           </div>
         </div>
-        <div class="copy">
-          <span>© {new Date().getFullYear()} WizTry Inc. All rights reserved.</span>
-          <span>KUMAMOTO, JAPAN</span>
-        </div>
-      </div>
-    </footer>
+      </footer>
+    </div>
 
     <script>
       // 問い合わせの手がかり: このセッションで最初に開いたページと参照元のサイト名（ドメインだけ）を覚えておき、

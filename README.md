@@ -28,9 +28,16 @@ npm run preview  # ビルド結果の確認
 
 **3Dの夜景**（`src/scripts/akari/`、`src/components/home/AkariStage.astro`、`SkyField.astro`、`SkySpot.astro`）
 
-- 描く板（canvas）はサイト全体で1枚だけ。ページを移っても作り直さず、`.akari-canvas` を次の置き場へ移して使い回す。2枚目を作らない。
+- 描く板（canvas）はサイト全体で1枚だけ。ページを移っても作り直さず、`.akari-canvas` を次の置き場へ移して使い回す。2枚目を作らない（例外は、下の「トップの一番最後」だけ）。
 - 必ず静止画（`public/akari/*.webp`）の上に重ねる。動きを減らす設定、通信量の節約、3Dが使えない環境では静止画のままになる。カメラの位置（`scenes.js`）を変えたら、`?still` を付けて開き、静止画も撮り直す。
 - 地形と灯りのデータは `tools/akari/build_data.py` で作る。出典は画面に表示しているので消さない（NASA Black Marble、AWS Terrain Tiles、国土数値情報、国土地理院、Project PLATEAU）。
+
+**トップの一番最後**（`src/components/home/Finale.astro`、`src/scripts/finale.ts`）
+
+- 講演の会場から光の粒が立ちのぼり、集まってロゴになる場面。`Base.astro` の `finale` の場所に置き、フッターが上に重なっても残る。
+- 夜景とは別の描く板を使う。近づいたときに作り、ページを離れるときに必ず片付ける。動きはロゴが出てから約5秒で終わり、そのあとは描かない。長く動かすように変えるときは、止めるボタンを付ける。
+- 写真は `public/finale/`。`hall.webp`・`hall-m.webp`（細長い画面用）は動かないときの完成形、`*.map.webp` は明るさだけの板（左半分＝暗い会場、右半分＝光を受ける所）で、色は `finale.ts` で付ける。講師は色と明るさの調整だけで、姿は変えていない。写真を替えたら、4枚をそろえて作り直し、`finale.ts` の `HEADS`（人の頭の位置）も直す。
+- ロゴは `Finale.astro` の線（`mark`）で描く。写真を切り替える境目（縦横比 3/5）は、`Finale.astro` の2か所と `finale.ts` の `NARROW` をそろえる。
 
 **動きの決まり**
 
