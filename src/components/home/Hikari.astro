@@ -3,16 +3,6 @@
 // 写真・3D・スクリプトの読み込みを待たないように、CSSだけで描く。3Dの夜景（client.js）は、読み込めたらこの下に重なる。
 ---
 <div class="hikari" aria-hidden="true"><i class="air"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="core"></i></div>
-{/* 裏のタブで読み込まれたときは、表に出た瞬間に始める。「戻る」でページがそのまま復元されたときは、もう一度光らせる。
-    ほかのスクリプトの到着を待たないよう、ここに直接書く */}
-<script is:inline>
-  (() => {
-    const set = (on) => document.querySelector('[data-akari]')?.classList.toggle('is-wait', on);
-    const go = () => { set(true); requestAnimationFrame(() => requestAnimationFrame(() => set(false))); };
-    if (document.hidden) { set(true); document.addEventListener('visibilitychange', function f() { if (document.hidden) return; document.removeEventListener('visibilitychange', f); set(false); }); }
-    addEventListener('pageshow', (e) => { if (e.persisted && scrollY < innerHeight / 2) go(); });
-  })();
-</script>
 
 <style is:global>
   /* --hx・--hy は熊本駅の位置。夜景のカメラ（akari/scenes.js の a）から割り出した値なので、カメラを変えたら合わせる */

@@ -94,6 +94,17 @@ const still = (k: string) => ({ wide: `/akari/${k}-w.webp`, tall: `/akari/${k}-t
   </div>
   <i class="rise" data-rise aria-hidden="true"></i>
 </section>
+{/* 開いた瞬間の光（Hikari.astro）を始める時。裏のタブで読み込まれたときは、表に出た瞬間に始める。「戻る」でページがそのまま復元されたときは、もう一度光らせる。
+    ほかのスクリプトの到着を待たないよう、ここに直接書く。
+    見出しより前に置くと、最初の描画が見出しと別のコマに割れるので、場面のあとに置く */}
+<script is:inline>
+  (() => {
+    const set = (on) => document.querySelector('[data-akari]')?.classList.toggle('is-wait', on);
+    const go = () => { set(true); requestAnimationFrame(() => requestAnimationFrame(() => set(false))); };
+    if (document.hidden) { set(true); document.addEventListener('visibilitychange', function f() { if (document.hidden) return; document.removeEventListener('visibilitychange', f); set(false); }); }
+    addEventListener('pageshow', (e) => { if (e.persisted && scrollY < innerHeight / 2) go(); });
+  })();
+</script>
 <noscript><style>.akari{--len:0px!important;--rise:0px!important}</style></noscript>
 
 <script>
