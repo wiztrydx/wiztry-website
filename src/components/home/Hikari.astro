@@ -1,0 +1,61 @@
+---
+// トップを開いた瞬間の光。熊本駅の位置から「ぶあーん」と3回ふくらみ、地面を波紋が走って、約4秒で消える。
+// 写真・3D・スクリプトの読み込みを待たないように、CSSだけで描く。3Dの夜景（client.js）は、読み込めたらこの下に重なる。
+---
+<div class="hikari" aria-hidden="true"><i class="air"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="core"></i></div>
+{/* 裏のタブで読み込まれたときは、表に出た瞬間に始める。「戻る」でページがそのまま復元されたときは、もう一度光らせる。
+    ほかのスクリプトの到着を待たないよう、ここに直接書く */}
+<script is:inline>
+  (() => {
+    const set = (on) => document.querySelector('[data-akari]')?.classList.toggle('is-wait', on);
+    const go = () => { set(true); requestAnimationFrame(() => requestAnimationFrame(() => set(false))); };
+    if (document.hidden) { set(true); document.addEventListener('visibilitychange', function f() { if (document.hidden) return; document.removeEventListener('visibilitychange', f); set(false); }); }
+    addEventListener('pageshow', (e) => { if (e.persisted && scrollY < innerHeight / 2) go(); });
+  })();
+</script>
+
+<style is:global>
+  /* --hx・--hy は熊本駅の位置。夜景のカメラ（akari/scenes.js の a）から割り出した値なので、カメラを変えたら合わせる */
+  /* 夜景に光を足す重ね方（screen）なので、街の灯りも文字も消えない。文字のある側は --veil で弱める */
+  .hikari { --veil: linear-gradient(90deg, #0003 24%, #0006 36%, #000 54%); --foot: linear-gradient(#000 82%, #0005 95%); --hx: calc(62% - min(16.6vh, 249px)); --hy: 70.1%; --size: max(118vw, 150vh); position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; opacity: var(--cue, 1); mix-blend-mode: screen; -webkit-mask: var(--veil), var(--foot); -webkit-mask-composite: source-in; mask: var(--veil), var(--foot); mask-composite: intersect; }
+  .hikari i { position: absolute; left: var(--hx); top: var(--hy); width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2); opacity: 0; will-change: transform, opacity; }
+  .hikari .core { background: radial-gradient(closest-side, #fff 0, #f3faff 6%, #c9e6ffe0 12%, #84c3ffad 20%, #4394ff70 32%, #2370ec3d 47%, #1a5fd81a 66%, #1553c800 100%); animation: hikari-core 4.2s linear both; }
+  .hikari .air { background: radial-gradient(closest-side, #5aa9ff70, #2f83f54d 32%, #1c62d829 60%, #1553c800); animation: hikari-air 4.2s linear both; }
+  /* 地面に沿って広がる波紋なので、横長につぶす */
+  .hikari .ring { height: calc(var(--size) * .36); margin-top: calc(var(--size) * -.18); background: radial-gradient(closest-side, transparent 46%, #2f83ff1f 62%, #63b2ff73 80%, #e4f4ffeb 90%, #8ecbff59 94%, transparent 100%); animation: hikari-ring 2.3s cubic-bezier(.16, .5, .4, 1) forwards; }
+  .hikari .ring:nth-of-type(3) { animation-delay: 1.12s; }
+  .hikari .ring:nth-of-type(4) { animation-delay: 2.2s; }
+  .akari .actions .btn--primary { position: relative; }
+  .akari .actions .btn--primary::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px #d3ecff, 0 -3px 20px 2px #7cc4ffc7, 0 -14px 50px 2px #3d92ff80; opacity: 0; pointer-events: none; animation: hikari-button 4.2s linear both; }
+  .akari.is-wait .hikari i, .akari.is-wait .actions .btn--primary::after { animation: none; }
+  @keyframes hikari-core {
+    0% { transform: scale(.16); opacity: .5; animation-timing-function: cubic-bezier(.1, .75, .3, 1); }
+    12% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    26% { transform: scale(.56); opacity: .5; animation-timing-function: cubic-bezier(.2, .6, .3, 1); }
+    40% { transform: scale(1.22); opacity: 1; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    53% { transform: scale(.66); opacity: .42; animation-timing-function: cubic-bezier(.2, .6, .3, 1); }
+    67% { transform: scale(1.06); opacity: .72; animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
+    100% { transform: scale(.7); opacity: 0; }
+  }
+  @keyframes hikari-air {
+    0% { transform: scale(.7); opacity: .2; animation-timing-function: cubic-bezier(.1, .75, .3, 1); }
+    12% { transform: scale(1.3); opacity: .85; animation-timing-function: ease-in-out; }
+    26% { transform: scale(1.15); opacity: .25; animation-timing-function: ease-out; }
+    40% { transform: scale(1.55); opacity: 1; animation-timing-function: ease-in-out; }
+    53% { transform: scale(1.3); opacity: .25; animation-timing-function: ease-out; }
+    67% { transform: scale(1.5); opacity: .6; animation-timing-function: ease-in-out; }
+    100% { transform: scale(1.4); opacity: 0; }
+  }
+  @keyframes hikari-ring { 0% { transform: scale(.04); opacity: 1; } 55% { opacity: .85; } 100% { transform: scale(1.35); opacity: 0; } }
+  @keyframes hikari-button { 0%, 3% { opacity: 0; } 13% { opacity: 1; } 27% { opacity: .3; } 41% { opacity: 1; } 54% { opacity: .25; } 68% { opacity: .7; } 100% { opacity: 0; } }
+  @media (max-width: 1240px) { .hikari { --veil: linear-gradient(90deg, #0003 28%, #0007 41%, #000 59%); } }
+  @media (min-width: 1800px) { .hikari { --veil: linear-gradient(90deg, #0003 32%, #0005 44%, #000 57%); } }
+  @media (max-aspect-ratio: 1/1) { .hikari { --hx: calc(47.5% - min(8.7vh, 130px)); --hy: 71.9%; --size: 112vh; --veil: linear-gradient(#0004 26%, #0008 44%, #000 60%); } }
+  /* 動きを減らす設定：ふくらませず、静かに灯るだけ */
+  @media (prefers-reduced-motion: reduce) {
+    .hikari .core { animation: none; opacity: .65; transform: scale(.8); }
+    .hikari :is(.air, .ring) { display: none; }
+    .akari .actions .btn--primary::after { animation: none; }
+  }
+  @media print { .hikari { display: none; } }
+</style>

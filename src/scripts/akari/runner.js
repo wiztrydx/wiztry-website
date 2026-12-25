@@ -62,6 +62,8 @@ export class Runner {
     this.p = this.p === null ? s.p : this.p + (s.p - this.p) * k; this.q = this.q == null ? s.q : this.q + (s.q - this.q) * k;
     const mk = 1 - Math.exp(-dt * 3); this.m = [this.m[0] + (s.mouse[0] - this.m[0]) * mk, this.m[1] + (s.mouse[1] - this.m[1]) * mk];
     if (this.dirty) { const f = this.scale; this.canvas.width = Math.max(2, Math.round(this.w * f)); this.canvas.height = Math.max(2, Math.round(this.h * f)); e.resize(this.canvas.width, this.canvas.height); this.dirty = false; }
+    // 最初の灯りの弧は、画面に初めて描くときから数えて出す（裏のタブや遅い機械で、見えないうちに終わらせない）
+    if (!this.n && !this.from) this.wave = now + 250;
     const tall = this.h > this.w * 1.05; let st;
     if (s.slot === 'map') {
       this.fan ??= s.towns && roads(e, s.towns); this.fanAt ??= now;

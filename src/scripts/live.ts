@@ -9,9 +9,10 @@ interface Options {
 }
 const words = { stop: '映像を止める', go: '映像を再生する' };
 
-export function canPlay() {
+/** light＝読み込みが軽いもの（0.1MBほど）。3G並みの回線でも動かす */
+export function canPlay(light = false) {
   const net = (navigator as Navigator & { connection?: Net }).connection;
-  return !(matchMedia('(prefers-reduced-motion: reduce)').matches || net?.saveData || /2g|3g/.test(net?.effectiveType ?? '') || /[?&]still/.test(location.search));
+  return !(matchMedia('(prefers-reduced-motion: reduce)').matches || net?.saveData || (light ? /2g/ : /2g|3g/).test(net?.effectiveType ?? '') || /[?&]still/.test(location.search));
 }
 
 /** 文字と写真が出そろってから、の約束 */

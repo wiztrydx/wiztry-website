@@ -4,6 +4,7 @@
 import ActionIcon from '../ActionIcon.astro';
 import GuideLink from '../GuideLink.astro';
 import Finale from './Finale.astro';
+import Hikari from './Hikari.astro';
 import { STATS } from '../../data/site';
 
 const labels = ['', '研修満足度', '研修・セミナー登壇'];
@@ -28,6 +29,7 @@ const still = (k: string) => ({ wide: `/akari/${k}-w.webp`, tall: `/akari/${k}-t
           alt="上空から見た夜の熊本。平野いっぱいに街の灯りが広がり、奥に阿蘇の山並みが見えるCG" />
       </picture>
       <div class="shade" aria-hidden="true"></div>
+      <Hikari />
     </div>
     <div class="front" data-words>
       <div class="beat beat--a" data-beat="a">

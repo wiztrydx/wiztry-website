@@ -32,6 +32,14 @@ npm run preview  # ビルド結果の確認
 - 必ず静止画（`public/akari/*.webp`）の上に重ねる。動きを減らす設定、通信量の節約、3Dが使えない環境では静止画のままになる。カメラの位置（`scenes.js`）を変えたら、`?still` を付けて開き、静止画も撮り直す。
 - 地形と灯りのデータは `tools/akari/build_data.py` で作る。出典は画面に表示しているので消さない（NASA Black Marble、AWS Terrain Tiles、国土数値情報、国土地理院、Project PLATEAU）。
 
+**開いた瞬間の光**（`src/components/home/Hikari.astro`）
+
+- 開くと同時に、熊本駅の位置から光が3回ふくらみ、地面を波紋が走って、約4秒で消える。写真・3D・スクリプトを待たないように、CSSだけで描いている。`transform` と `opacity` だけを動かし、読み込みを待つ作りに戻さない。
+- 裏のタブで読み込まれたときは、表に出た瞬間に始める（`.is-wait`）。動きを減らす設定では、ふくらませず静かに灯すだけにする。
+- 光の中心 `--hx`・`--hy` は、夜景のカメラ（`akari/scenes.js` の `a`）から割り出した値。カメラを変えたら合わせる。文字のある側は `--veil`、下端は `--foot` で弱めている。
+- 3Dの灯りの弧は、夜景を初めて描いたときから数えて出す（`akari/runner.js`）。
+- ロゴの場面は、3G並みの回線でも動かす（`live.ts` の `canPlay(true)`）。
+
 **夜景の続きのロゴの場面**（`src/components/home/Finale.astro`、`src/scripts/finale.ts`）
 
 - 冒頭の「その一歩を、今日ここから。」のあと、朝の光が画面に満ち、その中から講演の会場が現れ、光の粒が集まってロゴになる場面。`AkariStage.astro` の、画面に留まる枠（`.pin`）の中に重ねている。

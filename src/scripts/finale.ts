@@ -126,7 +126,7 @@ function shape(d: string, count: number, rnd: () => number) {
 export async function finale(stage: HTMLElement, page: AbortSignal) {
   const logo = stage.querySelector<SVGSVGElement>('[data-logo]')!, hall = stage.querySelector<HTMLImageElement>('[data-hall]')!, shine = stage.querySelector<SVGLinearGradientElement>('[data-shine]');
   const still = () => stage.classList.add('is-still'), small = Math.min(innerWidth, innerHeight) < 700, narrow = matchMedia(NARROW), tall = narrow.matches;
-  if (!canPlay()) return still();
+  if (!canPlay(true)) return still();
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'default' }); if (!gl) return still();
   const lose = () => gl.getExtension('WEBGL_lose_context')?.loseContext(), map = new Image(); map.src = tall ? '/finale/hall-m.map.webp' : '/finale/hall.map.webp';
