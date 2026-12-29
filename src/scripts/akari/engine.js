@@ -106,13 +106,13 @@ export class Engine {
     const { gl } = this; this.bind(10, this.mk); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c);
   }
 
-  // 「100」の代わりに、好きな文字を灯りで描く。nullで元に戻す
+  // 「100」の代わりに、好きな文字を灯りで描く。nullで元に戻す。横幅いっぱいに広げ、字が少なくて高くなりすぎるときは、高さを「100」にそろえる
   spell(text) {
     if ((text || '') === (this.word || '')) return; this.word = text;
     const { gl } = this; let s = this.data.shapes['100'];
     if (text) {
       const w = 220, h = 110, c = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d'), font = (k) => `800 ${k}px "Helvetica Neue", Arial, sans-serif`, xy = [];
-      x.font = font(100); x.font = font(100 * w * .98 / x.measureText(text).width); const m = x.measureText(text);
+      x.font = font(100); const f = x.measureText(text); x.font = font(100 * Math.min(w * .98 / f.width, h * .92 / (f.actualBoundingBoxAscent + f.actualBoundingBoxDescent))); const m = x.measureText(text);
       x.textAlign = 'center'; x.fillText(text, w / 2, (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
       const px = x.getImageData(0, 0, w, h).data; for (let i = 0; i < w * h; i++) if (px[i * 4 + 3] > 127) xy.push(i % w, (i / w) | 0);
       s = { w, h, xy };

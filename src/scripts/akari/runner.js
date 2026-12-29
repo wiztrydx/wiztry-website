@@ -4,6 +4,8 @@ import { Engine, supported } from './engine.js';
 import { clamp, smooth } from './math.js';
 import { beatOf, calls, dusk, far, fly, map, OFFICE, roadOf, roads, stage, view } from './scenes.js';
 
+const MARK = 'A\u200aX'; // 冒頭の場面で灯りが描く文字。AとXの足元がくっつかないよう、細い空白をはさむ
+
 export class Runner {
   constructor(canvas, post, frame) { Object.assign(this, { canvas, post, frame, s: { slot: 'stage', p: 0, q: 0, mouse: [0, 0], on: false }, p: null, m: [0, 0], scale: 1, slow: 0, n: 0 }); }
 
@@ -81,10 +83,11 @@ export class Runner {
     else {
       st = stage(this.p, t, tall, this.m);
       if (s.g > 0) { st.white = clamp(s.g / .34); st.cam.fov *= 1 - .16 * st.white * st.white; } // 朝の光が満ちる。光へ向かって、少し進む
-      // 数字は 100 → 4.8 → 300 と順番に組み替える
+      // 灯りは「AX」の形に集まる。形は変えず、下の3つの実績を順番に照らす
+      if (this.p > .3 || e.word === MARK) { if (e.word !== MARK) { e.spell(MARK); this.wrote = undefined; } st.word = MARK; }
       if (st.morph > .35) { this.f0 ??= now; } else if (st.morph < .02) this.f0 = null;
       const c = this.f0 && !s.hold ? (now - this.f0) / 1000 : 0, step = 4.2, i = Math.floor(c / step) % 3, f = smooth(0, 1, (c % step - (step - 1.2)) / 1.2);
-      const shape = [0, 0, 0]; shape[i] = 1 - f; shape[(i + 1) % 3] = f; st.shape = shape;
+      st.shape = [1, 0, 0];
       const show = f > .5 ? (i + 1) % 3 : i; if (show !== this.show) { this.show = show; this.post({ type: 'figure', i: show }); }
       if (this.p < .06 && now - this.wave > 10500 && !s.hold) this.wave = now; // 熊本駅から広がる波紋を、ときどき繰り返す
       const wt = (now - this.wave) / 3600; if (wt > 0 && wt < 1) st.wave = wt;
